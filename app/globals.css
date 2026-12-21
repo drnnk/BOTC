@@ -137,3 +137,29 @@ details.original{margin:.45rem 0;border:0;color:inherit;text-align:left}
 details.original>summary{color:inherit;font-size:.88rem;text-align:inherit;padding:.45rem 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 details.original[open]>div{padding:.55rem .65rem;border-left:2px solid currentColor;font-size:.98rem;line-height:1.5}
 details.original small{display:block;color:inherit;font-size:.85rem}
+.placement{margin:18px auto;container-type:inline-size}
+.placement p{font-size:16px}
+.oval{position:relative;width:min(100%,360px);margin:18px auto 6px;min-height:345px}
+.oval:before,.oval:after{content:'';position:absolute;inset:7% 12%;border-radius:50%;border:1px solid #d5ab66;background:radial-gradient(ellipse,#482031,#210d20 72%);box-shadow:inset 0 0 0 5px #1e0a19,inset 0 0 0 6px #a47746,0 5px 18px #09000b}
+.oval:after{inset:11% 18%;background:none;box-shadow:none;border:1px dashed #d9b67760;pointer-events:none}
+.oval .chair{position:absolute;transform:translate(-50%,-50%);margin:0;padding:3px 1px;line-height:1.13;border-radius:12px;border:1px dashed #f4c989;background:#21101f;color:#ffdfaa;min-height:45px;min-width:40px;box-shadow:0 2px 6px #13000e;z-index:1}
+.oval .chair.occupied{opacity:1;border:1px solid #c99353;background:#632037;color:#fff2c9}
+.oval .chair.mine{background:#ffdf9a;color:#371329;box-shadow:0 0 16px #f6b74277}
+.chair b,.chair span{display:block;font-size:16px}
+.chair span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.oval .felt{position:absolute;inset:19% 23%;display:flex;flex-direction:column;justify-content:center;line-height:1.25;color:#ffdf9a;font-size:clamp(15px,6cqw,22px)}
+.felt>span{font-size:30px}
+.felt small,.adjacent{font-size:14px}
+.adjacent{margin-top:10px;color:#dfb991}
+.adjacent b{display:block;margin-bottom:5px;color:#fff5da;overflow-wrap:anywhere}
+.rosterPlaces{margin:8px 0}
+.rosterPlaces .seat{overflow-wrap:anywhere}
+.lab .placement{margin-top:6px}
+@container(max-width:260px){.oval{min-height:410px}.oval:has(.chair:nth-child(13)){min-height:590px}.adjacent b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}}
+@container(max-width:290px){
+.oval .chair{min-width:0;padding:2px 0}
+.chair b{font-size:14px}.chair span{font-size:12px}
+.oval:has(.chair:nth-child(13)) .chair span{font-size:11px}
+}
+.lab .play{padding:0 6px 12px}.lab .play section{padding:8px}.lab .play header{display:none}
+.lab .play h2{font-size:22px}

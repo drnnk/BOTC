@@ -3,9 +3,9 @@ const rand=(n:number)=>crypto.getRandomValues(new Uint32Array(1))[0]%n
 const pick=<T,>(a:T[])=>a[rand(a.length)]
 const mix=<T,>(a:T[])=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=rand(i+1);[b[i],b[j]]=[b[j],b[i]]}return b}
 const ids=(n:number)=>Array.from({length:n},(_,i)=>i)
-function seat(key:string,name:string,bot=false){return {extra:{} as Extra,key,name,bot,ready:bot,role:-1,shown:-1,alive:true,ghost:true,notes:[] as string[],targets:[] as number[],shot:false,virgin:false,accused:false,nominated:false,hand:false,counted:false,pass:false}}
+function seat(key:string,name:string,bot=false){return {place:0,extra:{} as Extra,key,name,bot,ready:bot,role:-1,shown:-1,alive:true,ghost:true,notes:[] as string[],targets:[] as number[],shot:false,virgin:false,accused:false,nominated:false,hand:false,counted:false,pass:false}}
 type P=ReturnType<typeof seat>
-export function game(demo=false,mask=0){return {ext:null as ExtraState|null,demo,mask:validMask(mask)?mask:0,foolUsed:false,minionNom:false,demonVote:false,votes:[] as {day:number,target:number,voters:number[]}[],players:[] as P[],phase:'Salon',step:0,turn:0,until:0,news:[] as string[],poison:-1,guard:-1,master:-1,red:-1,executed:-1,dead:-1,block:-1,high:0,nom:-1,cursor:0,next:0,extended:false,botNoms:0,practice:-1,late:false,marks:[] as string[]}}
+export function game(demo=false,mask=0,places=0){return {places,ext:null as ExtraState|null,demo,mask:validMask(mask)?mask:0,foolUsed:false,minionNom:false,demonVote:false,votes:[] as {day:number,target:number,voters:number[]}[],players:[] as P[],phase:'Salon',step:0,turn:0,until:0,news:[] as string[],poison:-1,guard:-1,master:-1,red:-1,executed:-1,dead:-1,block:-1,high:0,nom:-1,cursor:0,next:0,extended:false,botNoms:0,practice:-1,late:false,marks:[] as string[]}}
 type G=ReturnType<typeof game>
 const alive=(g:G)=>g.players.filter(x=>x.alive)
 const good=(x:P)=>x.extra?.good??isGood(x.role)
@@ -243,7 +243,13 @@ function count(g:G){
 function tick(g:G){
  const a=g.players,all=a.every(x=>x.bot||x.pass)
  switch(g.phase){
- case 'Salon':if(a.length>=5&&a.every(x=>x.ready))deal(g);break
+ case 'Salon':if(a.length>=5&&a.every(x=>x.ready)){
+ if(g.places){
+ if(a.length!==g.places||a.some(p=>!p.place)||new Set(a.map(p=>p.place)).size!==a.length)break
+ a.sort((p,q)=>p.place-q.place)
+ }
+ deal(g)
+ }break
  case 'Nuit':case 'Dernier regard':
  if(g.ext){advanceMix(g);break}
  for(const x of a)if(x.bot)while(choices(g,x).length)x.targets.push(pick(choices(g,x)))
@@ -275,15 +281,36 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  if(g.phase!=='Salon'||a.length>=15||g.demo&&a.length)throw Error('Table complète ou partie commencée.')
  if(!/^[\p{L}\p{N} .’_-]{1,16}$/u.test(name)||a.some(y=>y.name.toLowerCase()===name.toLowerCase()))throw Error('Prénom invalide ou déjà pris.')
  x=seat(key,name);a.push(x)
+ if(g.places){g.places=Math.max(g.places,a.length);for(const q of a)q.ready=false}
  if(g.demo)for(const n of ['Iris','Basile','Lou','Sacha','Éloi','Maud'])a.push(seat(crypto.randomUUID(),n,true))
  }
  if(!x)throw Error('Place introuvable. Rejoins à nouveau la table.')
- if(op==='leave'&&g.phase==='Salon'){g.players=a.filter(y=>y.key!==key);return {left:true}}
+ if(op==='leave'&&g.phase==='Salon'){g.players=a.filter(y=>y.key!==key)
+ if(g.places)for(const q of g.players)q.ready=false
+ return {left:true}}
  if(!g.marks)g.marks=[]
  if(g.phase==='Vote')tick(g)
  const i=Number(value),y=a[i]
  if(step===g.step){
  if(g.ext&&op==='action')executeMix(g,x,value)
+ if(g.phase==='Salon'&&g.places){
+ if(op==='capacity'&&x===a[0]){
+ if(!Number.isInteger(i)||i<Math.max(5,a.length)||i>15)throw Error('Effectif invalide.')
+ if(i!==g.places){
+ g.places=i
+ for(const q of a){if(q.place>i)q.place=0;q.ready=false}
+ }
+ }
+ if(op==='place'){
+ if(!Number.isInteger(i)||String(i)!==value||i<0||i>g.places)throw Error('Place invalide.')
+ if(i&&a.some(q=>q!==x&&q.place===i))throw Error('Cette place vient d’être prise.')
+ if(x.place!==i){
+ x.place=i
+ for(const q of a)q.ready=false
+ }
+ }
+ if(op==='ready'&&(a.length!==g.places||a.some(p=>!p.place)||value!==layout(g)))throw Error('Vérifie les places avant de confirmer.')
+ }
  if(op==='ready'&&g.phase==='Salon')x.ready=!x.ready
  if(op==='extensions'&&g.phase==='Salon'&&a[0]===x&&String(i)===value&&validMask(i)&&g.mask!==i){
  g.mask=i
@@ -328,12 +355,13 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  }
  return view(g,x)
 }
+function layout(g:G){return JSON.stringify(g.players.map(p=>[p.name,p.place]))}
 function view(g:G,x:P,notice=''){
  const a=g.players
  const end=g.phase==='Épilogue',v=g.phase==='Vote',nighttime=['Nuit','Dernier regard'].includes(g.phase)
  const visible=(p:P)=>nighttime&&g.ext?g.ext.before[a.indexOf(p)]:p.alive||nighttime&&a[g.dead]===p
- return {actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?(g.dead>=0?a[g.dead].name+' est mort cette nuit.':'Personne n’est mort cette nuit.'):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&a.some(z=>z.alive&&z.bot&&!z.nominated)&&a.some(z=>z.alive&&!z.accused),readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:!g.ext&&nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,
- roster:a.map(q=>({name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,counted:v&&q.counted})),
+ return {places:g.places||0,layout:g.places&&g.phase==='Salon'?layout(g):'',actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?(g.dead>=0?a[g.dead].name+' est mort cette nuit.':'Personne n’est mort cette nuit.'):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&a.some(z=>z.alive&&z.bot&&!z.nominated)&&a.some(z=>z.alive&&!z.accused),readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:!g.ext&&nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,
+ roster:a.map(q=>({place:q.place||0,name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,counted:v&&q.counted})),
  me:{name:x.name,role:end?x.role:x.shown,good:x.extra?.good??isGood(x.shown),alive:visible(x),notes:x.notes,ready:x.ready,pass:x.pass,hand:x.hand,ghost:x.ghost,counted:x.counted,nominated:x.nominated,shot:x.shot,targets:nighttime?x.targets.map(j=>a[j].name):[]},
  choices:choices(g,x),total:a.filter(visible).length,block:a[g.block]?.name||'',high:g.high,extended:g.extended,
  next:v?a[(g.nom+1+g.cursor)%a.length].name:'',delay:v?g.next-Date.now():0,nom:a[g.nom]?.name||''}
@@ -736,12 +764,12 @@ function autoDay(g:G){
 }
 
 // Local simulator only. Neither operation is exposed by the network route.
-export function testTable(size:number,mask:number){
+export function testTable(size:number,mask:number,placement=false){
  if(!Number.isInteger(size)||size<5||size>15)throw Error('Effectif invalide')
- const g=game(false,mask)
+ const g=game(false,mask,placement?size:0)
  const names=['Iris','Basile','Lou','Sacha','Éloi','Maud','Noé','Lise','Hugo','Emma','Jade','Paul','Zoé','Axel','Inès']
  for(let i=0;i<size;i++)run(g,String(i),'join',names[i],g.step)
- for(const p of g.players)run(g,p.key,'ready','',g.step)
+ if(!placement)for(const p of g.players)run(g,p.key,'ready','',g.step)
  return g
 }
 export function localViews(g:G){return g.players.map(p=>({...view(g,p),room:'TEST'}))}

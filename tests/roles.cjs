@@ -431,3 +431,37 @@ test('Les 72 pouvoirs proposent leur texte anglais et leur traduction',()=>{
   assert.equal(html.includes('Sauf la première nuit.'),p.en.includes('*'))
  }
 })
+
+test('Placement sur le plateau : ordre choisi avant la distribution de 5 à 15',()=>{
+ const {testTable,localViews,localMove}=require('../lib/game.ts')
+ for(let n=5;n<=15;n++){
+  const t=testTable(n,n%2?0:full,true)
+  assert.equal(t.phase,'Salon')
+  for(let i=0;i<n;i++)localMove(t,i,'place',String(n-i))
+  const before=localViews(t)[0]
+  assert(before.roster.every(p=>p.role===-1))
+  assert.throws(()=>localMove(t,0,'place','1'),/prise/)
+  for(let i=0;i<n;i++)localMove(t,i,'ready',before.layout)
+  assert.notEqual(t.phase,'Salon')
+  assert.deepEqual(t.players.map(p=>p.name),before.roster.map(p=>p.name).reverse())
+  assert.deepEqual(t.players.map(p=>p.place),Array.from({length:n},(_,i)=>i+1))
+ }
+})
+test('Salon : libération, concurrence, confirmations et taille de la table',()=>{
+ const {testTable,localViews,localMove}=require('../lib/game.ts')
+ const t=testTable(5,0,true)
+ const move=(i,op,v)=>localMove(t,i,op,String(v))
+ for(let i=0;i<5;i++)move(i,'place',i+1)
+ const old=localViews(t)[0].layout
+ move(1,'ready',old)
+ move(2,'place',0)
+ assert(t.players.every(p=>!p.ready))
+ assert.throws(()=>move(1,'ready',old),/Vérifie/)
+ move(1,'place',3);move(2,'place',2)
+ assert.throws(()=>move(1,'ready',old),/Vérifie/)
+ move(2,'capacity',7);assert.equal(t.places,5)
+ move(0,'capacity',7);move(1,'place',7)
+ move(0,'capacity',5);assert.equal(t.players[1].place,0)
+ assert.throws(()=>move(1,'place',6),/invalide/)
+ move(1,'leave','');assert.equal(t.players.length,4)
+})

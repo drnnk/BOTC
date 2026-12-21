@@ -1,9 +1,10 @@
 'use client'
 import {useEffect,useState,useRef} from 'react'
+import {Seating} from './Seating'
 import Install from './Install'
 import {VoteMap} from './VoteMap'
 import {roles,category,distribution,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
-import {testTable,localViews,localMove,type run} from '../lib/game'
+import {testTable,localViews,localMove,run} from '../lib/game'
 type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
 import {Coin,RoleGuide,Power} from './RoleGuide'
 function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:string,value:string)=>void,pending:boolean}){
@@ -45,7 +46,7 @@ function Extensions({mask,change,busy}:{mask:number,change?:(v:number)=>void,bus
 }
 function Rules({mask}:{mask:number}){return <><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
 <details><summary>Comment jouer ?</summary><article>
-<h3>Dans l’appli</h3>Asseyez-vous en cercle. Rejoignez la table dans le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « Je suis prêt ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le bouton Menu reste accessible à chaque phase.
+<h3>Dans l’appli</h3>Asseyez-vous en cercle. Chacun choisit sa place sur le plateau en respectant le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « Je suis prêt ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le bouton Menu reste accessible à chaque phase.
 <h3>Deux camps</h3>Le Bien gagne si le Démon meurt. Le Mal gagne s’il ne reste que deux joueurs vivants. Si les deux camps devaient gagner en même temps, le Bien gagne. Les pouvoirs peuvent modifier ces conditions.<details className="original"><summary>Texte original · Livret p. 18</summary><div lang="en">Good wins if the Demon dies. […] Evil wins if there are only two players left alive. […] If both teams would win at the same time, good wins.</div></details>
 <h3>La nuit</h3>Restez silencieux. Ouvrez votre carte, faites vos choix, puis lisez les indices au réveil. La nuit attend toutes les actions avant le réveil. À partir de sept joueurs, le Mal se reconnaît et le Démon reçoit trois bluffs. Un personnage ivre ou empoisonné perd son pouvoir sans le savoir et peut recevoir de fausses informations.<details className="original"><summary>Texte original · Livret, glossaire</summary><div lang="en">The Demon learns which players are the Minions, and learns three good characters that are not in play to help them bluff. […] Characters have no ability when dead, drunk, or poisoned.</div></details>
 <h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre « Menu », puis « Tir du Pourfendeur ». Chacun doit se déclarer prêt pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.<details className="original"><summary>Texte original · Livret p. 16</summary><div lang="en">Only alive players may nominate. Dead players can be nominated, but this is almost never wise to do. Each player may nominate only once per day, and each player may be nominated only once per day.</div></details>
@@ -163,15 +164,16 @@ function Player({panel}:{panel?:Panel}){
  const voiceButton=<button className="link" onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue à Ravenswood Bluff.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
  const circle=<><h3>Cercle des joueurs</h3>{s.roster.map(row)}</>
  const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?send('leave'):home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
- if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':'Trouble Brewing'}</b>{voiceButton}</header>{err}<section><h2>{s.demo?'Table d’essai':'Table '+s.room}</h2>
- <RoleGuide mask={s.mask}/>
- <Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>
+ if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':'Trouble Brewing'}</b>{!panel&&voiceButton}</header>{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
+ {!panel&&<RoleGuide mask={s.mask}/>}
+ {!panel&&<Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>}
  {s.host&&!s.demo&&s.roster.some(q=>q.ready)&&<small>Changer le niveau ou les rôles annule les confirmations de présence.</small>}
- {!s.demo&&<><QR url={url}/><button className="link" onClick={async()=>{try{await navigator.clipboard.writeText(url);F(true)}catch{link(true)}}}>{copied?'Lien copié ✓':'Copier le lien d’invitation'}</button>{fallback&&<input readOnly value={url} onFocus={e=>e.target.select()}/>}<Install/></>}
- <p>{s.demo?'Les six autres joueurs sont simulés.':'Rejoignez dans le sens horaire. Attendez que tout le groupe soit inscrit avant de vous déclarer prêts.'}</p>
+ {!s.demo&&!panel&&<><QR url={url}/><button className="link" onClick={async()=>{try{await navigator.clipboard.writeText(url);F(true)}catch{link(true)}}}>{copied?'Lien copié ✓':'Copier le lien d’invitation'}</button>{fallback&&<input readOnly value={url} onFocus={e=>e.target.select()}/>}<Install/></>}
+ {s.places>0?<>{s.host&&!panel&&<label>Places à table<select disabled={pending} value={s.places} onChange={e=>send('capacity',e.target.value)}>{Array.from({length:11},(_,i)=>i+5).filter(i=>i>=s.total).map(i=><option key={i}>{i}</option>)}</select></label>}
+ <Seating name={p.name} people={s.roster} size={s.places} busy={pending} choose={n=>send('place',String(n))}/></>:<p>{s.demo?'Les six autres joueurs sont simulés.':'Rejoignez dans le sens horaire. Attendez que tout le groupe soit inscrit avant de vous déclarer prêts.'}</p>}
  {s.total>=5?<p>Avant modifications · {distribution(s.total).map((c,i)=>c+' '+['Villageois','Étranger','Sbire','Démon'][i]+(i&&c>1?'s':'')).join(' · ')}</p>:<p>Minimum 5 joueurs.</p>}
  {s.demo&&<label>Rôle à tester<select value={s.practice} disabled={pending} onChange={e=>send('practice',e.target.value)}><option value="-1">Au hasard</option>{roles.map((r,i)=>available(s.mask).includes(i)&&<option key={i} value={i}>{r} · {levelName(i)}</option>)}</select></label>}
- <button disabled={pending||s.total<5} onClick={()=>send('ready')}>{p.ready?'Prêt ✓ · Annuler':'Je suis prêt'}</button>{circle}<Rules mask={s.mask}/>{quit}</section></main>
+ <button disabled={pending||s.total<5||!!s.places&&(s.total!==s.places||s.roster.some(q=>!q.place))} onClick={()=>send('ready',s.layout)}>{p.ready?'Prêt ✓ · Annuler':'Je suis prêt'}</button>{!s.places&&circle}<Rules mask={s.mask}/>{quit}</section></main>
  const dayNote=s.news.at(-1)||''
  const title=talking?'Jour '+s.turn:dawn||n?'Nuit':s.phase
  return <main className={'stage '+(talking?'sun':'moon')} key={s.step}>
@@ -230,7 +232,7 @@ function Simulator(){
  const url=new URLSearchParams(location.search)
  const [size,resize]=useState(()=>Math.max(5,Math.min(15,Math.trunc(Number(url.get('test'))||5))))
  const [mask,configure]=useState(()=>Number(url.get('mask')??4))
- const [table,update]=useState(()=>testTable(size,mask))
+ const [table,update]=useState(()=>testTable(size,mask,url.has('places')))
  const [round,reset]=useState(0)
  const [config,settings]=useState(false)
  const [show,showRoles]=useState(false)
@@ -241,29 +243,31 @@ function Simulator(){
  update(copy)
  return message
  }
- function start(){
- update(testTable(size,mask));reset(r=>r+1);settings(false)
- history.replaceState(null,'','?test='+size+'&mask='+mask)
+ function start(place=false){
+ update(testTable(size,mask,place));reset(r=>r+1);settings(false)
+ history.replaceState(null,'','?test='+size+'&mask='+mask+(place?'&places=1':''))
  }
- const ready=['Réveil','Discussion','Défense','Nominations'].includes(table.phase)
+ const ready=['Salon','Réveil','Discussion','Défense','Nominations'].includes(table.phase)
  function everyone(){
  const copy=structuredClone(table)
- for(const [i,p] of copy.players.entries())if(!p.pass&&copy.step===first.step)localMove(copy,i,'pass','yes',first.step)
+ if(copy.phase==='Salon'){
+ for(const player of [...copy.players])if(!player.ready)run(copy,player.key,'ready',first.layout,first.step)
+ }else for(const [i,p] of copy.players.entries())if(!p.pass&&copy.step===first.step)localMove(copy,i,'pass','yes',first.step)
  update(copy)
  }
  return <div className="lab">
  <div className="labbar"><a href="/">‹ Accueil</a><strong>Test PC · {views.length} joueurs</strong>
  <button className="dark" onClick={()=>{resize(views.length);configure(table.mask);settings(!config)}}>{config?'Fermer':'Nouvelle partie'}</button>
  <button className="dark" onClick={()=>showRoles(!show)}>{show?'Masquer les rôles':'Afficher les rôles'}</button>
- {ready&&<button disabled={views.some(v=>v.actions.some(q=>q.id==='last'))} onClick={everyone}>{table.phase==='Nominations'?'Tous passent':'Tous prêts'}</button>}
+ {ready&&<button disabled={table.phase==='Salon'&&table.players.some(p=>!p.place)||views.some(v=>v.actions.some(q=>q.id==='last'))} onClick={everyone}>{table.phase==='Nominations'?'Tous passent':'Tous prêts'}</button>}
  {table.phase==='Vote'&&<button onClick={()=>move(0,'countAll')}>Compter les voix</button>}</div>
  {config?<section className="labConfig"><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
- <Extensions mask={mask} change={configure} busy={false}/><button onClick={start}>Remplacer la partie et distribuer</button></section>:
+ <Extensions mask={mask} change={configure} busy={false}/><button onClick={()=>start(true)}>Choisir les places</button><button className="dark" onClick={()=>start()}>Remplacer la partie et distribuer</button></section>:
  <><div className="labHelp">{table.phase==='Vote'?'Lève les mains de ton choix, puis clique sur « Compter les voix ».': 'Sans bots · Chaque colonne se fait défiler séparément. Actualiser relance le test.'}</div>
  <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{
  const active=v.choices.length>0||v.actions.some(q=>q.id==='last'||v.phase==='Nuit')
  return <div className={'board'+(active?' active':'')} key={i}>
- <div className="seatTitle"><strong>{i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
+ <div className="seatTitle"><strong>{table.phase==='Salon'?(v.roster[i].place||'—'):i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
  <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':'—':v.me.pass?'✓ Prêt':''}</span>
  {show&&<div>{roles[v.me.role]}</div>}</div>
  <div className="screen"><Player panel={{view:v,move:(op,value)=>move(i,op,value)}}/></div></div>
