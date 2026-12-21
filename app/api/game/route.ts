@@ -1,0 +1,31 @@
+import {env} from 'cloudflare:workers'
+import {game,run} from '../../../lib/game'
+export async function POST(req:Request){
+ try{
+ const {key,op,value,step,room,demo,mask}=await req.json() as {key:string,op:string,value:string,step:number,room:string,demo:boolean,mask?:number}
+ if(!/^[a-f0-9-]{36}$/.test(key)||typeof key!=='string'||typeof value!=='string')throw Error('Session invalide.')
+ const db=env.DB!
+ if(!room&&op==='join'){
+ await db.prepare("DELETE FROM rooms WHERE expires < ? AND json_valid(body) AND (json_extract(body,'$.phase')='Épilogue' OR json_array_length(body,'$.players')=0)").bind(Date.now()).run()
+ const code=crypto.randomUUID().slice(0,7).toUpperCase()
+ const g=game(demo===true,mask)
+ const data=run(g,key,op,value,step)
+ await db.prepare('INSERT INTO rooms VALUES(?,?,0,?)').bind(code,JSON.stringify(g),Number.MAX_SAFE_INTEGER).run()
+ return Response.json({...data,room:code})
+ }
+ if(!/^[A-F0-9]{7}$/.test(room))throw Error('Vérifie le code de la table.')
+ for(let i=0;i<8;i++){
+ const row=await db.prepare('SELECT * FROM rooms WHERE code=?').bind(room).first<{body:string,rev:number}>()
+ if(!row||!row.body.includes("\"cursor\""))throw Error('Table introuvable.')
+ const g=JSON.parse(row.body)
+ const data=run(g,key,op,value,step)
+ const body=JSON.stringify(g)
+ if(body!==row.body){
+ const r=await db.prepare('UPDATE rooms SET body=?,rev=rev+1,expires=? WHERE code=? AND rev=?').bind(body,g.phase==='Épilogue'?Date.now()+21600000:g.players.length?Number.MAX_SAFE_INTEGER:0,room,row.rev).run()
+ if(!r.meta.changes)continue
+ }
+ return Response.json({...data,room})
+ }
+ throw Error('Table occupée. Réessaie.')
+ }catch(e){return Response.json({error:e instanceof Error&&!e.message.includes('D1')?e.message:'Connexion à la table impossible.'})}
+}

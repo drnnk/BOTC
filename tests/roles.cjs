@@ -1,0 +1,433 @@
+const {game,run}=require('../lib/game.ts'), {roles,distribution}=require('../lib/script.ts')
+const assert=require('node:assert/strict'),{test}=require('node:test')
+let now=1000000;Date.now=()=>now
+let g,a
+function call(i=0,op='',val=''){return run(g,'k'+i,op,String(val),g.step)}
+function board(rs,turn=1){
+ g=game();rs.forEach((r,i)=>call(i,'join','P'+i));a=g.players
+ a.forEach((p,i)=>{p.role=p.shown=rs[i];p.ready=true})
+ g.turn=turn;g.step=1;g.phase='Nuit'
+}
+function resolve(plan={}){
+ a.forEach((x,i)=>x.targets=plan[i]??[]);return call()
+}
+function voteend(){now+=90000;return call()}
+function pass(){const prev=g.step;for(let i=0;i<a.length&&prev===g.step;i++)call(i,'pass','yes')}
+function msg(i){return a[i].notes.join(' ')}
+function role(i,fn){test(roles[i],fn)}
+role(0,()=>{board([0,11,13,19,21]);resolve({2:[1]});assert.match(msg(0),/P1/);assert.match(msg(0),/Soldat/)})
+role(1,()=>{board([1,0,3,19,21]);resolve();assert.match(msg(0),/Aucun Étranger/);board([1,0,14,19,21]);a[2].shown=11;resolve();assert.match(msg(0),/Ivrogne/)})
+role(2,()=>{board([2,0,3,19,21]);resolve();assert.match(msg(0),/Baron/);assert.match(msg(0),/P3/)})
+role(3,()=>{board([21,19,3,4,0,20]);resolve();assert.match(msg(2),/: 2$/)})
+role(4,()=>{board([4,0,19,21,6,7],2);a[5].alive=false;resolve({3:[1]});assert.match(msg(0),/: 1$/)})
+role(5,()=>{board([5,3,11,19,21]);g.red=2;assert(call().choices.includes(0));for(const v of ['0','0,0','1,6','1,2,3'])assert.throws(()=>call(0,'select',v));call(0,'select','0,1');assert.match(msg(0),/Non$/);board([5,11,3,20,21],2);resolve({4:[4]});assert.equal(a[3].role,21);call(0,'select','0,4');assert.match(msg(0),/Oui$/)})
+role(6,()=>{board([6,14,11,19,21],2);a[1].alive=false;a[1].shown=4;g.executed=1;resolve({4:[2]});assert.match(msg(0),/Ivrogne/);board([6,3,11,19,21],2);resolve({4:[1]});assert.equal(msg(0),'')})
+role(7,()=>{board([7,3,11,19,21]);assert.deepEqual(call().choices,[]);board([7,3,11,19,21],2);assert(!call().choices.includes(0));resolve({0:[4],4:[4]});assert(a[4].alive)})
+role(8,()=>{board([8,3,11,19,21],2);a[1].alive=false;resolve({4:[0]});assert.equal(g.phase,'Dernier regard');call(0,'select',1);assert.match(msg(0),/Chef/)})
+role(9,()=>{board([9,0,3,17,21]);g.phase='Nominations';call(1,'nom',0);assert(!a[1].alive);board([9,0,3,17,21]);g.phase='Nominations';g.poison=0;call(1,'nom',0);assert(a[1].alive&&a[0].virgin)})
+role(10,()=>{board([10,0,3,17,21]);g.phase='Nominations';call(1,'nom',3);pass();assert.equal(g.phase,'Vote');call(0,'shot',4);assert(!a[4].alive);board([10,0,3,17,21]);g.phase='Discussion';g.poison=0;call(0,'shot',4);g.poison=-1;call(0,'shot',4);assert(a[4].alive&&a[0].shot)})
+role(11,()=>{board([11,0,3,17,21],2);resolve({3:[1],4:[0]});assert(a[0].alive);board([11,0,3,17,21],2);resolve({3:[0],4:[0]});assert(!a[0].alive)})
+role(12,()=>{board([12,11,0,19,21]);a[1].alive=a[2].alive=false;g.phase='Nominations';pass();assert.match(g.news.at(-1),/Bien/);board([12,11,0,17,21]);a[1].alive=a[2].alive=false;g.poison=0;g.phase='Nominations';pass();assert.equal(g.phase,'Nuit')})
+role(13,()=>{board([13,1,3,19,21]);assert(!call().choices.includes(0));resolve({0:[1]});g.phase='Nominations';call(2,'nom',0);pass();call(0,'hand');assert(!a[0].hand);call(1,'hand');call(0,'hand');assert(a[0].hand);call(1,'hand');assert(!a[0].hand);a[0].alive=false;call(0,'hand');voteend();assert(!a[0].ghost)})
+role(14,()=>{board([14,9,3,19,21]);a[0].shown=10;assert.equal(call().me.role,10);g.phase='Nominations';call(0,'shot',4);assert(a[4].alive);call(0,'nom',1);assert(a[0].alive)})
+role(15,()=>{board([10,15,6,19,21]);g.phase='Discussion';let random=crypto.getRandomValues;try{crypto.getRandomValues=x=>x.fill(0);call(0,'shot',1);assert(!a[1].alive);assert.equal(g.phase,'Discussion')}finally{crypto.getRandomValues=random}})
+role(16,()=>{for(const bad of [false,true]){board([16,1,3,17,21]);g.phase='Nominations';g.block=0;if(bad)g.poison=0;pass();assert.equal(g.phase,bad?'Nuit':'Épilogue')}})
+role(17,()=>{for(const target of [3,4]){board([4,0,3,17,21],2);resolve({3:[0],4:[target]});assert.equal(g.poison,-1)}board([4,0,3,17,21],2);resolve({3:[4],4:[0]});assert(a[0].alive)})
+role(18,()=>{board([18,9,13,3,21]);resolve({2:[3]});assert.match(msg(0),/P3 : Chef .maître./)})
+role(19,()=>{g=game(true);call(0,'join','Moi');call(0,'practice',19);call(0,'ready');assert.equal(g.players.filter(x=>x.role>=13&&x.role<=16).length,2)})
+role(20,()=>{for(const [size,poison,heir] of [[5,false,true],[4,false,false],[5,true,false]]){board([10,0,3,20,21]);if(size===4)a[1].alive=false;if(poison)g.poison=3;g.phase='Discussion';call(0,'shot',4);assert.equal(a[3].role===21,heir)}})
+role(21,()=>{board([0,1,3,19,21]);assert(!call(4).choices.length);board([0,1,3,19,21],2);a[1].alive=false;resolve({4:[1]});assert.equal(g.dead,-1);board([0,1,3,19,21],2);resolve({4:[4]});assert.equal(a[3].role,21)})
+test('22 rôles en démo',()=>{for(let i=0;i<22;i++){g=game(true);call(0,'join','Moi');call(0,'practice',i);const v=call(0,'ready');assert.equal(g.players[0].role,i);assert(v.roster.every(x=>x.role===-1));assert(i!==14||v.me.role<13)}})
+test('Passage collectif sans minuterie et annulation',()=>{board([0,1,3,19,21]);resolve();for(const phase of ['Réveil','Discussion','Nominations']){assert.equal(g.phase,phase);for(let i=0;i<4;i++)call(i,'pass','yes');now+=900000;assert.equal(call().phase,phase);call(0,'pass','no');call(4,'pass','yes');assert.equal(call().phase,phase);call(0,'pass','yes')}assert.equal(g.turn,2)})
+test('440 simulations de 5 à 15 joueurs',()=>{for(let n=5;n<=15;n++)for(let r=0;r<40;r++){g=game();a=g.players;for(let i=0;i<n;i++)call(i,'join','P'+i);for(let i=0;i<n;i++)call(i,'ready');a=g.players;assert.equal(new Set(a.map(x=>x.shown)).size,n)
+for(let j=0;j<250&&g.phase!=='Épilogue';j++){
+ if(g.phase==='Nuit'||g.phase==='Dernier regard'){for(let i=0;i<n;i++){let v=call(i);if(v.choices.length)call(i,'select',v.choices.slice(0,v.needed).join(','))}}
+ else if(g.phase==='Nominations'&&!a.some(x=>x.accused)){let i=a.findIndex(x=>x.alive);call(i,'nom',i)}
+ else if(g.phase==='Vote'){a.forEach((_,i)=>call(i,'hand'));voteend()}else pass()
+}
+assert.equal(g.phase,'Épilogue')}})
+
+function demoVote(dead=false){
+ g=game(true);call(0,'join','Moi');a=g.players
+ a.forEach((p,i)=>p.role=p.shown=i===6?21:1)
+ a[0].alive=!dead;g.turn=1;g.phase='Nominations'
+ assert(call().botNom)
+ if(dead)call(0,'pass','yes');else call(0,'nom',6)
+ assert.equal(g.phase,'Défense')
+ call(0,'pass','yes')
+ assert.equal(g.phase,'Vote')
+}
+test('Démo : le vote attend même après rechargement',()=>{
+ demoVote();const step=g.step
+ now+=90000;g=JSON.parse(JSON.stringify(g));a=g.players
+ assert.equal(call().phase,'Vote')
+ assert.equal(call(0,'ballot','yes').phase,'Nominations')
+ assert(a[0].hand&&a[0].counted)
+ run(g,'k0','ballot','no',step);assert(a[0].hand)
+})
+test('Démo : abstention et dernière voix',()=>{
+ demoVote(true);call(0,'ballot','no');assert(a[0].ghost&&!a[0].hand)
+ demoVote(true);call(0,'ballot','yes');assert(!a[0].ghost&&a[0].hand)
+ demoVote(true);a[0].ghost=false;assert(call(0,'ballot','yes').notice)
+ assert.equal(call(0,'ballot','no').phase,'Nominations');assert(!a[0].hand)
+})
+test('Démo : le Majordome doit suivre son maître',()=>{
+ demoVote();a[0].role=a[0].shown=13;g.master=1;a[1].hand=false
+ assert(call(0,'ballot','yes').notice);assert.equal(g.phase,'Vote')
+ assert.equal(call(0,'ballot','no').phase,'Nominations')
+})
+test('Table multijoueur : décompte chronométré',()=>{
+ board([1,0,3,17,21]);g.phase='Nominations';call(0,'nom',4);pass()
+ call(0,'ballot','yes');assert(!a[0].hand);call(0,'hand');now+=7000;call()
+ assert(a[0].hand&&a[0].counted);assert.equal(voteend().phase,'Nominations')
+})
+
+test('Historique public : voix contre un mort, vote contre soi et abstention',()=>{
+ board([1,0,3,17,21]);a[1].alive=false;g.phase='Nominations'
+ delete g.votes
+ call(0,'nom',1);pass();call(0,'hand');call(1,'hand');assert.deepEqual(call().votes,[])
+ voteend();assert.deepEqual(call().votes,[{day:1,target:1,voters:[0,1]}])
+ call(2,'nom',2);pass();voteend()
+ assert.deepEqual(call().votes,[{day:1,target:1,voters:[0,1]},{day:1,target:2,voters:[]}])
+})
+
+test('Choix des éditions, répartition, rôles absents privés',()=>{
+ const {available}=require('../lib/script.ts')
+ for(let mask=0;mask<4;mask++){
+ for(let i=22;i<30;i++){
+ g=game(true,mask);call(0,'join','Moi')
+ const allowed=available(mask)
+ assert.equal(call(0,'practice',i).practice,allowed.includes(i)?i:-1)
+ call(0,'ready');a=g.players
+ if(allowed.includes(i))assert.equal(a[0].role,i)
+ assert(a.every(p=>allowed.includes(p.role)&&allowed.includes(p.shown)))
+ const imp=a.findIndex(p=>p.role===21)
+ const bluffs=msg(imp).split('Rôles absents de la partie : ')[1].split('.')[0].split(', ')
+ assert.equal(new Set(bluffs).size,3)
+ for(const name of bluffs)assert(allowed.includes(roles.indexOf(name))&&!a.some(p=>roles[p.role]===name||roles[p.shown]===name))
+ assert(a.every((p,j)=>j===imp||!msg(j).includes('Rôles absents')))
+ }
+ }
+})
+test('Bouffon, Dame du thé et Pacifiste',()=>{
+ board([22,23,2,19,21],2);g.mask=1;resolve({4:[0]})
+ assert(a[0].alive&&!g.foolUsed)
+ a[1].alive=false;g.phase='Nuit';g.late=false;resolve({4:[0]});assert(a[0].alive&&g.foolUsed)
+ g.phase='Nuit';g.late=false;resolve({4:[0]});assert(!a[0].alive)
+ board([24,2,3,19,21]);g.phase='Nominations';g.block=4;pass();assert(!a[4].alive)
+})
+test('Horloger, Rêveur, Oracle, Crieur public et Fleuriste',()=>{
+ board([25,26,27,28,29,19,21]);g.mask=2;assert(!call(1).choices.includes(1))
+ resolve({1:[6]});assert(msg(0).endsWith('1'));assert(msg(1).includes('Diablotin'))
+ g.phase='Nominations';call(5,'nom',5);pass();for(let i=0;i<7;i++)call(i,'hand')
+ voteend();pass();resolve({6:[0]});call(1,'select',2)
+ assert(msg(2).endsWith('1'));assert(msg(3).endsWith('Oui'));assert(msg(4).endsWith('Oui'))
+})
+
+test('Carte des votes de 5 à 15 places, étiquettes hors des jetons',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {VoteMap}=require('../app/VoteMap.tsx')
+ for(let n=5;n<=15;n++){
+ const roster=Array.from({length:n},(_,i)=>({name:'Voyageur'+i}))
+ const html=renderToStaticMarkup(React.createElement(VoteMap,{roster,votes:[{day:1,target:0,voters:roster.map((_,j)=>j)}]}))
+ const dots=[...html.matchAll(/<circle cx="([^"]+)" cy="([^"]+)"/g)]
+ const boxes=[]
+ for(const [,x,y,side,width] of html.matchAll(/<text x="([^"]+)" y="([^"]+)" text-anchor="([^"]+)"[^>]+textLength="([^"]+)"/g)){
+ const l=Number(x)-(side==='end'?+width:side==='middle'?+width/2:0),r=l+Number(width),mid=Number(y)-6
+ for(const [,a,b] of dots)assert(Math.hypot(Math.max(l-a,0,a-r),Math.max(0,Math.abs(b-mid)-11))>=21)
+ for(const [left,right,h] of boxes)assert(left>=r||right<=l||Math.abs(h-mid)>=23)
+ boxes.push([l,r,mid])
+ }
+ assert.equal(boxes.length,n);assert.equal(dots.length,n)
+ }
+})
+
+test('Annonce du matin publique, cible du Diablotin privée',()=>{
+ for(const r of [0,11]){
+ board([r,1,3,19,21],2)
+ resolve({4:[0]})
+ assert.equal(call().morning,'')
+ assert(msg(4).includes('Cible : P0'))
+ pass()
+ for(let i=0;i<5;i++)assert.equal(call(i).morning,r?'Personne n’est mort cette nuit.':'P0 est mort cette nuit.')
+ }
+})
+
+test('Passer sans nomination en solo, vivant ou mort',()=>{
+ for(const dead of [true,false]){
+ g=game(true);call(0,'join','Moi');a=g.players
+ a.forEach((p,i)=>p.role=p.shown=i===6?21:1)
+ a[0].alive=!dead;g.turn=1;g.phase='Nominations'
+ call(0,'skip');assert.equal(g.turn,2);assert.equal(g.votes.length,0);assert(g.news.includes('Aucune exécution.'))
+ }
+})
+test('Salon sans limite : places, ordre et confirmation conservés',()=>{
+ g=game();for(let i=0;i<5;i++)call(i,'join','P'+i)
+ call(1,'ready');now+=365*86400000
+ call(0);g=JSON.parse(JSON.stringify(g))
+ const v=call(1)
+ assert.equal(v.me.ready,true)
+ assert.deepEqual(v.roster.map(x=>x.name),['P0','P1','P2','P3','P4'])
+ for(const i of [0,2,3,4])call(i,'ready')
+ assert.notEqual(g.phase,'Salon')
+})
+test('Salon : seul un départ volontaire libère la place',()=>{
+ g=game();call(0,'join','DT');call(1,'join','Gvv');now+=31*86400000
+ assert.equal(call(0).roster.length,2)
+ call(1,'leave');assert.equal(call(0).roster.length,1)
+ assert.equal(call(1,'join','Gvv').roster.length,2)
+})
+test('Extensions partagées : seul le créateur peut modifier le salon',()=>{
+ g=game();call(0,'join','DT');call(1,'join','Gvv')
+ assert(call().host);assert(!call(1).host)
+ call(1,'ready');call(1,'extensions',3);assert.equal(call().mask,0)
+ for(const i of [1,3,2,0]){call(0,'extensions',i);assert.equal(call(1).mask,i)}
+ assert(!call(1).me.ready)
+ call(0,'leave');assert(call(1).host)
+})
+test('Extensions solo : rôle retiré et verrouillage après lancement',()=>{
+ g=game(true);call(0,'join','Moi');call(0,'extensions',3);call(0,'practice',26)
+ assert.equal(call(0,'extensions',1).practice,-1)
+ call(0,'practice',22);call(0,'ready');assert.equal(g.players[0].role,22)
+ assert.equal(call(0,'extensions',0).mask,1)
+})
+test('Toutes les combinaisons de rôles supplémentaires et compatibilité des salons',()=>{
+ const {available}=require('../lib/script.ts')
+ for(const [old,bits] of [[0,0],[1,7],[2,248],[3,255]])assert.deepEqual(available(old),available(256+bits))
+ for(let bits=0;bits<256;bits++){
+ const mask=256+bits,allowed=available(mask)
+ for(let i=0;i<8;i++)assert.equal(allowed.includes(i+22),!!(bits&(1<<i)))
+ g=game(true,mask);call(0,'join','Moi');call(0,'ready')
+ assert(g.players.every(p=>allowed.includes(p.role)&&allowed.includes(p.shown)))
+ }
+ g=game();call(0,'join','DT');call(1,'join','Gvv')
+ call(0,'extensions',289);assert.equal(call(1).mask,289)
+ for(const i of [5,255,512,-1])assert.equal(call(0,'extensions',i).mask,289)
+ assert.equal(call(1,'extensions',511).mask,289)
+})
+test('Guide public : seuls les pouvoirs activés sont affichés, indépendamment du tirage',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {RoleGuide}=require('../app/RoleGuide.tsx'),{available,tasks}=require('../lib/script.ts')
+ for(const mask of [0,1,2,3,289,511])for(const compact of [false,true]){
+ const html=renderToStaticMarkup(React.createElement(RoleGuide,{mask,compact}))
+ for(let i=0;i<roles.length;i++){
+ assert.equal(html.includes('<strong>'+roles[i]+'</strong>'),available(mask).includes(i))
+ if(available(mask).includes(i))assert(html.includes(tasks[i]),roles[i])
+ }
+ }
+})
+
+const mixed=require('../lib/script.ts'),full=2*mixed.flag-1
+function stepMix(i,opt=false){
+ const v=call(i),pr=v.actions[0]
+ if(!pr)return
+ return call(i,'action',JSON.stringify({id:pr.id,targets:pr.people.slice(0,pr.count),option:pr.options[0]||'',skip:opt&&pr.optional}))
+}
+test('72 rôles : tirage individuel, choix et déroulement en solo',()=>{
+ assert.equal(mixed.available(full).length,72)
+ for(let r=0;r<72;r++){
+ g=game(true,full);call(0,'join','Moi');call(0,'practice',r);call(0,'ready');a=g.players
+ assert.equal(a[0].role,r,roles[r])
+ for(let k=0;k<36&&g.phase!=='Épilogue';k++){
+ const v=call()
+ if(v.actions.some(q=>q.id==='last')||g.phase==='Nuit'){assert(v.actions.length,roles[r]+g.phase);stepMix(0)}
+ else if(g.phase==='Nominations')call(0,'skip')
+ else call(0,'pass','yes')
+ }
+ }
+})
+test('Parties mixtes de 5 à 15 joueurs',()=>{
+ for(let n=5;n<=15;n++)for(let sample=0;sample<60;sample++){
+ g=game(false,full);a=g.players;for(let i=0;i<n;i++)call(i,'join','P'+i)
+ for(let i=0;i<n;i++)call(i,'ready')
+ for(let k=0;k<55&&g.phase!=='Épilogue';k++){
+ const before=g.step
+ if(['Défense','Nominations'].includes(g.phase)&&a.some(p=>p.extra.publicChoice)){
+ for(let i=0;i<n&&before===g.step;i++)if(a[i].extra.publicChoice)stepMix(i)
+ if(before===g.step)pass()
+ }else if(g.phase==='Nuit'||g.phase==='Discussion'){
+ for(let i=0;i<n&&before===g.step;i++){
+ const v=call(i)
+ if(v.actions.length&&(g.phase==='Nuit'||v.actions[0].id==='last'))stepMix(i,sample%2===0)
+ }
+ if(g.phase==='Discussion')pass()
+ }else if(g.phase==='Nominations'&&!a.some(p=>p.accused)){
+ const i=a.findIndex(p=>p.alive);call(i,'nom',i)
+ }else if(g.phase==='Vote'){a.forEach((_,i)=>call(i,'hand'));voteend()}else pass()
+ assert(g.step!==before||g.phase==='Discussion','Blocage '+g.phase+' '+a.map(p=>p.role))
+ }
+ }
+})
+
+function setupMix(rs){
+ g=game(false,full);a=g.players
+ rs.forEach((_,i)=>call(i,'join','P'+i))
+ rs.forEach((_,i)=>call(i,'ready'))
+ Object.assign(g,{phase:'Nominations',turn:1,block:-1,high:0,poison:-1,guard:-1,executed:-1})
+ Object.assign(g.ext,{goon:false,poison:-1,dayDeath:false,barber:false,moon:[],gossip:false,final:0})
+ a.forEach((p,i)=>Object.assign(p,{role:rs[i],shown:rs[i],extra:{},alive:true,ghost:true,pass:false,notes:[],bot:false}))
+}
+function act(i,targets=[],option='',skip=false){
+ const v=call(i),pr=v.actions[0]
+ assert(pr,roles[a[i].role]+' '+g.phase)
+ call(i,'action',JSON.stringify({id:pr.id,targets,option,skip}))
+}
+test('Po : charge, trois victimes et protection du Soldat',()=>{
+ setupMix([50,11,0,1,2,3,19]);pass();act(0,[],'',true);pass();pass();pass()
+ assert.equal(call(0).actions[0].count,3);act(0,[1,2,3]);assert(a[1].alive&&!a[2].alive&&!a[3].alive)
+ pass();assert(call().morning.includes('P2, P3'))
+})
+test('Pukka : poison puis mort différée',()=>{
+ setupMix([48,11,0,1,2,3,19]);pass();act(0,[1]);assert(a[1].alive)
+ pass();pass();pass();act(0,[2]);assert(!a[1].alive&&a[2].alive)
+})
+test('Exorciste : le Démon ne joue pas et apprend la cible',()=>{
+ setupMix([21,32,0,1,19]);pass();act(1,[0]);assert.equal(g.phase,'Réveil');assert(msg(0).includes('Exorciste'))
+ pass();pass();pass();assert(!call(1).actions[0].people.includes(0))
+})
+test('Fang Gu : saut sur un Étranger',()=>{
+ setupMix([69,16,0,1,19]);pass();act(0,[1]);assert(!a[0].alive&&a[1].alive&&a[1].role===69);assert(!call(1).me.good)
+})
+test('Zombuul : survit à la première exécution puis meurt à la seconde',()=>{
+ setupMix([49,0,1,2,19]);g.block=0;pass();assert(!a[0].alive&&a[0].extra.hidden)
+ pass();pass();g.block=0;pass();assert.equal(g.phase,'Épilogue')
+})
+test('Vortox et Stratège : victoires différées',()=>{
+ setupMix([70,0,1,2,19]);pass();assert.equal(g.phase,'Épilogue')
+ setupMix([21,0,1,2,47]);g.block=0;pass();assert.equal(g.phase,'Réveil');pass();pass();g.block=2;pass();assert.equal(g.phase,'Épilogue');assert(g.news.at(-1).includes('Mal'))
+})
+test('Grand-mère et Sage : conséquences de l’attaque du Démon',()=>{
+ setupMix([21,31,59,1,19,3,4]);a[1].extra.child=2;pass();act(0,[2]);assert(!a[1].alive&&!a[2].alive);assert(msg(2).includes('P0'))
+})
+test('Assassin traverse une protection, Professeur ressuscite',()=>{
+ setupMix([21,46,39,11,0,1,2]);pass();act(0,[3]);act(1,[3]);assert(!a[3].alive);act(2,[3]);assert(a[3].alive)
+})
+test('Sorcière et nomination',()=>{
+ setupMix([21,65,11,0,1]);pass();act(1,[3]);act(0,[2]);pass();pass();call(3,'nom',4);assert(!a[3].alive)
+})
+
+test('Charmeur prend le rôle et le camp du Démon',()=>{
+ setupMix([21,53,11,0,19]);pass();act(1,[0]);assert.equal(a[1].role,21);assert(!call(1).me.good&&call(0).me.good&&a[0].extra.permanent);act(1,[2])
+})
+test('Mégère : rôle absent seulement, camp conservé',()=>{
+ setupMix([21,66,2,0,19]);pass();act(1,[2],roles[44]);assert.equal(a[2].role,44);assert(call(2).me.good)
+})
+test('Vigormortis garde un Sbire actif et empoisonne un voisin',()=>{
+ setupMix([68,65,2,0,1]);pass();act(1,[3]);act(0,[1]);assert(!a[1].alive&&a[1].extra.kept);assert([2,4].includes(a[1].extra.source))
+ pass();pass();pass();assert.equal(call(1).actions[0].id,'n65')
+})
+test('Lunatique croit être Démon, véritable Démon averti',()=>{
+ setupMix([21,41,11,0,19]);a[1].shown=21;pass();act(1,[3]);assert(msg(0).includes('Lunatique'));assert(a[3].alive);act(0,[2])
+})
+test('Homme de main : seule la première cible change son camp',()=>{
+ setupMix([21,40,0,1,19]);pass();act(0,[1]);assert(!call(1).me.good&&a[1].alive)
+})
+test('Parieur et Femme de chambre : réveils, mort et deux choix distincts',()=>{
+ setupMix([21,34,33,11,19]);pass();act(1,[0],roles[11]);act(0,[3]);assert(!a[1].alive);assert(!call(2).actions[0].people.includes(1));act(2,[0,3]);assert(msg(2).includes('Réveils · 1'))
+})
+test('Avocat et Ménestrel à l’exécution',()=>{
+ setupMix([21,44,38,11,19]);pass();act(1,[0]);act(0,[3]);pass();pass();g.block=0;pass();assert(a[0].alive);act(1,[3]);act(0,[3]);pass();pass();g.block=4;pass();assert.equal(a[0].extra.drunk,g.turn)
+})
+test('Barbier et Shabaloth : deux attaques puis échange',()=>{
+ setupMix([51,61,3,11,19,0,1]);pass();act(0,[1,2]);assert.equal(call(0).actions[0].count,2);act(0,[5,6]);assert.equal(a[5].role,1);assert(!a[1].alive&&!a[2].alive)
+})
+test('Jumeau maléfique : victoire du Bien suspendue',()=>{
+ setupMix([21,67,0,1,2]);a[1].extra.twin=2;g.block=0;pass();assert.equal(g.phase,'Réveil');pass();pass();g.block=2;pass();assert(g.news.at(-1).includes('Mal'))
+})
+test('Enfant de la lune et Maladroit : désignation après exécution',()=>{
+ for(const r of [42,62]){
+ setupMix([21,r,0,1,2,19]);g.block=1;pass();assert.equal(call(1).actions[0].id,'last');act(1,[r===42?2:0])
+ if(r===42){act(0,[3]);assert(!a[2].alive)}else assert.equal(g.phase,'Épilogue')
+ }
+})
+
+test('Difficulté : 72 pouvoirs classés, 4 niveaux et tirages de 5 à 15',()=>{
+ assert.equal(mixed.difficulty.length,72)
+ for(let i=0;i<72;i++)assert(mixed.levelName(i))
+ for(const [index,{mask}] of mixed.presets.entries()){
+ assert.equal(mixed.presetIndex(mask),index)
+ const pool=mixed.available(mask)
+ if(index===2)assert(pool.every(i=>mixed.difficulty[i]<=3))
+ for(let n=5;n<=15;n++)for(let sample=0;sample<12;sample++){
+ g=game();a=g.players
+ for(let i=0;i<n;i++)call(i,'join','P'+i)
+ call(0,'extensions',mask);assert.equal(call(1).mask,mask)
+ for(let i=0;i<n;i++)call(i,'ready')
+ assert.equal(new Set(a.map(p=>p.role)).size,n)
+ assert(a.every(p=>pool.includes(p.role)&&pool.includes(p.shown)))
+ assert.equal(a.filter(p=>mixed.category(p.role)==='Démon').length,1)
+ if(index===1){
+ assert.equal(pool.length,32)
+ assert(a.some(p=>mixed.intermediate.includes(p.role)))
+ }
+ if(index>0){
+ assert(a.some(p=>[0,2,3,4,5,25,26].includes(p.role)))
+ if(n<7)assert(!a.some(p=>[19,45,46,50,51,69].includes(p.role)))
+ }
+ if(index===0){
+ for(const group of [[0,2,3],[4,5],[7,10,11]])assert(a.some(p=>group.includes(p.role)))
+ if(a.some(p=>p.role===14))assert(n===15&&!a.some(p=>p.role===18))
+ }
+ }
+ }
+})
+
+test('Progression : niveaux emboîtés et deux notes pour chaque personnage',()=>{
+ const packs=mixed.presets.map(p=>mixed.available(p.mask))
+ assert.equal(packs[3].length,72)
+ for(let i=0;i<72;i++){
+ for(const ratings of [mixed.difficulty,mixed.impact])assert([1,2,3,4].includes(ratings[i]))
+ if(mixed.impact[i]===4)assert(!packs[2].includes(i))
+ }
+ for(let i=1;i<4;i++)assert(packs[i-1].every(id=>packs[i].includes(id)))
+ assert.deepEqual(packs[1].slice(22).sort((a,b)=>a-b),[22,23,25,27,28,29,31,46,56,65])
+})
+test('Test PC : 5 à 15 sièges humains indépendants et vote manuel',()=>{
+ const {testTable,localMove,localViews}=require('../lib/game.ts')
+ for(let n=5;n<=15;n++){
+ const t=testTable(n,4)
+ assert.equal(t.players.length,n)
+ assert(t.players.every(p=>!p.bot))
+ const each=()=>localViews(t)
+ assert.equal(new Set(each().map(v=>v.me.name)).size,n)
+ assert(each().every(v=>v.roster.every(p=>p.role===-1)))
+ for(let j=0;j<20&&t.phase==='Nuit';j++){
+ const i=each().findIndex(v=>v.choices.length)
+ assert(i>=0)
+ const v=each()[i]
+ localMove(t,i,'select',v.choices.slice(0,v.needed).join(','))
+ }
+ const advance=()=>{const step=t.step;for(let i=0;i<n;i++)localMove(t,i,'pass','yes',step)}
+ assert.equal(t.phase,'Réveil')
+ localMove(t,0,'pass','yes')
+ assert(each()[0].me.pass&&!each()[1].me.pass)
+ localMove(t,0,'pass','no')
+ advance();advance()
+ assert.equal(t.phase,'Nominations')
+ localMove(t,0,'nom',String(t.players.findIndex((p,i)=>i>0&&p.role!==9)))
+ advance()
+ assert.equal(t.phase,'Vote')
+ now+=600000
+ const i=t.players.findIndex(p=>p.role!==13)
+ localMove(t,i,'hand')
+ assert.equal(t.phase,'Vote')
+ assert.equal(each().filter(v=>v.me.hand).length,1)
+ localMove(t,0,'countAll')
+ assert.deepEqual(t.votes[0].voters,[i])
+ assert.equal(t.phase,'Nominations')
+ }
+})
+
+test('Les 72 pouvoirs proposent leur texte anglais et leur traduction',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {Power}=require('../app/RoleGuide.tsx'),{powers}=require('../lib/script.ts')
+ assert.equal(powers.length,72)
+ assert.equal(new Set(powers.map(x=>x.name)).size,72)
+ assert.equal(powers[2].en,'You start knowing that 1 of 2 players is a particular Minion.')
+ for(const [i,p] of powers.entries()){
+  assert.equal(p.book,i<22?'TB':i<25||i>=30&&i<52?'BMR':'SV')
+  const html=renderToStaticMarkup(React.createElement(Power,{i}))
+  assert(html.includes(p.fr)&&html.includes(p.en.replaceAll('&','&amp;')),roles[i])
+  assert.equal(html.includes('Sauf la première nuit.'),p.en.includes('*'))
+ }
+})

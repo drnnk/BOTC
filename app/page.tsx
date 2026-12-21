@@ -1,0 +1,272 @@
+'use client'
+import {useEffect,useState,useRef} from 'react'
+import Install from './Install'
+import {VoteMap} from './VoteMap'
+import {roles,category,distribution,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
+import {testTable,localViews,localMove,type run} from '../lib/game'
+type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
+import {Coin,RoleGuide,Power} from './RoleGuide'
+function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:string,value:string)=>void,pending:boolean}){
+ const [targets,choose]=useState<number[]>([]),[option,setOption]=useState('')
+ const submit=(skip=false)=>send('action',JSON.stringify({id:q.id,targets,option,skip}))
+ return <div className="picker"><strong>{q.title}</strong>
+ {q.count>0&&<><p>{targets.length} / {q.count} · {targets.map(i=>s.roster[i].name).join(', ')}</p>
+ <div className="targets">{q.people.map(i=><button type="button" disabled={pending} key={i} aria-pressed={targets.includes(i)} onClick={()=>choose(targets.includes(i)?targets.filter(j=>j!==i):[...targets,i].slice(-q.count))}>{targets.includes(i)?'✓ ':''}{s.roster[i].name}{!s.roster[i].alive?' †':''}</button>)}</div></>}
+ {!!q.options.length&&<select aria-label={q.title} value={option} onChange={ev=>setOption(ev.target.value)}><option value="">Choisir…</option>{q.options.map(o=><option key={o}>{o}</option>)}</select>}
+ <button disabled={pending||targets.length!==q.count||!!q.options.length&&!option} onClick={()=>submit()}>Confirmer</button>
+ {q.optional&&<button className="dark" disabled={pending} onClick={()=>submit(true)}>Passer</button>}</div>
+}
+function Extensions({mask,change,busy}:{mask:number,change?:(v:number)=>void,busy:boolean}){
+ const bits=roleBits(mask),selected=presetIndex(mask)
+ return <div className="extensions">
+ <div className="orn">Niveau de la partie</div>
+ <div className="levels">{presets.map((preset,i)=><button type="button" className="dark" key={i} disabled={busy||!change} aria-pressed={i===selected} onClick={()=>change?.(preset.mask)}>{levels[i]}<small>{available(preset.mask).length} rôles</small></button>)}</div>
+ <p className="presetInfo">{presets[selected]?.description||'Sélection personnalisée · '+available(mask).length+' rôles possibles.'}</p>
+ <small>Estimations de l’appli · Joueur = difficulté du pouvoir. Table = difficulté pour comprendre ses effets.</small>
+ <div className="orn">Extensions</div>
+ {selected===0&&<small>Ajouter un rôle remplace le tirage débutant par un tirage personnalisé.</small>}
+ <small>22 rôles de base · {available(mask).length-22} ajoutés</small>
+ {editions.map(e=>{
+ const group=e.ids.reduce((m,id)=>m+roleBit(id),0)
+ const chosen=e.ids.filter(id=>has(bits,id))
+ const all=chosen.length===e.ids.length
+ return <details key={e.name} className="edition">
+ <summary>{e.name} <strong>{chosen.length}/{e.ids.length}</strong></summary>
+ <small>Version bêta · ces rôles peuvent être tirés au sort. Les déclarations orales sont à signaler sur la carte. Les questions sont guidées.</small>
+ {change&&<button type="button" className="dark" disabled={busy} onClick={()=>change(flag+bits-chosen.reduce((m,id)=>m+roleBit(id),0)+(all?0:group))}>{all?'Tout décocher':'Tout cocher'}</button>}
+ {e.ids.map(id=><label key={id}>
+ <input type="checkbox" checked={has(bits,id)} disabled={!change||busy} onChange={()=>change?.(flag+bits+(has(bits,id)?-1:1)*roleBit(id))}/>
+ <span><strong>{roles[id]} · {category(id)}</strong><small>Joueur · {levelName(id)} — Table · {levels[impact[id]-1]}</small><Power i={id}/></span>
+ </label>)}
+ </details>
+ })}
+ <small>{change?'Ouvre une extension pour choisir les rôles.':'Choix du créateur de la table'}</small>
+ </div>
+}
+function Rules({mask}:{mask:number}){return <><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
+<details><summary>Comment jouer ?</summary><article>
+<h3>Dans l’appli</h3>Asseyez-vous en cercle. Rejoignez la table dans le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « Je suis prêt ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le bouton Menu reste accessible à chaque phase.
+<h3>Deux camps</h3>Le Bien gagne si le Démon meurt. Le Mal gagne s’il ne reste que deux joueurs vivants. Si les deux camps devaient gagner en même temps, le Bien gagne. Les pouvoirs peuvent modifier ces conditions.<details className="original"><summary>Texte original · Livret p. 18</summary><div lang="en">Good wins if the Demon dies. […] Evil wins if there are only two players left alive. […] If both teams would win at the same time, good wins.</div></details>
+<h3>La nuit</h3>Restez silencieux. Ouvrez votre carte, faites vos choix, puis lisez les indices au réveil. La nuit attend toutes les actions avant le réveil. À partir de sept joueurs, le Mal se reconnaît et le Démon reçoit trois bluffs. Un personnage ivre ou empoisonné perd son pouvoir sans le savoir et peut recevoir de fausses informations.<details className="original"><summary>Texte original · Livret, glossaire</summary><div lang="en">The Demon learns which players are the Minions, and learns three good characters that are not in play to help them bluff. […] Characters have no ability when dead, drunk, or poisoned.</div></details>
+<h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre « Menu », puis « Tir du Pourfendeur ». Chacun doit se déclarer prêt pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.<details className="original"><summary>Texte original · Livret p. 16</summary><div lang="en">Only alive players may nominate. Dead players can be nominated, but this is almost never wise to do. Each player may nominate only once per day, and each player may be nominated only once per day.</div></details>
+<h3>Le vote</h3>Levez ou baissez votre main à l’écran. Elle est comptée dans le sens horaire, en terminant par l’accusé. Les morts parlent et gagnent avec leur camp. Ils n’ont plus de pouvoir ni de nomination et disposent d’une seule voix pour le reste de la partie.
+<p>Il faut au moins la moitié des vivants, arrondie au supérieur. Seul le meilleur score sans égalité entraîne une exécution quand les nominations prennent fin. Un mort peut être exécuté à nouveau.</p><details className="original"><summary>Texte original · Livret p. 16 et glossaire</summary><div lang="en">The nominated player got more votes than any other nominated player today, and<br/>The number of votes equals or exceeds half the number of alive players. […] A dead player may only vote once for the rest of the game. The votes are tallied clockwise, ending with the nominated player.</div></details>
+<h3>Conteur automatique</h3>Les arbitrages facultatifs sont programmés. En démo, les six autres sièges jouent automatiquement, sans simuler les conversations. Cette adaptation privée utilise le livret et les illustrations de The Pandemonium Institute. Traduction française non officielle. Les extraits anglais viennent du livret et des almanachs V1. Les indications sur les boutons et les phases décrivent cette appli.</article></details></>}
+function QR({url}:{url:string}){
+ const [path,set]=useState('')
+ useEffect(()=>{const w=window as any;function make(){const q=new w.PhareQR(6,1);q.addData(url);q.make();let d='';q.modules.forEach((row:boolean[],y:number)=>row.forEach((b,x)=>{if(b)d+='M'+x+' '+y+'h1v1h-1z'}));set(d)}
+ if(w.PhareQR)make();else{let el=document.createElement('script');el.src='/qr.js';el.onload=make;document.head.appendChild(el)}},[url])
+ return path?<svg className="qr" viewBox="-4 -4 49 49" shapeRendering="crispEdges"><path d={path}/></svg>:null
+}
+type Panel={view:View,move:(op:string,value:string)=>string|undefined}
+export default function Page(){
+ const [test,setTest]=useState<boolean|null>(null)
+ useEffect(()=>setTest(new URLSearchParams(location.search).has('test')),[])
+ if(test===null)return <main className="cover"><div className="front">Ouverture du grimoire…</div></main>
+ return test?<Simulator/>:<Player/>
+}
+function Player({panel}:{panel?:Panel}){
+ const [mask,configure]=useState(4)
+ const [remote,set]=useState<View|null>(null),[name,N]=useState(''),[code,C]=useState(''),[mode,M]=useState(''),[error,E]=useState(''),[open,O]=useState(false),[voice,V]=useState(false),[now,T]=useState(0),[copied,F]=useState(false)
+ const s=panel?.view??remote
+ const [drawer,D]=useState(false),[readStep,readAt]=useState(-1)
+ const [mounted,mount]=useState(false),generation=useRef(0)
+ const [chosen,select]=useState<number[]>([]),[intent,I]=useState(''),[pending,P]=useState(false),[fallback,link]=useState(false)
+ const sending=useRef(false)
+ function clear(){I('');select([])}
+ const busy=useRef(false),until=useRef(0),last=useRef(0),talk=useRef(false)
+ function speak(t:string){if(t&&talk.current&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u)}}
+ async function send(op='',value='',room=s?.room||'',demo=false){
+ if(panel){
+ try{E(panel.move(op,value)||'');clear()}catch(ex){E(ex instanceof Error?ex.message:'Action impossible.')}
+ return
+ }
+ const requestGeneration=generation.current
+ if(sending.current)return
+ if(op){sending.current=true;P(true);while(busy.current)await new Promise(resolve=>setTimeout(resolve,30))}
+ else if(busy.current)return
+ if(requestGeneration!==generation.current){sending.current=false;P(false);return}
+ busy.current=true
+ try{
+ let key=localStorage.botcKey||(localStorage.botcKey=crypto.randomUUID())
+ const r=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,value,step:s?.step||0,room,demo,mask}),signal:AbortSignal.timeout(9000)})
+ const x=await r.json() as View & {error?:string,left?:boolean}
+ if(requestGeneration!==generation.current)return
+ if(x.error){
+ if(x.error.startsWith('Place introuvable')||x.error.startsWith('Table introuvable')){
+ const missing=x.error.startsWith('Place')
+ const previous=s?.me.name||name
+ home()
+ if(missing&&room&&!s?.demo){C(room);N(previous);M('join');E('Place libérée. Vérifie ton prénom puis rejoins la table.')}
+ else E(x.error)
+ return
+ }
+ E(x.error);if(!s&&op!=='join')localStorage.removeItem('botcRoom');return}
+ if(x.left){home();return}
+ if(!s&&op==='join')window.history.replaceState(null,'','/')
+ if(op)E(x.notice||'');else if(error.startsWith('Place introuvable')||error.startsWith('Table introuvable'))E('');else if(x.step!==s?.step||error.startsWith('Connexion'))E('');localStorage.botcRoom=x.room
+ if(x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);window.scrollTo(0,0)}};if(x.step!==s?.step||x.room!==s?.room)window.scrollTo(0,0);if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
+ until.current=Date.now()+x.remaining;T(Date.now());set(x)
+ }catch{E('Connexion interrompue. Vérifie ton réseau.')}finally{busy.current=false;if(op){sending.current=false;P(false)}}
+ }
+ function home(){generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(null,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F(false);link(false);O(false);V(false);window.scrollTo(0,0)}
+ useEffect(()=>{if(panel)return;mount(true);const c=new URLSearchParams(location.search).get('table')?.toUpperCase()
+ if(c){C(c);M('join')}
+ if(localStorage.botcRoom&&(!c||c===localStorage.botcRoom))send('','',localStorage.botcRoom)
+ const hide=()=>{if(document.hidden){O(false);D(false);clear()}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide)},[])
+ useEffect(()=>{if(panel||!s||s.phase==='Épilogue')return;const resume=()=>{if(!document.hidden)send()}
+ let timer=setInterval(()=>send(),s.phase==="Vote"?550:950)
+ document.addEventListener('visibilitychange',resume)
+ return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',resume)}},[s])
+ useEffect(()=>{if(panel)return;let t=setInterval(()=>T(Date.now()),500);return()=>clearInterval(t)},[])
+ const p=s?.me,lobby=s?.phase==='Salon',end=s?.phase==='Épilogue',url=s?location.origin+'/?table='+s.room:'',seconds=Math.max(0,Math.ceil((until.current-now)/1000))
+ const err=<>{error&&<p onClick={()=>E('')} role="alert">{error}</p>}{pending&&<div className="pending" role="status">Enregistrement…</div>}</>
+ if(!s||!p)return <main className="cover"><div className="front">
+ <h1>Blood on the Clocktower</h1><div className="orn">{available(mask).length>22?'Partie mixte':'Trouble Brewing'}</div>
+ {!mounted?<p>Ouverture du grimoire…</p>:!mode?<><p className="sub">Conteur automatique · 5 à 15 joueurs</p>
+ <Extensions mask={mask} change={configure} busy={pending}/><button onClick={()=>M('create')}>Créer une table</button><button className="dark" onClick={()=>M('join')}>Rejoindre une table</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
+ {mode==='create'&&<Extensions mask={mask} change={configure} busy={pending}/>}
+ <input required placeholder="Ton prénom" aria-label="Ton prénom" maxLength={16} value={name} onChange={e=>N(e.target.value)}/>
+ {mode==='join'&&<input required aria-label="Code de la table" placeholder="Code de la table" maxLength={7} value={code} onChange={e=>C(e.target.value.trim().toUpperCase())}/>}
+ <button>{mode==='join'?'Rejoindre la table':'Créer la table'}</button><button type="button" className="link" onClick={()=>{M('');E('')}}>Retour</button></form>}
+ {err}<Install/><Rules mask={mask}/></div></main>
+ const n=s.phase==='Nuit',v=s.phase==='Vote',nom=s.phase==='Nominations',talking=s.phase==='Discussion',def=s.phase==='Défense'
+ const buttons=(op:string,valid:(i:number)=>boolean)=>{
+ const list=op===intent?chosen:[],amount=op==='select'?s.needed:1
+ const label=op==='nom'?'Nommer':op==='shot'?'Confirmer le tir sur':'Valider'
+ const names=list.map(i=>s.roster[i].name).join(' et ')
+ return <div className="picker">
+ {op==='select'&&p.role===5&&<p>Tu peux te choisir et choisir les morts. Le résultat concerne la paire entière.</p>}
+ <strong aria-live="polite">{list.length} / {amount} · {names||'Aucune cible'}</strong>
+ <div className="targets">{s.roster.map((q,i)=>valid(i)&&<button type="button" key={i} aria-pressed={list.includes(i)} disabled={pending} onClick={()=>{
+ I(op);select(list.includes(i)?list.filter(j=>j!==i):list.length===amount?[...list.slice(0,-1),i]:[...list,i])
+ }}>{list.includes(i)?'✓ ':''}{q.name}{!q.alive?' †':''}</button>)}</div>
+ {op==='nom'&&list.length===1&&!s.roster[list[0]].alive&&<p role="status">{names} est déjà mort. Tu peux le nommer. Si le vote aboutit, personne d’autre ne sera exécuté aujourd’hui.</p>}
+ <button className="submit" disabled={pending||list.length!==amount} onClick={()=>send(op,list.join(','))}>{list.length===amount?label+' '+names:'Choisis '+(amount-list.length)+' cible'+(amount-list.length>1?'s':'')}</button>
+ {list.length>0&&<button className="dark" onClick={clear}>Effacer la sélection</button>}
+ </div>}
+ const dawn=s.phase==='Réveil'
+ const nextLabel=dawn?'Prêt pour le jour':talking?'Prêt pour les nominations':def?'Prêt pour le vote':s.botNom?'Laisser un bot accuser quelqu’un':'Passer'
+ const pass=<div className="advance">
+ <button className={p.pass?'dark':''} disabled={pending} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'Prêt ✓ · Annuler':nextLabel}</button>
+ <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} prêts{p.pass?' · En attente du groupe':''}</div></div>
+ const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
+ const reveal=<><button className="dark" onClick={()=>{O(!open);if(!open)readAt(s.step);clear()}}>{open?'Masquer ma carte':s.choices.length||s.actions?.length?'Voir mon rôle et agir':'Voir mon rôle et mes indices'}</button>
+ {open&&<aside><Coin i={p.role}/><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role}/>
+ {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
+ {p.notes.slice(0,2).map((z,i)=><p key={i}>{z}</p>)}{p.notes.length>2&&<details><summary>Indices précédents</summary>{p.notes.slice(2).map((z,i)=><p key={i}>{z}</p>)}</details>}
+ {p.role===10&&<p>Le jour, ouvre Menu → Tir du Pourfendeur et confirme ta cible.</p>}
+ {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
+ {s.actions?.map(q=><Action key={s.step+q.id+(q.id==='guess'?s.news.length:0)} q={q} s={s} send={send} pending={pending}/>)}
+ {s.choices.length>0&&buttons('select',i=>s.choices.includes(i))}
+ <button className="dark" onClick={()=>{O(false);clear()}}>Refermer ma carte</button></aside>}</>
+ const voiceButton=<button className="link" onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue à Ravenswood Bluff.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
+ const circle=<><h3>Cercle des joueurs</h3>{s.roster.map(row)}</>
+ const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?send('leave'):home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
+ if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':'Trouble Brewing'}</b>{voiceButton}</header>{err}<section><h2>{s.demo?'Table d’essai':'Table '+s.room}</h2>
+ <RoleGuide mask={s.mask}/>
+ <Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>
+ {s.host&&!s.demo&&s.roster.some(q=>q.ready)&&<small>Changer le niveau ou les rôles annule les confirmations de présence.</small>}
+ {!s.demo&&<><QR url={url}/><button className="link" onClick={async()=>{try{await navigator.clipboard.writeText(url);F(true)}catch{link(true)}}}>{copied?'Lien copié ✓':'Copier le lien d’invitation'}</button>{fallback&&<input readOnly value={url} onFocus={e=>e.target.select()}/>}<Install/></>}
+ <p>{s.demo?'Les six autres joueurs sont simulés.':'Rejoignez dans le sens horaire. Attendez que tout le groupe soit inscrit avant de vous déclarer prêts.'}</p>
+ {s.total>=5?<p>Avant modifications · {distribution(s.total).map((c,i)=>c+' '+['Villageois','Étranger','Sbire','Démon'][i]+(i&&c>1?'s':'')).join(' · ')}</p>:<p>Minimum 5 joueurs.</p>}
+ {s.demo&&<label>Rôle à tester<select value={s.practice} disabled={pending} onChange={e=>send('practice',e.target.value)}><option value="-1">Au hasard</option>{roles.map((r,i)=>available(s.mask).includes(i)&&<option key={i} value={i}>{r} · {levelName(i)}</option>)}</select></label>}
+ <button disabled={pending||s.total<5} onClick={()=>send('ready')}>{p.ready?'Prêt ✓ · Annuler':'Je suis prêt'}</button>{circle}<Rules mask={s.mask}/>{quit}</section></main>
+ const dayNote=s.news.at(-1)||''
+ const title=talking?'Jour '+s.turn:dawn||n?'Nuit':s.phase
+ return <main className={'stage '+(talking?'sun':'moon')} key={s.step}>
+ {err}
+ <div className="stagebar"><span>{s.demo?'Démo · ':''}Tour {s.turn}</span><RoleGuide compact mask={s.mask} hide={()=>O(false)}/><button aria-expanded={drawer} className="link" onClick={()=>{D(!drawer);O(false);clear()}}>{drawer?'Fermer ×':'Menu ☰'}</button></div>
+ {drawer?<section className="drawer">{!panel&&<Install/>}
+ {talking&&reveal}
+  {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Pourfendeur</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Seul le vrai Pourfendeur peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
+
+ {!panel&&voiceButton}
+ {s.votes?.length>0&&<details><summary>Historique des votes</summary><VoteMap votes={s.votes} roster={s.roster}/></details>}
+ <details><summary>Journal du Conteur</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
+ <details><summary>Ordre des sièges</summary>{circle}</details><Rules mask={s.mask}/>{quit}</section>
+ :<div className="phaseContent">
+ <div className="emblem" aria-hidden="true">{talking?'☼':n||dawn?'☾':'✦'}</div>
+ <div className="orn">Phase</div><h2 className={nom?"phaseTitle nominationsTitle":"phaseTitle"}>{title}</h2>
+ {talking?<>{!!s.actions?.length&&reveal}<p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.actions?.some(q=>q.id==='last')?<p>Désigne un joueur sur ta carte pour continuer.</p>:pass}</>:
+ end?<><p>{dayNote}</p>{circle}{quit}</>:
+ <>
+ {(n||dawn)&&<>
+ {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.includes(' est exécuté')).at(-1)}</p>}
+ {n&&<p>{s.choices.length||s.actions?.length?'Une action t’attend sur ta carte.':s.waiting?'Ton tour arrive après le Démon.':'Les actions nocturnes sont en cours.'}</p>}
+ {!p.alive&&<p>Tu es mort. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
+ {dawn&&p.alive&&!p.pass&&<p>Consulte ta carte en privé.</p>}
+ {reveal}
+ {dawn&&(!p.alive||readStep===s.step||p.pass)&&pass}
+ </>}
+ {(def||nom||v)&&<>
+ <div className="score">{s.total} vivants <em>✦</em> {v?'Vote sur '+s.nom:'Jour '+s.turn}</div>
+ {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).map((x,i)=><p key={i}>{x}</p>)}
+  {v&&s.demo&&<>
+ {p.counted||!p.alive&&!p.ghost?<><p>{p.counted?'Ton tour est déjà passé.':'Tu as déjà utilisé ta dernière voix.'}</p>
+ <button disabled={pending} onClick={()=>send('ballot','no')}>Voir le résultat</button></>:<>
+ {!p.alive&&<p>Il te reste une voix. Si tu t’abstiens, tu la gardes.</p>}
+ <button disabled={pending} onClick={()=>send('ballot','yes')}>{p.alive?'Voter pour l’exécution de ':'Utiliser ma dernière voix contre '}{s.nom}</button>
+ <button className="dark" disabled={pending} onClick={()=>send('ballot','no')}>M’abstenir</button></>}
+ <p>Seuil · {Math.ceil(s.total/2)} voix</p>{s.roster.map(row)}</>}
+ {v&&!s.demo&&<>{!panel&&<p>Prochaine voix · {s.next} · {Math.max(0,Math.ceil((s.delay+until.current-s.remaining-now)/1000))} s</p>}
+ <button disabled={pending||p.counted||!p.alive&&!p.ghost} onClick={()=>send('hand')}>{p.counted?(p.hand?'Voix comptée':'Abstention'):!p.alive&&!p.ghost?'Voix épuisée':p.hand?'Baisser la main':p.alive?'Lever la main':'Utiliser mon dernier vote'}</button>
+ <p>{s.roster.filter(q=>q.counted&&q.hand).length} voix comptées · seuil {Math.ceil(s.total/2)}</p>{s.roster.map(row)}</>}
+ {nom&&<><p>Seuil · {Math.ceil(s.total/2)} voix. {s.high?s.block?s.block+' en tête avec '+s.high+' voix.':'Égalité à '+s.high+' voix.':'Aucune exécution prévue.'}</p>
+ {!p.alive&&<p>Tu es mort. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta dernière voix.'}</p>}
+ {p.alive&&!p.nominated&&<><button aria-expanded={intent==='nom'} onClick={()=>{clear();if(intent!=='nom')I('nom')}}>{intent==='nom'?'Annuler la nomination':'Nommer une personne'}</button>{intent==='nom'&&buttons('nom',i=>!s.roster[i].accused)}</>}</>}
+
+ {nom&&s.votes?.at(-1)?.day===s.turn&&intent!=='nom'&&<VoteMap votes={s.votes} roster={s.roster}/>}
+ {nom&&s.botNom&&<button disabled={pending} onClick={()=>send('skip')}>Passer</button>}
+ {s.actions?.some(q=>q.id==='last')?<p>Désigne un joueur sur ta carte pour continuer.</p>:!v&&pass}
+ {reveal}
+ </>}
+ </>}
+ </div>}
+ </main>
+}
+
+function Simulator(){
+ const url=new URLSearchParams(location.search)
+ const [size,resize]=useState(()=>Math.max(5,Math.min(15,Math.trunc(Number(url.get('test'))||5))))
+ const [mask,configure]=useState(()=>Number(url.get('mask')??4))
+ const [table,update]=useState(()=>testTable(size,mask))
+ const [round,reset]=useState(0)
+ const [config,settings]=useState(false)
+ const [show,showRoles]=useState(false)
+ const views=localViews(table),first=views[0]
+ const move=(i:number,op:string,value='')=>{
+ const copy=structuredClone(table)
+ const message=localMove(copy,i,op,value,first.step)
+ update(copy)
+ return message
+ }
+ function start(){
+ update(testTable(size,mask));reset(r=>r+1);settings(false)
+ history.replaceState(null,'','?test='+size+'&mask='+mask)
+ }
+ const ready=['Réveil','Discussion','Défense','Nominations'].includes(table.phase)
+ function everyone(){
+ const copy=structuredClone(table)
+ for(const [i,p] of copy.players.entries())if(!p.pass&&copy.step===first.step)localMove(copy,i,'pass','yes',first.step)
+ update(copy)
+ }
+ return <div className="lab">
+ <div className="labbar"><a href="/">‹ Accueil</a><strong>Test PC · {views.length} joueurs</strong>
+ <button className="dark" onClick={()=>{resize(views.length);configure(table.mask);settings(!config)}}>{config?'Fermer':'Nouvelle partie'}</button>
+ <button className="dark" onClick={()=>showRoles(!show)}>{show?'Masquer les rôles':'Afficher les rôles'}</button>
+ {ready&&<button disabled={views.some(v=>v.actions.some(q=>q.id==='last'))} onClick={everyone}>{table.phase==='Nominations'?'Tous passent':'Tous prêts'}</button>}
+ {table.phase==='Vote'&&<button onClick={()=>move(0,'countAll')}>Compter les voix</button>}</div>
+ {config?<section className="labConfig"><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
+ <Extensions mask={mask} change={configure} busy={false}/><button onClick={start}>Remplacer la partie et distribuer</button></section>:
+ <><div className="labHelp">{table.phase==='Vote'?'Lève les mains de ton choix, puis clique sur « Compter les voix ».': 'Sans bots · Chaque colonne se fait défiler séparément. Actualiser relance le test.'}</div>
+ <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{
+ const active=v.choices.length>0||v.actions.some(q=>q.id==='last'||v.phase==='Nuit')
+ return <div className={'board'+(active?' active':'')} key={i}>
+ <div className="seatTitle"><strong>{i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
+ <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':'—':v.me.pass?'✓ Prêt':''}</span>
+ {show&&<div>{roles[v.me.role]}</div>}</div>
+ <div className="screen"><Player panel={{view:v,move:(op,value)=>move(i,op,value)}}/></div></div>
+ })}</div></>}
+ </div>
+}
