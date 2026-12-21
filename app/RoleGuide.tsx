@@ -1,4 +1,5 @@
 'use client'
+import {bookUrl} from './Rulebooks'
 import {useRef,useState} from 'react'
 import {levelName,levels,impact,available,category,editions,isGood,roles,tasks,powers} from '../lib/script'
 export function Coin({i}:{i:number}){
@@ -33,6 +34,6 @@ export function Power({i}:{i:number}){
  <details className="original"><summary>Texte original · {r.book} p. {r.page}</summary>
  <div lang="en"><strong>{r.name}</strong><br/>{r.en}</div>
  {r.en.includes('*')&&<small>* Sauf la première nuit.</small>}
- <small>Almanach V1 · Traduction française non officielle</small>
+ <small>Traduction française non officielle</small><a className="sourcePdf" href={bookUrl(r.book)+"#page="+r.page} target="_blank" rel="noopener noreferrer">Almanach V1 · p. {r.page} ↗</a>
  </details></div>
 }

@@ -481,3 +481,13 @@ test('Fiche des Voyageurs et jetons de vie publics',()=>{
  assert(!html.includes('secret'))
  assert(html.includes('P0 · Mort, plus de voix')&&html.includes('P1 · Mort, une voix')&&html.includes('P2 · Vivant'))
 })
+test('Six livrets et liens directs vers les pages des 72 pouvoirs',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {Rulebooks}=require('../app/Rulebooks.tsx'),{Power}=require('../app/RoleGuide.tsx')
+ const list=renderToStaticMarkup(React.createElement(Rulebooks))
+ assert.equal((list.match(/\.pdf"/g)||[]).length,6)
+ for(const [i,p] of mixed.powers.entries()){
+  assert(list.includes('/regles/'+p.book+'.pdf'))
+  assert(renderToStaticMarkup(React.createElement(Power,{i})).includes('/regles/'+p.book+'.pdf#page='+p.page))
+ }
+})

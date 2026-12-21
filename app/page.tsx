@@ -1,4 +1,5 @@
 'use client'
+import {Rulebooks} from './Rulebooks'
 import {useEffect,useState,useRef} from 'react'
 import {Seating,TownSquare,TravellerSheet} from './Seating'
 import Install from './Install'
@@ -44,7 +45,7 @@ function Extensions({mask,change,busy}:{mask:number,change?:(v:number)=>void,bus
  <small>{change?'Ouvre une extension pour choisir les rôles.':'Choix du créateur de la table'}</small>
  </div>
 }
-function Rules({mask}:{mask:number}){return <><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
+function Rules({mask}:{mask:number}){return <><Rulebooks/><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
 <details><summary>Comment jouer ?</summary><article>
 <h3>Dans l’appli</h3>Asseyez-vous en cercle. Chacun choisit sa place sur le plateau en respectant le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « Je suis prêt ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le bouton Menu reste accessible à chaque phase.
 <h3>Deux camps</h3>Le Bien gagne si le Démon meurt. Le Mal gagne s’il ne reste que deux joueurs vivants. Si les deux camps devaient gagner en même temps, le Bien gagne. Les pouvoirs peuvent modifier ces conditions.<details className="original"><summary>Texte original · Livret p. 18</summary><div lang="en">Good wins if the Demon dies. […] Evil wins if there are only two players left alive. […] If both teams would win at the same time, good wins.</div></details>
