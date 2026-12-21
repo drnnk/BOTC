@@ -1,3 +1,13 @@
+import {distribution} from '../lib/script'
+function seatAngle(size:number,height:number,i:number){
+ // Approximate equal arc lengths, so the end seats don't bunch together.
+ const arc=[0],x=122,y=(height-58)/2
+ for(let j=1;j<=360;j++){
+ const t=(j-.5)*Math.PI/180
+ arc.push(arc[j-1]+Math.hypot(x*Math.cos(t),y*Math.sin(t)))
+ }
+ return arc.findIndex(a=>a>=arc[360]*i/size)*Math.PI/180
+}
 type Person={name:string,place:number,ready:boolean}
 export function Seating({people,name,size,busy,choose}:{people:Person[],name:string,size:number,busy:boolean,choose:(n:number)=>void}){
  const seats=Array.from({length:size},(_,i)=>people.find(p=>p.place===i+1))
@@ -5,12 +15,7 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
  const count=seats.filter(Boolean).length
  const dense=size>10
  const height=Math.max(350,size*36)
- // Approximate equal arc lengths, so the end seats don't bunch together.
- const arc=[0],x=122,y=(height-58)/2
- for(let j=1;j<=360;j++){
- const t=(j-.5)*Math.PI/180
- arc.push(arc[j-1]+Math.hypot(x*Math.cos(t),y*Math.sin(t)))
- }
+ const y=(height-58)/2
  return <div className="placement">
  <h3>Autour de la table</h3>
  <p>Choisissez un repère pour la place 1. Touchez votre place dans le sens des aiguilles d’une montre.</p>
@@ -21,7 +26,7 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
  {mine>=0&&<div className="adjacent">À ta gauche<b>{seats[(mine+1)%size]?.name||'Libre'}</b>À ta droite<b>{seats[(mine+size-1)%size]?.name||'Libre'}</b></div>}
  </div>
  {seats.map((p,i)=>{
- const t=arc.findIndex(a=>a>=arc[360]*i/size)*Math.PI/180
+ const t=seatAngle(size,height,i)
  const label=p?(i===mine?'Toi':p.name):'Libre'
  return <button type="button" className={'chair '+(p?'occupied ':'')+(mine===i?'mine':'')} key={i}
  style={{left:50+38*Math.sin(t)+'%',top:50-100*y/height*Math.cos(t)+'%',width:dense?'19%':'22%'}}
@@ -34,4 +39,39 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
  {count<people.length&&<p>À placer · {people.filter(p=>!p.place).map(p=>p.name).join(', ')}</p>}
  <small>Si le placement change, chacun devra confirmer à nouveau.</small>
  </div>
+}
+
+
+const types=['Villageois','Étrangers','Sbires','Démons']
+const sizes=Array.from({length:11},(_,i)=>i+5)
+export function TravellerSheet({size}:{size:number}){
+ return <details className="travellers"><summary>Fiche des Voyageurs · {size} joueurs</summary>
+ <div className="parchment">
+ <strong>Composition de départ</strong>
+ <p>{distribution(size).map((count,i)=>count+' '+(count===1?['Villageois','Étranger','Sbire','Démon'][i]:types[i])).join(' · ')}</p>
+ <div className="scrollSheet"><table aria-label="Répartition de base selon le nombre de joueurs">
+ <thead><tr><th scope="col">Joueurs</th>{sizes.map(n=><th key={n} scope="col" className={n===size?'current':''}>{n===15?'15+':n}</th>)}</tr></thead>
+ <tbody>{types.map((label,j)=><tr key={label}><th scope="row">{label}</th>{sizes.map(n=><td className={n===size?'current':''} key={n}>{distribution(n)[j]}</td>)}</tr>)}</tbody>
+ </table></div>
+ <small>Les morts comptent dans l’effectif initial. Les Voyageurs sont exclus du calcul. Certains pouvoirs, comme celui du Baron, modifient cette répartition.</small>
+ </div></details>
+}
+
+export function TownSquare({people,name}:{people:{name:string,alive:boolean,ghost:boolean}[],name:string}){
+ const size=people.length, height=Math.max(350,size*36)
+ const alive=people.filter(p=>p.alive).length
+ return <details className="square"><summary>Place du village · {alive} en vie</summary>
+ <div className="placement">
+ <div className="oval" style={{aspectRatio:'320 / '+height}}>
+ <div className="felt"><span>✦</span><strong>{alive} / {size}</strong><small>en vie</small><div className="adjacent">Voix des morts<b>{people.filter(p=>!p.alive&&p.ghost).length} restantes</b></div></div>
+ {people.map((p,i)=>{
+ const t=seatAngle(size,height,i)
+ const status=p.alive?'Vivant':p.ghost?'Mort, une voix':'Mort, plus de voix'
+ return <div key={i} className={'life '+(p.alive?'living':p.ghost?'voteLeft':'spent')} aria-label={p.name+' · '+status} style={{left:50+38*Math.sin(t)+'%',top:50-100*(height-58)/2/height*Math.cos(t)+'%'}}>
+ <b>{i+1}</b><span>{p.name===name?'Toi':p.name}</span></div>
+ })}
+ </div>
+ <div className="lifeKey"><span><i className="living"/>En vie</span><span><i className="voteLeft"/>Mort · 1 voix</span><span><i className="spent"/>Mort · 0 voix</span></div>
+ {people.map((p,i)=><div className="seat" key={i}><span>{i+1} · {p.name}{p.name===name?' (toi)':''}</span><span>{p.alive?'En vie':p.ghost?'† 1 voix':'† 0 voix'}</span></div>)}
+ </div></details>
 }

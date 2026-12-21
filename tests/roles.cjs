@@ -465,3 +465,19 @@ test('Salon : libération, concurrence, confirmations et taille de la table',()=
  assert.throws(()=>move(1,'place',6),/invalide/)
  move(1,'leave','');assert.equal(t.players.length,4)
 })
+
+test('Fiche des Voyageurs et jetons de vie publics',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {TravellerSheet,TownSquare}=require('../app/Seating.tsx')
+ const expected=['3011','3111','5011','5111','5211','7021','7121','7221','9031','9131','9231']
+ for(let n=5;n<=15;n++){
+ const html=renderToStaticMarkup(React.createElement(TravellerSheet,{size:n}))
+ const cells=[...html.matchAll(/<td class="current">(\d+)<\/td>/g)].map(m=>Number(m[1]))
+ assert.deepEqual(cells,distribution(n))
+ assert.equal(cells.join(''),expected[n-5])
+ }
+ const people=[0,1,2,3,4].map(i=>({name:'P'+i,alive:i>1,ghost:i!==0,role:'secret'}))
+ const html=renderToStaticMarkup(React.createElement(TownSquare,{people,name:'P0'}))
+ assert(!html.includes('secret'))
+ assert(html.includes('P0 · Mort, plus de voix')&&html.includes('P1 · Mort, une voix')&&html.includes('P2 · Vivant'))
+})

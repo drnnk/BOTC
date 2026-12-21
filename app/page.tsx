@@ -1,9 +1,9 @@
 'use client'
 import {useEffect,useState,useRef} from 'react'
-import {Seating} from './Seating'
+import {Seating,TownSquare,TravellerSheet} from './Seating'
 import Install from './Install'
 import {VoteMap} from './VoteMap'
-import {roles,category,distribution,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
+import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
 import {testTable,localViews,localMove,run} from '../lib/game'
 type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
 import {Coin,RoleGuide,Power} from './RoleGuide'
@@ -171,7 +171,8 @@ function Player({panel}:{panel?:Panel}){
  {!s.demo&&!panel&&<><QR url={url}/><button className="link" onClick={async()=>{try{await navigator.clipboard.writeText(url);F(true)}catch{link(true)}}}>{copied?'Lien copié ✓':'Copier le lien d’invitation'}</button>{fallback&&<input readOnly value={url} onFocus={e=>e.target.select()}/>}<Install/></>}
  {s.places>0?<>{s.host&&!panel&&<label>Places à table<select disabled={pending} value={s.places} onChange={e=>send('capacity',e.target.value)}>{Array.from({length:11},(_,i)=>i+5).filter(i=>i>=s.total).map(i=><option key={i}>{i}</option>)}</select></label>}
  <Seating name={p.name} people={s.roster} size={s.places} busy={pending} choose={n=>send('place',String(n))}/></>:<p>{s.demo?'Les six autres joueurs sont simulés.':'Rejoignez dans le sens horaire. Attendez que tout le groupe soit inscrit avant de vous déclarer prêts.'}</p>}
- {s.total>=5?<p>Avant modifications · {distribution(s.total).map((c,i)=>c+' '+['Villageois','Étranger','Sbire','Démon'][i]+(i&&c>1?'s':'')).join(' · ')}</p>:<p>Minimum 5 joueurs.</p>}
+ {s.total<5&&<p>Minimum 5 joueurs.</p>}
+ <TravellerSheet size={s.places||Math.max(5,s.total)}/>
  {s.demo&&<label>Rôle à tester<select value={s.practice} disabled={pending} onChange={e=>send('practice',e.target.value)}><option value="-1">Au hasard</option>{roles.map((r,i)=>available(s.mask).includes(i)&&<option key={i} value={i}>{r} · {levelName(i)}</option>)}</select></label>}
  <button disabled={pending||s.total<5||!!s.places&&(s.total!==s.places||s.roster.some(q=>!q.place))} onClick={()=>send('ready',s.layout)}>{p.ready?'Prêt ✓ · Annuler':'Je suis prêt'}</button>{!s.places&&circle}<Rules mask={s.mask}/>{quit}</section></main>
  const dayNote=s.news.at(-1)||''
@@ -180,13 +181,15 @@ function Player({panel}:{panel?:Panel}){
  {err}
  <div className="stagebar"><span>{s.demo?'Démo · ':''}Tour {s.turn}</span><RoleGuide compact mask={s.mask} hide={()=>O(false)}/><button aria-expanded={drawer} className="link" onClick={()=>{D(!drawer);O(false);clear()}}>{drawer?'Fermer ×':'Menu ☰'}</button></div>
  {drawer?<section className="drawer">{!panel&&<Install/>}
+ <TownSquare people={s.roster} name={p.name}/>
+ <TravellerSheet size={s.roster.length}/>
  {talking&&reveal}
   {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Pourfendeur</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Seul le vrai Pourfendeur peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
 
  {!panel&&voiceButton}
  {s.votes?.length>0&&<details><summary>Historique des votes</summary><VoteMap votes={s.votes} roster={s.roster}/></details>}
  <details><summary>Journal du Conteur</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
- <details><summary>Ordre des sièges</summary>{circle}</details><Rules mask={s.mask}/>{quit}</section>
+ <Rules mask={s.mask}/>{quit}</section>
  :<div className="phaseContent">
  <div className="emblem" aria-hidden="true">{talking?'☼':n||dawn?'☾':'✦'}</div>
  <div className="orn">Phase</div><h2 className={nom?"phaseTitle nominationsTitle":"phaseTitle"}>{title}</h2>

@@ -163,3 +163,21 @@ details.original small{display:block;color:inherit;font-size:.85rem}
 }
 .lab .play{padding:0 6px 12px}.lab .play section{padding:8px}.lab .play header{display:none}
 .lab .play h2{font-size:22px}
+.parchment{background:linear-gradient(110deg,#eac280,#ffedbc 50%,#efd096);color:#441929;padding:14px 8px;box-shadow:inset 0 0 15px #8f512861;border:3px double #793f23;border-radius:4px;line-height:1.3}
+.parchment p,.parchment small{display:block;color:#441929;font-size:15px;line-height:1.35;margin:8px 0}
+.scrollSheet{overflow-x:auto;margin:10px 0}
+.parchment table{width:100%;border-collapse:collapse;font:600 15px/1.85 Georgia,serif;font-variant-numeric:tabular-nums}
+.parchment th,.parchment td{padding:1px 2px;text-align:center;border-bottom:1px solid #70391e40}
+.parchment th:first-child{text-align:left;position:sticky;left:0;background:#f5d99f;padding-right:6px}
+.parchment tbody tr{color:#184979}
+.parchment tbody tr:nth-child(n+3){color:#84142c}
+.parchment .current{background:#51162b;color:#ffe5a0}
+.oval .life{position:absolute;transform:translate(-50%,-50%);width:20%;z-index:1}
+.life b,.lifeKey i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;box-shadow:0 2px 6px #000b;border:2px solid #b48147;font-size:16px}
+.living b,.lifeKey .living{background:radial-gradient(#fff0bd,#ddb06c);color:#43152a}
+.voteLeft b,.lifeKey .voteLeft{background:#fffaf0;border:5px solid #100c10;color:#18091a;outline:1px solid #a68e80}
+.spent b,.lifeKey .spent{background:#100c10;border:1px solid #947f7b;color:#d4b8a4}
+.life span{display:block;font-size:13px;background:#1a0919;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lifeKey{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:14px;margin:12px auto}
+.lifeKey i{width:18px;height:18px;vertical-align:middle;margin-right:4px}
+.lifeKey .voteLeft{border-width:3px}
