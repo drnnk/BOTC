@@ -1,5 +1,6 @@
 'use client'
-import {HoldCard} from './HoldCard'
+import {Palace,Salon,cardName,hotel} from './Salon'
+import {PrivateChoices,HoldCard} from './HoldCard'
 import {Guide,PrivateGuide} from './Guide'
 import {Rulebooks} from './Rulebooks'
 import {useEffect,useState,useRef} from 'react'
@@ -55,7 +56,7 @@ function Rules({mask}:{mask:number}){return <><Rulebooks/><details><summary>Les 
 <h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre « Menu », puis « Tir du Pourfendeur ». Chacun doit se déclarer prêt pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.<details className="original"><summary>Texte original · Livret p. 16</summary><div lang="en">Only alive players may nominate. Dead players can be nominated, but this is almost never wise to do. Each player may nominate only once per day, and each player may be nominated only once per day.</div></details>
 <h3>Le vote</h3>Levez ou baissez votre main à l’écran. Elle est comptée dans le sens horaire, en terminant par l’accusé. Les morts parlent et gagnent avec leur camp. Ils n’ont plus de pouvoir ni de nomination et disposent d’une seule voix pour le reste de la partie.
 <p>Il faut au moins la moitié des vivants, arrondie au supérieur. Seul le meilleur score sans égalité entraîne une exécution quand les nominations prennent fin. Un mort peut être exécuté à nouveau.</p><details className="original"><summary>Texte original · Livret p. 16 et glossaire</summary><div lang="en">The nominated player got more votes than any other nominated player today, and<br/>The number of votes equals or exceeds half the number of alive players. […] A dead player may only vote once for the rest of the game. The votes are tallied clockwise, ending with the nominated player.</div></details>
-<h3>Conteur automatique</h3>Les arbitrages facultatifs sont programmés. En démo, les six autres sièges jouent automatiquement, sans simuler les conversations. Cette adaptation privée utilise le livret et les illustrations de The Pandemonium Institute. Traduction française non officielle. Les extraits anglais viennent du livret et des almanachs V1. Les indications sur les boutons et les phases décrivent cette appli.</article></details></>}
+<h3>Conteur automatique</h3>Les arbitrages facultatifs sont programmés. En démo, les six autres sièges jouent automatiquement, sans simuler les conversations. Les cartes de tarot illustrent les personnages. Leurs titres ne changent pas les pouvoirs. Les documents de référence sont de The Pandemonium Institute. Traduction française non officielle. Les extraits anglais viennent du livret et des almanachs V1. Les indications sur les boutons et les phases décrivent cette appli.</article></details></>}
 function QR({url}:{url:string}){
  const [path,set]=useState('')
  useEffect(()=>{const w=window as any;function make(){const q=new w.PhareQR(6,1);q.addData(url);q.make();let d='';q.modules.forEach((row:boolean[],y:number)=>row.forEach((b,x)=>{if(b)d+='M'+x+' '+y+'h1v1h-1z'}));set(d)}
@@ -66,7 +67,7 @@ type Panel={view:View,move:(op:string,value:string)=>string|undefined}
 export default function Page(){
  const [test,setTest]=useState<boolean|null>(null)
  useEffect(()=>setTest(new URLSearchParams(location.search).has('test')),[])
- if(test===null)return <main className="cover"><div className="front">Ouverture du grimoire…</div></main>
+ if(test===null)return <main className="cover"><div className="front">Ouverture du salon…</div></main>
  return test?<Simulator/>:<Player/>
 }
 function Player({panel}:{panel?:Panel}){
@@ -126,10 +127,10 @@ function Player({panel}:{panel?:Panel}){
  const p=s?.me,lobby=s?.phase==='Salon',end=s?.phase==='Épilogue',url=s?location.origin+'/?table='+s.room:'',seconds=Math.max(0,Math.ceil((until.current-now)/1000))
  const err=<>{error&&<p onClick={()=>E('')} role="alert">{error}</p>}{pending&&<div className="pending" role="status">Enregistrement…</div>}</>
  if(!s||!p)return <main className="cover"><div className="front">
- <h1>Blood on the Clocktower</h1><div className="orn">{available(mask).length>22?'Partie mixte':'Trouble Brewing'}</div>
+ <Palace compact={!!mode}/>
  {mounted&&<Guide key={mode} mode={mode}/>}
- {!mounted?<p>Ouverture du grimoire…</p>:!mode?<><p className="sub">Conteur automatique · 5 à 15 joueurs</p>
- <Extensions mask={mask} change={configure} busy={pending}/><button onClick={()=>M('create')}>Créer une table</button><button className="dark" onClick={()=>M('join')}>Rejoindre une table</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
+ {!mounted?<p>Ouverture du grimoire…</p>:!mode?<><p className="sub">Déduction et bluff · 5 à 15 joueurs</p>
+ <button className="checkIn" onClick={()=>M('create')}>Créer une table</button><button className="dark" onClick={()=>M('join')}>Rejoindre une table</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a><details className="tableRules"><summary>Personnaliser le tirage · {available(mask).length} rôles</summary><Extensions mask={mask} change={configure} busy={pending}/></details></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
  {mode==='create'&&<Extensions mask={mask} change={configure} busy={pending}/>}
  <input required placeholder="Ton prénom" aria-label="Ton prénom" maxLength={16} value={name} onChange={e=>N(e.target.value)}/>
  {mode==='join'&&<input required aria-label="Code de la table" placeholder="Code de la table" maxLength={7} value={code} onChange={e=>C(e.target.value.trim().toUpperCase())}/>}
@@ -156,22 +157,22 @@ function Player({panel}:{panel?:Panel}){
  <button className={p.pass?'dark':''} disabled={pending} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'Prêt ✓ · Annuler':nextLabel}</button>
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} prêts{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
- const reveal=<><HoldCard key={s.step} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
+ const canAct=!!(s.choices.length||s.actions.length)
+ const reveal=<><HoldCard key={s.step} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle">{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
  {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.map((z,i)=><p key={i}>{z}</p>)}
  <PrivateGuide state={s}/>
  {p.role===10&&<p>Le jour, ouvre Menu → Tir du Pourfendeur et confirme ta cible.</p>}
  {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
  </HoldCard>
- {readStep===s.step&&!!(s.choices.length||s.actions?.length)&&<><button className="dark" aria-expanded={open} onClick={()=>{O(!open);clear()}}>{open?"Masquer les choix":"Faire mon choix"}</button>
- {open&&<aside>
+ {open&&canAct&&<PrivateChoices close={()=>{O(false);clear()}}>
  {s.actions?.map(q=><Action key={s.step+q.id+(q.id==='guess'?s.news.length:0)} q={q} s={s} send={send} pending={pending}/>)}
  {s.choices.length>0&&buttons('select',i=>s.choices.includes(i))}
- </aside>}</>}</>
- const voiceButton=<button className="link" onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue à Ravenswood Bluff.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
- const circle=<><h3>Cercle des joueurs</h3>{s.roster.map(row)}</>
+ </PrivateChoices>}</>
+ const voiceButton=<button className="link" onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue dans le grand salon.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
+ const circle=<><h3>Grand salon</h3>{s.roster.map(row)}</>
  const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?send('leave'):home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
- if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':'Trouble Brewing'}</b>{!panel&&voiceButton}</header>{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
+ if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':hotel}</b>{!panel&&voiceButton}</header>{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
  <Guide state={s} pc={!!panel}/>
  {!panel&&<RoleGuide mask={s.mask}/>}
  {!panel&&<Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>}
@@ -184,10 +185,11 @@ function Player({panel}:{panel?:Panel}){
  {s.demo&&<label>Rôle à tester<select value={s.practice} disabled={pending} onChange={e=>send('practice',e.target.value)}><option value="-1">Au hasard</option>{roles.map((r,i)=>available(s.mask).includes(i)&&<option key={i} value={i}>{r} · {levelName(i)}</option>)}</select></label>}
  <button disabled={pending||s.total<5||!!s.places&&(s.total!==s.places||s.roster.some(q=>!q.place))} onClick={()=>send('ready',s.layout)}>{p.ready?'Prêt ✓ · Annuler':'Je suis prêt'}</button>{!s.places&&circle}<Rules mask={s.mask}/>{quit}</section></main>
  const dayNote=s.news.at(-1)||''
- const title=talking?'Jour '+s.turn:dawn||n?'Nuit':s.phase
+ const title=talking?'Jour '+s.turn:dawn?'Réveil '+s.turn:n?'Nuit '+s.turn:s.phase
  return <main className={'stage '+(talking?'sun':'moon')} key={s.step}>
  {err}
  <div className="stagebar"><span>{s.demo?'Démo · ':''}Tour {s.turn}</span><RoleGuide compact mask={s.mask} hide={()=>O(false)}/><button aria-expanded={drawer} className="link" onClick={()=>{D(!drawer);O(false);clear()}}>{drawer?'Fermer ×':'Menu ☰'}</button></div>
+ <Salon people={s.roster} name={p.name} title={title} nom={v||def?s.nom:''} vote={v} day={talking||dawn}/>
  {drawer?<section className="drawer">{!panel&&<Install/>}
  <TownSquare people={s.roster} name={p.name}/>
  <TravellerSheet size={s.roster.length}/>
@@ -197,18 +199,17 @@ function Player({panel}:{panel?:Panel}){
 
  {!panel&&voiceButton}
  {s.votes?.length>0&&<details><summary>Historique des votes</summary><VoteMap votes={s.votes} roster={s.roster}/></details>}
- <details><summary>Journal du Conteur</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
+ <details><summary>Registre de l’hôtel</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
  <Rules mask={s.mask}/>{quit}</section>
  :<div className="phaseContent">
- <div className="emblem" aria-hidden="true">{talking?'☼':n||dawn?'☾':'✦'}</div>
- <div className="orn">Phase</div><h2 className={nom?"phaseTitle nominationsTitle":"phaseTitle"}>{title}</h2>
+ <h2 className="screenTitle">{title}</h2>
  <Guide state={s} pc={!!panel}/>
- {talking?<>{!!s.actions?.length&&reveal}<p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.actions?.some(q=>q.id==='last')?<p>Consulte ta carte, puis utilise « Faire mon choix » pour désigner un joueur.</p>:pass}</>:
+ {talking?<>{reveal}<p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{pass}</>:
  end?<><p>{dayNote}</p>{circle}{quit}</>:
  <>
  {(n||dawn)&&<>
  {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.includes(' est exécuté')).at(-1)}</p>}
- {n&&<p>{s.choices.length||s.actions?.length?'Consulte ta carte, puis touche « Faire mon choix ».':s.waiting?'Ton tour arrive après le Démon.':'Les actions nocturnes sont en cours.'}</p>}
+ {n&&<p>Consulte ta carte en privé. Tant que la nuit continue, vérifie-la à nouveau.</p>}
  {!p.alive&&<p>Tu es mort. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
  {dawn&&p.alive&&!p.pass&&<p>Consulte ta carte en privé.</p>}
  {reveal}
@@ -233,7 +234,7 @@ function Player({panel}:{panel?:Panel}){
 
  {nom&&s.votes?.at(-1)?.day===s.turn&&intent!=='nom'&&<VoteMap votes={s.votes} roster={s.roster}/>}
  {nom&&s.botNom&&<button disabled={pending} onClick={()=>send('skip')}>Passer</button>}
- {s.actions?.some(q=>q.id==='last')?<p>Consulte ta carte, puis utilise « Faire mon choix » pour désigner un joueur.</p>:!v&&pass}
+ {!v&&pass}
  {reveal}
  </>}
  </>}
@@ -278,10 +279,10 @@ function Simulator(){
  <Extensions mask={mask} change={configure} busy={false}/><button onClick={()=>start(true)}>Choisir les places</button><button className="dark" onClick={()=>start()}>Remplacer la partie et distribuer</button></section>:
  <><div className="labHelp">{table.phase==='Vote'?'Lève les mains de ton choix, puis clique sur « Compter les voix ».': 'Sans bots · Chaque colonne se fait défiler séparément. Actualiser relance le test.'}</div>
  <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{
- const active=v.choices.length>0||v.actions.some(q=>q.id==='last'||v.phase==='Nuit')
+ const active=show&&(v.choices.length>0||v.actions.some(q=>q.id==='last'||v.phase==='Nuit'))
  return <div className={'board'+(active?' active':'')} key={i}>
  <div className="seatTitle"><strong>{table.phase==='Salon'?(v.roster[i].place||'—'):i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
- <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':'—':v.me.pass?'✓ Prêt':''}</span>
+ <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':'—':v.phase!=='Nuit'&&v.me.pass?'✓ Prêt':''}</span>
  {show&&<div>{roles[v.me.role]}</div>}</div>
  <div className="screen"><Player panel={{view:v,move:(op,value)=>move(i,op,value)}}/></div></div>
  })}</div></>}

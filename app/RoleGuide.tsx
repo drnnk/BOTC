@@ -1,19 +1,18 @@
 'use client'
+import {Arcane,cardName} from './Salon'
 import {examples} from '../lib/examples'
 import {bookUrl} from './Rulebooks'
 import {useRef,useState} from 'react'
 import {levelName,levels,impact,available,category,editions,isGood,roles,tasks,powers} from '../lib/script'
 export function Coin({i}:{i:number}){
- const e=editions.find(e=>e.ids.includes(i))
- if(e)return <i className="coin symbol" aria-hidden="true">{e.symbols[e.ids.indexOf(i)]}</i>
- return <i className="coin" style={{backgroundImage:'url(/r'+i+'.jpg)'}}/>}
+ return <Arcane i={i}/>}
 
 const clean=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
 export function RoleGuide({mask,compact=false,hide}:{mask:number,compact?:boolean,hide?:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  const [query,search]=useState('')
  const ids=available(mask)
- const matches=ids.filter(i=>clean([roles[i],category(i),tasks[i],powers[i].name,powers[i].en,levelName(i)].join(' ')).includes(clean(query)))
+ const matches=ids.filter(i=>clean([roles[i],cardName(i),category(i),tasks[i],powers[i].name,powers[i].en,levelName(i)].join(' ')).includes(clean(query)))
  return <><button type="button" className="dark guideButton" aria-haspopup="dialog" onClick={()=>{hide?.();search('');ref.current?.showModal();ref.current?.scrollTo(0,0)}}>{compact?'Rôles':'Rôles possibles'} · {ids.length}</button>
  <dialog className="guide" ref={ref} aria-label="Rôles possibles">
  <div className="guideHead"><div>Rôles possibles · {ids.length}<button type="button" className="link" onClick={()=>ref.current?.close()}>Fermer ×</button></div>
@@ -23,7 +22,7 @@ export function RoleGuide({mask,compact=false,hide}:{mask:number,compact?:boolea
  {['Villageois','Étranger','Sbire','Démon'].map(group=>{
  const groupIds=matches.filter(i=>category(i)===group)
  return groupIds.length>0&&<article key={group}><div className="orn">{group} · {isGood(groupIds[0])?'Bien':'Mal'}</div>
- {groupIds.map(i=><div key={i} className="bio"><Coin i={i}/><div><strong>{roles[i]}</strong><small>Joueur · {levelName(i)} — Table · {levels[impact[i]-1]}<br/>{editions.find(e=>e.ids.includes(i))?.name||'Trouble Brewing'}</small><Power i={i}/></div></div>)}</article>
+ {groupIds.map(i=><div key={i} className="bio"><Coin i={i}/><div><strong>{roles[i]}</strong><small>{cardName(i)}<br/>Joueur · {levelName(i)} — Table · {levels[impact[i]-1]}<br/>{editions.find(e=>e.ids.includes(i))?.name||'Le Grand Salon'}</small><Power i={i}/></div></div>)}</article>
  })}
  </dialog></>
 }

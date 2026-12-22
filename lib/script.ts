@@ -509,8 +509,8 @@ export const powers = [
 export const tasks=powers.map(x=>x.fr)
 const range=(start:number,n:number)=>Array.from({length:n},(_,i)=>start+i)
 export const editions=[
- {name:'Bad Moon Rising',ids:[22,23,24,...range(30,22)],symbols:Array.from('♢♨☮⚓♧✝✧⚄♜♕♬♫⚕♟☽☾⚒⚖♔⚔♞☠✟◉♚')},
- {name:'Sects & Violets',ids:[25,26,27,28,29,...range(52,20)],symbols:Array.from('◷☾◉♢✿∑⚕✦Φ✂⚇✎☼✧✂♧♥♜☽♠♟✟♚◉☠')}
+ {name:'Le Bal des ombres',ids:[22,23,24,...range(30,22)],symbols:Array.from('♢♨☮⚓♧✝✧⚄♜♕♬♫⚕♟☽☾⚒⚖♔⚔♞☠✟◉♚')},
+ {name:'La Suite des miroirs',ids:[25,26,27,28,29,...range(52,20)],symbols:Array.from('◷☾◉♢✿∑⚕✦Φ✂⚇✎☼✧✂♧♥♜☽♠♟✟♚◉☠')}
 ]
 export const flag=2**50
 export const validMask=(m:number)=>Number.isSafeInteger(m)&&((m>=0&&m<=4)||(m>=256&&m<=511)||(m>=flag&&m<2*flag))

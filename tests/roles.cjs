@@ -545,3 +545,49 @@ test('Maintien continu de 3 secondes, annulation et relâchement immédiat',t=>{
  h.start('p3');h.stop();t.mock.timers.tick(5000)
  assert.equal(steps.at(-1),-1)
 })
+test('Un choix privé exige un glissement volontaire après le décompte',t=>{
+ t.mock.timers.enable({apis:['setTimeout']})
+ const {makeHold}=require('../app/HoldCard.tsx')
+ const h=makeHold(()=>{})
+ const wait=()=>{for(let i=0;i<3;i++)t.mock.timers.tick(1000)}
+ h.start('p1');assert.equal(h.arm('p1',true),false);wait()
+ assert.equal(h.finish('p1'),false)
+ h.start('p1');wait();h.arm('p1',true);h.arm('p1',false)
+ assert.equal(h.finish('p1'),false)
+ h.start('p1');wait();h.arm('p1',true);h.stop()
+ assert.equal(h.finish('p1'),false)
+ h.start('p2');wait();h.arm('p2',true)
+ assert.equal(h.finish('p1'),false);assert.equal(h.finish('p2'),true)
+ h.start('Space');wait();h.arm('Space',true)
+ assert.equal(h.finish('Space'),true)
+})
+test('Même bouton et même aide publique avec ou sans action secrète',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {lesson}=require('../app/Guide.tsx'),{HoldCard}=require('../app/HoldCard.tsx')
+ const {localViews,testTable}=require('../lib/game.ts')
+ const v=localViews(testTable(7,0,true))[0]
+ for(const phase of ['Nuit','Discussion','Nominations','Défense']){
+  const base={...v,phase,actions:[],choices:[],waiting:false}
+  assert.deepEqual(lesson('',base),lesson('',{...base,actions:[{id:'last'}],choices:[1],waiting:true}))
+ }
+ const render=onChoose=>renderToStaticMarkup(React.createElement(HoldCard,{onChoose,onRead:()=>{}},'secret'))
+ assert.equal(render(undefined),render(()=>{}))
+ assert(!render(()=>{}).includes('secret'))
+})
+test('Salon : 72 lames distinctes dans un seul fichier, aucun rôle sur le plateau',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {Arcane,cardName,arcana,Salon}=require('../app/Salon.tsx')
+ const sprite=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/tirage.svg'),'utf8')
+ assert.equal(new Set(roles.map((_,i)=>cardName(i))).size,72)
+ assert.equal((sprite.match(/<symbol /g)||[]).length,78)
+ for(let i=0;i<72;i++){
+  assert(sprite.includes('id="t'+arcana(i)+'"'))
+  assert(renderToStaticMarkup(React.createElement(Arcane,{i})).includes('tirage.svg#t'+arcana(i)))
+ }
+ for(let n=5;n<=15;n++){
+  const people=Array.from({length:n},(_,i)=>({name:'P'+i,alive:i>1,ghost:i===0,role:'PRIVÉ',hand:false}))
+  const html=renderToStaticMarkup(React.createElement(Salon,{people,name:'P0',title:'Nuit 1',nom:'',vote:false,day:false}))
+  assert(!html.includes('PRIVÉ')&&!html.includes('NaN'))
+  assert.equal((html.match(/<title>/g)||[]).length,n)
+ }
+})

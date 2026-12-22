@@ -21,9 +21,9 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  'Décidez ensemble qui est assis à la place 1. En regardant la table du dessus, numérotez les places dans le sens des aiguilles d’une montre. Si ta place est prise, demande à la personne de la libérer.',
  'Compare les noms à gauche et à droite avec tes voisins réels. Certains pouvoirs en dépendent. En cas d’erreur, touche une place libre ou « Libérer ma place ». Un changement annule les confirmations.',
  'Quand toutes les places sont occupées et que vous êtes au moins cinq, chacun appuie sur « Je suis prêt ». La dernière confirmation lance la partie.']
- case 'Nuit':return [s.choices.length||s.actions.length?'Ouvre ta carte en privé pour agir.':'Garde le silence et attends le réveil.',
+ case 'Nuit':return ['Garde le silence et consulte ta carte en privé.',
  'Cache ton écran. Maintiens le bouton pendant le décompte 3, 2, 1 pour voir ton personnage, ton camp et ton pouvoir. Ne dis pas si tu as une action. Les réveils se font dans un ordre précis.',
- 'Relâche pour masquer la carte. Si « Faire mon choix » apparaît, touche ce bouton, sélectionne le nombre demandé, vérifie les noms et confirme. Si aucun choix n’apparaît, attends. Certains rôles agissent plus tard, seulement le jour ou jamais manuellement.',
+ 'Pour masquer la carte, relâche simplement. Si elle propose une action, glisse sur le côté sans lever le doigt, puis relâche pour ouvrir les choix. Au clavier, maintiens Espace et appuie sur la flèche droite. Vérifie à nouveau ta carte si la nuit continue.',
  'À la première nuit, certains personnages reçoivent uniquement un indice. Le Diablotin n’attaque pas encore. Quand toutes les actions sont résolues, l’appli passe au réveil.',dead]
  case 'Réveil':return [p.pass?waiting:p.alive?'Lis tes indices en privé, puis confirme.':'Confirme quand tu es prêt pour le jour.',
  'Si le bouton pour passer au jour manque, maintiens « Maintenir pour voir ma carte » pendant trois secondes. Chaque joueur vivant doit avoir consulté sa carte à cette étape.',
@@ -32,9 +32,9 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  case 'Discussion':return [p.pass?waiting:'Discutez à voix haute ou en petits groupes.',
  'Lisez le bilan de la nuit. Une mort ne révèle pas le personnage. Si personne n’est mort, une protection est une explication possible.',
  'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
- 'Ouvre le guide des personnages pour comprendre les pouvoirs possibles. Pour annoncer un tir ou bluffer, va dans Menu puis Tir du Pourfendeur. Si ta carte demande une action de jour, relâche puis touche « Faire mon choix » avant de confirmer.',
+ 'Ouvre le guide des personnages pour comprendre les pouvoirs possibles. Pour annoncer un tir ou bluffer, va dans Menu puis Tir du Pourfendeur. Si ta carte demande une action de jour, glisse sur le côté pendant la lecture, puis relâche avant de confirmer.',
  'Quand la discussion est terminée, appuie sur « Prêt pour les nominations ». Cette confirmation ne désigne personne.',dead]
- case 'Nominations':return [s.actions.some(q=>q.id==='last')?'Fais le choix demandé sur ta carte.':p.pass?waiting:!p.alive||p.nominated?'Passe pour laisser les autres proposer un suspect.':'Propose un suspect ou passe.',
+ case 'Nominations':return [p.pass?waiting:!p.alive||p.nominated?'Passe pour laisser les autres proposer un suspect.':'Propose un suspect ou passe.',
  'Pour accuser, touche « Nommer une personne », choisis un nom puis confirme. Explique tes raisons à voix haute. Nommer ouvre un débat, sans donner automatiquement ta voix.',
  'Chaque vivant peut nommer une fois par jour. Chaque personne peut être nommée une fois par jour. Tu peux te nommer ou nommer un mort. Une exécution sur un mort consomme celle du jour.',
  s.botNom?'En solo, « Passer » conclut les nominations. L’autre bouton laisse un joueur simulé proposer une accusation.':'Si personne ne veut nommer, tout le monde appuie sur « Passer ». Si quelqu’un nomme, tu pourras voter même si tu avais passé.',
@@ -66,7 +66,7 @@ export function PrivateGuide({state:s}:{state:State}){
  const count=s.needed
  return <div className="privateCoach"><strong>Comment jouer ma carte ?</strong>
  <p>{p.good?'Tu joues pour le Bien. Cherche le Démon en comparant les indices.':'Tu joues pour le Mal. Protège le Démon et prépare une histoire crédible.'}</p>
- {!!(s.choices.length||s.actions.length)&&<p>Relâche le bouton, puis touche « Faire mon choix ». Garde tes choix à l’abri des regards.</p>}
+ {!!(s.choices.length||s.actions.length)&&<p>Garde le bouton enfoncé, glisse sur le côté puis relâche pour agir. Garde tes choix à l’abri des regards.</p>}
  <p>{s.choices.length?'Sélectionne '+count+' nom'+(count>1?'s':'')+' puis vérifie le récapitulatif et valide. Touche à nouveau un nom pour le retirer.':s.actions.length?'Suis la consigne dans le panneau de choix. Sélectionne les noms demandés et complète le menu déroulant s’il apparaît. Confirme seulement après avoir vérifié ton choix.':'Aucun choix à valider sur cette carte pour le moment. Lis tes indices, puis relâche le bouton.'}</p>
  <p>Le symbole † indique un mort. Si son nom est proposé, il peut être choisi. Garde tes indices privés et raconte seulement ce que tu veux.</p>
  </div>

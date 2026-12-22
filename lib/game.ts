@@ -60,7 +60,7 @@ function night(g:G){
  g.turn++;g.marks=[];g.late=false;g.poison=g.guard=g.master=g.dead=g.block=g.nom=-1;g.high=g.botNoms=0;g.extended=false
  for(const x of g.players){x.targets=[];x.nominated=x.accused=x.counted=x.hand=false}
  if(g.ext)startMix(g)
- phase(g,'Nuit',g.turn===1?90:60,'Nuit '+g.turn+'. Silence à Ravenswood Bluff. Consultez votre carte en privé.')
+ phase(g,'Nuit',g.turn===1?90:60,'Nuit '+g.turn+'. Silence dans le grand salon. Consultez votre carte en privé.')
 }
 function need(g:G,p:P){
  if(g.ext)return 0

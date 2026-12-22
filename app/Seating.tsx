@@ -17,7 +17,7 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
  const height=Math.max(350,size*36)
  const y=(height-58)/2
  return <div className="placement">
- <h3>Autour de la table</h3>
+ <h3>Le grand salon</h3>
  <p>Choisissez un repère pour la place 1. Touchez votre place dans le sens des aiguilles d’une montre.</p>
  <div className="oval" style={{aspectRatio:'320 / '+height}}>
  <div className="felt"><span>↻</span>
@@ -60,7 +60,7 @@ export function TravellerSheet({size}:{size:number}){
 export function TownSquare({people,name}:{people:{name:string,alive:boolean,ghost:boolean}[],name:string}){
  const size=people.length, height=Math.max(350,size*36)
  const alive=people.filter(p=>p.alive).length
- return <details className="square"><summary>Place du village · {alive} en vie</summary>
+ return <details className="square"><summary>Registre des invités · {alive} en vie</summary>
  <div className="placement">
  <div className="oval" style={{aspectRatio:'320 / '+height}}>
  <div className="felt"><span>✦</span><strong>{alive} / {size}</strong><small>en vie</small><div className="adjacent">Voix des morts<b>{people.filter(p=>!p.alive&&p.ghost).length} restantes</b></div></div>
