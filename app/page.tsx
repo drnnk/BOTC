@@ -245,7 +245,6 @@ function Player({panel}:{panel?:Panel}){
  <TownSquare people={s.roster} name={p.name}/>
  <TravellerSheet size={s.roster.length}/>
  <Guide state={s} pc={!!panel}/>
- {talking&&reveal}
   {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Briseur de sceaux</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Exemple fictif : Iris tire sur Lou. Si Lou survit, Iris a pu bluffer ou simplement manquer le Geôlier. Seul le vrai Briseur de sceaux peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
 
  {!panel&&voiceButton}{!panel&&voiceOptions}
@@ -255,15 +254,14 @@ function Player({panel}:{panel?:Panel}){
  :<div className="phaseContent">
  <h2 className="screenTitle">{title}</h2>
  <Guide state={s} pc={!!panel}/>
- {talking?<>{reveal}<p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{pass}</>:
+ {talking?<><p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{pass}</>:
  end?<><p>{dayNote}</p>{circle}{quit}</>:
  <>
  {(n||dawn)&&<>
  {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.includes(' est exécuté')).at(-1)}</p>}
  {n&&<p>Le cercle fait silence. Consulte ta carte en privé et vérifie si un esprit te répond.</p>}
  {!p.alive&&<p>Tu es mort. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
- {locked&&<p>Glisse vers le haut depuis le bouton pour lire les messages du cercle. Relâche-le pour pouvoir confirmer.</p>}
- {reveal}
+ {locked&&<p>Glisse la flèche du bas vers le haut pour lire tes messages. Relâche, puis confirme.</p>}
  {dawn&&pass}
  </>}
  {(def||nom||v)&&<>
@@ -286,10 +284,10 @@ function Player({panel}:{panel?:Panel}){
  {nom&&s.votes?.at(-1)?.day===s.turn&&intent!=='nom'&&<VoteMap votes={s.votes} roster={s.roster}/>}
  {nom&&s.botNom&&<button disabled={pending} onClick={()=>send('skip')}>Passer</button>}
  {!v&&pass}
- {reveal}
  </>}
  </>}
  </div>}
+ {!end&&<div className="cardDock">{reveal}</div>}
  </main>
 }
 

@@ -173,3 +173,25 @@ main.stage .phaseContent{align-self:center;min-width:0;margin:12px 0;padding:16p
  overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;
  scrollbar-color:#986d48 transparent;padding-bottom:20px
 }
+
+.cardDock{
+ position:fixed;inset:auto 0 0;z-index:5;margin:auto;
+ width:min(100%,560px);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));
+ background:linear-gradient(transparent,#160e2b 28%);pointer-events:none
+}
+.stage .cardDock button.holdCard{
+ pointer-events:auto;display:flex;align-items:center;justify-content:center;
+ margin:0 auto;width:112px;height:48px;min-height:48px;padding:0;
+ background:none;border:0;box-shadow:none;color:#f7d99d;cursor:grab;
+ -webkit-tap-highlight-color:transparent
+}
+.cardDock svg{filter:drop-shadow(0 1px 5px #f2bf6644);transition:transform .14s ease}
+.cardDock .holdCard:active svg{transform:translateY(-6px);color:white}
+main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+@media(min-width:760px) and (hover:hover), (min-width:1000px){
+ .phoneView .cardDock{bottom:24px;padding-bottom:0}
+}
+.lab .screen > main.stage:has(>.cardDock){padding-bottom:0}
+.lab .screen .cardDock{position:static;flex:none;padding:0;background:#160e2b}
+.lab .screen .cardDock button.holdCard{height:44px;min-height:44px}
+.lab .screen .cardDock svg{width:34px}

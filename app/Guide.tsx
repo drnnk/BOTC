@@ -22,13 +22,13 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  'Compare les noms à gauche et à droite avec tes voisins réels. Certains pouvoirs en dépendent. En cas d’erreur, touche une place libre ou « Libérer ma place ». Un changement annule les confirmations.',
  'Quand toutes les places sont occupées et que vous êtes au moins cinq, chacun appuie sur « Je suis prêt ». La dernière confirmation lance la partie.']
  case 'Nuit':return ['Garde le silence et consulte ta carte en privé.',
- 'Cache ton écran. Glisse vers le haut depuis le bouton sans relâcher pour voir ton personnage, ton camp et ton pouvoir. Ne dis pas si tu as une action. Les réveils se font dans un ordre précis.',
+ 'Cache ton écran. Glisse vers le haut depuis la flèche du bas sans relâcher pour voir ton personnage, ton camp et ton pouvoir. Ne dis pas si tu as une action. Les réveils se font dans un ordre précis.',
  'Pour masquer la carte, relâche simplement. Si elle propose une action, glisse sur le côté sans lever le doigt, puis relâche pour ouvrir les choix. Au clavier, maintiens Espace, puis appuie sur ↑ pour lire et sur → pour ouvrir les choix en relâchant. Vérifie à nouveau ta carte si la nuit continue.',
  'À la première nuit, certains personnages reçoivent uniquement un indice. Le Masque cornu n’attaque pas encore. Quand toutes les actions sont résolues, l’appli passe au réveil.',dead]
  case 'Réveil':return [p.pass?waiting:p.alive?'Lis tes indices en privé, puis confirme.':'Confirme quand tu es prêt pour le jour.',
- 'Si le bouton pour passer au jour est grisé, glisse vers le haut depuis le bouton de la carte, lis tes messages puis relâche. Chaque joueur vivant doit avoir consulté sa carte à cette étape.',
+ 'Si le bouton pour passer au jour est grisé, glisse vers le haut depuis la flèche en bas de l’écran, lis tes messages puis relâche. Chaque joueur vivant doit avoir consulté sa carte à cette étape.',
  'Ouvre ta carte et lis les informations de cette nuit. Un indice peut être faux, notamment si tu es ivre ou empoisonné. Si tu ne reçois rien, relis quand ton pouvoir agit.',
- 'Relâche le bouton pour cacher ta carte avant de montrer ton écran. Appuie sur « Prêt pour le jour ». Attends que tout le monde ait confirmé avant de parler. Les morts de la nuit seront annoncées au début du jour.',dead]
+ 'Relâche pour cacher ta carte avant de montrer ton écran. Appuie sur « Prêt pour le jour ». Attends que tout le monde ait confirmé avant de parler. Les morts de la nuit seront annoncées au début du jour.',dead]
  case 'Discussion':return [p.pass?waiting:'Discutez à voix haute ou en petits groupes.',
  'Lisez le bilan de la nuit. Une mort ne révèle pas le personnage. Si personne n’est mort, une protection est une explication possible.',
  'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
@@ -66,7 +66,7 @@ export function PrivateGuide({state:s}:{state:State}){
  const count=s.needed
  return <div className="privateCoach"><strong>Comment jouer ma carte ?</strong>
  <p>{p.good?'Tu joues pour le Bien. Cherche le Geôlier en comparant les indices.':'Tu joues pour le Mal. Protège le Geôlier et prépare une histoire crédible.'}</p>
- {!!(s.choices.length||s.actions.length)&&<p>Garde le bouton enfoncé, glisse sur le côté puis relâche pour agir. Garde tes choix à l’abri des regards.</p>}
+ {!!(s.choices.length||s.actions.length)&&<p>Sans relâcher, glisse sur le côté puis relâche pour agir. Garde tes choix à l’abri des regards.</p>}
  <p>{s.choices.length?'Sélectionne '+count+' nom'+(count>1?'s':'')+' puis vérifie le récapitulatif et valide. Touche à nouveau un nom pour le retirer.':s.actions.length?'Suis la consigne dans le panneau de choix. Sélectionne les noms demandés et complète le menu déroulant s’il apparaît. Confirme seulement après avoir vérifié ton choix.':'Aucun choix à valider sur cette carte pour le moment. Lis tes indices, puis relâche le bouton.'}</p>
  <p>Le symbole † indique un mort. Si son nom est proposé, il peut être choisi. Garde tes indices privés et raconte seulement ce que tu veux.</p>
  </div>
