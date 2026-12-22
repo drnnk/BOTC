@@ -386,13 +386,13 @@ function view(g:G,x:P,notice=''){
  const visible=(p:P)=>nighttime&&g.ext?g.ext.before[a.indexOf(p)]:p.alive||nighttime&&a[g.dead]===p
  return {places:g.places||0,layout:g.places&&g.phase==='Salon'?layout(g):'',actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?nightNews(g.dead>=0?[a[g.dead].name]:[]):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&botTargets(g).length>0,readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:!g.ext&&nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,
  roster:a.map(q=>({place:q.place||0,name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,abstained:v&&!g.demo&&q.pass,counted:v&&q.counted})),
- me:{name:x.name,role:end?x.role:x.shown,good:x.extra?.good??isGood(x.shown),alive:visible(x),notes:x.notes,ready:x.ready,pass:x.pass,hand:x.hand,ghost:x.ghost,counted:x.counted,nominated:x.nominated,shot:x.shot,targets:nighttime?x.targets.map(j=>a[j].name):[]},
+ me:{name:x.name,undead:!!x.extra?.hidden,role:end?x.role:x.shown,good:x.extra?.good??isGood(x.shown),alive:visible(x),notes:x.notes,ready:x.ready,pass:x.pass,hand:x.hand,ghost:x.ghost,counted:x.counted,nominated:x.nominated,shot:x.shot,targets:nighttime?x.targets.map(j=>a[j].name):[]},
  choices:choices(g,x),total:a.filter(visible).length,block:a[g.block]?.name||'',high:g.high,extended:g.extended,
  next:v?a[(g.nom+1+g.cursor)%a.length].name:'',delay:v?g.next-Date.now():0,nom:a[g.nom]?.name||''}
 }
 
-type Extra={good?:boolean,ability?:number,used?:boolean,last?:number,drunk?:number,permanent?:boolean,kept?:boolean,hidden?:boolean,charged?:boolean,previous?:number[],child?:number,twin?:number,publicChoice?:number,acted?:number,guesses?:number,guessCount?:number,claim?:number,seen?:number,notice?:number,insane?:number,source?:number,curse?:number}
-type ExtraState={before:boolean[],queue:number[],law:number,curse:number,inn:number[],poison:number,ban:number,goon:boolean,fang:boolean,dayDeath:boolean,outDeath:boolean,final:number,barber:boolean,gossip:boolean,moon:number[],woke:number[],wrong:number[],nightDead:number[],saved:number[],delayed:boolean}
+type Extra={good?:boolean,ability?:number,used?:boolean,last?:number,drunk?:number,permanent?:boolean,kept?:boolean,hidden?:boolean,charged?:boolean,previous?:number[],child?:number,twin?:number,publicChoice?:number,acted?:number,guesses?:number,guessCount?:number,claim?:number,seen?:number,notice?:number,insane?:number,source?:number,curse?:number,fresh?:number}
+type ExtraState={before:boolean[],queue:number[],law:number,curse:number,inn:number[],poison:number,ban:number,goon:boolean,fang:boolean,dayDeath:boolean,outDeath:boolean,final:number,barber:boolean,gossip:boolean,moon:number[],woke:number[],wrong:number[],nightDead:number[],saved:number[],delayed:boolean,ended?:boolean}
 const demon=(p:P)=>category(p.role)==='Démon'
 const townie=(p:P)=>category(p.role)==='Médium'
 const outsider=(p:P)=>category(p.role)==='Profane'
@@ -405,7 +405,8 @@ function neighbors(g:G,p:P){
 }
 function impaired(g:G,p:P){
  const a=g.players,e=g.ext!,i=a.indexOf(p)
- const base=(q:P)=>q.extra.permanent||(q.extra.drunk??0)>=g.turn||a[g.poison]===q||a[e.poison]===q
+ // Le Créancier ne s'endort pas avec son propre poison : s'il se vise, il en meurt à son choix suivant.
+ const base=(q:P)=>q.extra.permanent||(q.extra.drunk??0)>=g.turn||a[g.poison]===q||a[e.poison]===q&&q.role!==48
  return !!(base(p)||a.some(q=>q!==p&&lives(q)&&!base(q)&&(q.extra.ability===p.role||q.role===71&&neighbors(g,q).includes(p)||q.role===68&&a.some(z=>z.extra.kept&&z.extra.source===i))))
 }
 function dealMix(g:G){
@@ -463,23 +464,27 @@ function result(g:G){
  const a=g.players,e=g.ext!
  if(g.phase==='Épilogue')return true
  if(e.final)return false
- if(!a.some(p=>demon(p)&&lives(p))){
- if(!a.some(p=>works(g,p,67)&&a[p.extra.twin??-1]?.alive))win(g,false,'Le Démon est mort.')
- }else if(a.filter(lives).length<=2)win(g,true,'Il ne reste que deux survivants.')
+ // Démon mort mais doubles vivants : le Bien attend, et le Mal peut encore gagner à deux survivants.
+ if(!a.some(p=>demon(p)&&lives(p))&&!a.some(p=>works(g,p,67)&&a[p.extra.twin??-1]?.alive))win(g,false,'Le Démon est mort.')
+ else if(a.filter(lives).length<=2)win(g,true,'Il ne reste que deux survivants.')
  return g.phase==='Épilogue'
 }
 function transform(g:G,p:P,id:number,team=good(p)){
  p.role=id;p.shown=id===14?pick(available(g.mask).filter(i=>category(i)==='Médium')):id
- p.extra={good:team};p.shot=p.virgin=false
+ p.extra={good:team,fresh:g.turn};p.shot=p.virgin=false
  note(g,p,'Nouveau rôle · '+roles[p.shown]+' · '+(team?'Bien':'Mal'))
 }
 function dieMix(g:G,p:P,self=false,force=false){
  if(!lives(p))return
  const a=g.players,e=g.ext!,i=a.indexOf(p),n=a.filter(lives).length,active=healthy(g,p),r=power(p)
  const atNight=g.phase==='Nuit'
- if(r===49&&!p.extra.hidden&&active&&!force){p.extra.hidden=true}
+ if(r===49&&!p.extra.hidden&&active&&!force){p.extra.hidden=true;note(g,p,'Le cercle te croit parmi les morts, mais tu es toujours en jeu. Continue à frapper la nuit.')}
  else p.extra.hidden=false
- if(atNight)e.nightDead.push(i)
+ if(atNight){
+  e.nightDead.push(i)
+  // Quelle que soit la cause de la mort, le Dernier Témoin regarde une dernière fois.
+  if(shownPower(p)===8){p.targets=[];e.queue.unshift(i)}
+ }
  else {e.dayDeath=true;if(outsider(p))e.outDeath=true}
  p.alive=false
  if(r===17)g.poison=-1
@@ -489,7 +494,7 @@ function dieMix(g:G,p:P,self=false,force=false){
  if(r===61)e.barber=true
  if(r===42||r===62)p.extra.publicChoice=r
  }
- if(demon(p)&&!p.extra.hidden){
+ if(demon(p)&&!p.extra.hidden&&!a.some(q=>q!==p&&demon(q)&&lives(q))){
  const next=(n>=5&&a.find(q=>works(g,q,20)))||(self&&r===21&&pick(alive(g).filter(sb)))
  if(next){if(next.role===17)g.poison=-1;transform(g,next,r,false)}
  }
@@ -527,9 +532,19 @@ function morning(g:G){
 function startMix(g:G){
  const e=g.ext!,a=g.players
  Object.assign(e,{before:a.map(q=>q.alive),queue:[],law:-1,curse:-1,inn:[],ban:-1,goon:false,woke:[],nightDead:[],saved:[],delayed:false})
- const order=[55,30,36,17,35,44,65,64,53,66,32,34,41,21,48,49,50,51,68,69,70,71,46,45,39,56,26,5,13,33]
  for(const p of a)delete p.extra.insane
- for(const r of order)for(const [i,p] of a.entries())if((p.role===41?41:shownPower(p))===r)e.queue.push(i)
+ e.queue=ids(a.length).filter(i=>turnOf(a[i])>=0).sort((i,j)=>turnOf(a[i])-turnOf(a[j]))
+ e.ended=false
+}
+const wakes=[55,30,36,17,35,44,65,64,53,66,32,34,41,21,48,49,50,51,68,69,70,71,46,45,39,56,26,5,13,33]
+const turnOf=(p:P)=>wakes.indexOf(p.role===41?41:shownPower(p))
+// Une personne qui change de rôle, ou revient à la vie, joue cette nuit si le tour de son rôle n'est pas passé.
+function wake(g:G,p:P,after=wakes.indexOf(39)){
+ const a=g.players,e=g.ext!,i=a.indexOf(p),mine=turnOf(p)
+ e.queue=e.queue.filter(t=>t!==i)
+ if(mine<=after)return
+ const at=e.queue.findIndex(t=>turnOf(a[t])>mine)
+ e.queue.splice(at<0?e.queue.length:at,0,i)
 }
 type Prompt={id:string,title:string,count:number,people:number[],options:string[],optional:boolean}
 function prompt(g:G,p:P,id:string,title:string,count=0,people=ids(g.players.length),options:string[]=[],optional=false):Prompt{
@@ -577,8 +592,9 @@ function nightPrompt(g:G,p:P):Prompt|undefined{
 
 function revive(g:G,p:P){
  if(p.alive)return
- p.alive=true;p.ghost=true;p.extra={good:good(p)};p.virgin=p.shot=false
+ p.alive=true;p.ghost=true;p.extra={good:good(p),fresh:g.turn};p.virgin=p.shot=false
  note(g,p,'Tu reviens à la vie.')
+ wake(g,p)
 }
 function strike(g:G,p:P,y:P,force=false){
  const e=g.ext!,a=g.players,j=a.indexOf(y),byDemon=demon(p)
@@ -593,14 +609,17 @@ function strike(g:G,p:P,y:P,force=false){
  if(byDemon&&p.role===69&&!e.fang&&outsider(y)&&!survives(g,p)){
  e.fang=true;transform(g,y,69,false);kill(g,p);return
  }
- const sage=byDemon&&works(g,y,59)
+ const sage=byDemon&&shownPower(y)===59,clear=works(g,y,59)&&!a.some(q=>works(g,q,70))
  dieMix(g,y,p===y,force)
  if(byDemon&&p.role===68&&sb(y)){
  y.extra.kept=true
  const q=pick(neighbors(g,y));if(q)y.extra.source=a.indexOf(q)
  }
- if(sage)note(g,y,'Démon · '+mix([p.name,pick(a.filter(z=>z!==p&&z!==y)).name]).join(' ou '))
- if(shownPower(y)===8){y.targets=[];e.queue.unshift(j)}
+ if(sage){
+  const rest=mix(a.filter(z=>z!==p&&z!==y))
+  note(g,y,'Démon · '+mix(clear?[p,rest[0]]:rest.slice(0,2)).map(z=>z.name).join(' ou '))
+  if(!clear)e.wrong.push(j)
+ }
  for(const z of a)if(byDemon&&works(g,z,31)&&z.extra.child===j&&!survives(g,z))kill(g,z)
 }
 function actNight(g:G,p:P,pr:Prompt,targets:number[],option:string,skip:boolean){
@@ -616,6 +635,8 @@ function actNight(g:G,p:P,pr:Prompt,targets:number[],option:string,skip:boolean)
  if([36,39,46,55,56].includes(r))p.extra.used=true
  if([32,44].includes(r))p.extra.last=j
  if(y)note(g,p,'Choix · '+targets.map(t=>a[t].name).join(', ')+(option?' · '+option:''))
+ // La triple attaque est dépensée même si un poison la fait échouer.
+ if(r===50)p.extra.charged=false
  if(p.role===41){
  const boss=a.find(q=>demon(q)&&lives(q))
  if(boss)note(g,boss,'Cibles du Faux revenant · '+targets.map(t=>a[t].name).join(', '))
@@ -646,7 +667,7 @@ function actNight(g:G,p:P,pr:Prompt,targets:number[],option:string,skip:boolean)
  case 46:strike(g,p,y,true);break
  case 48:{const prev=a[e.poison];if(prev)strike(g,p,prev);e.poison=lives(p)?j:-1;break}
  case 51:{
- const back=pick((p.extra.previous||[]).map(t=>a[t]).filter(q=>!q.alive))
+ const back=pick((p.extra.previous||[]).map(t=>a[t]).filter(q=>!q.alive&&!demon(q)))
  if(back&&rand(3)===0)revive(g,back)
  p.extra.previous=targets;for(const t of targets)strike(g,p,a[t]);break
  }
@@ -656,29 +677,35 @@ function actNight(g:G,p:P,pr:Prompt,targets:number[],option:string,skip:boolean)
  const team=good(p);transform(g,p,y.role,good(y));transform(g,y,53,team);y.extra.permanent=true
  e.queue=e.queue.filter(t=>t!==j);e.queue.unshift(i)
  }break
- case 55:p.extra.ability=id;p.extra.used=false;note(g,p,'Pouvoir acquis · '+roles[id]);if(id!==41)e.queue.unshift(i);break
+ case 55:p.extra.ability=id;p.extra.used=false;p.extra.fresh=g.turn;note(g,p,'Pouvoir acquis · '+roles[id]);if(id!==41)e.queue.unshift(i);break
  case 64:y.extra.insane=id;note(g,y,'Demain, convaincs le groupe que tu es '+roles[id]+' ou risque l’exécution.');break
  case 65:e.curse=j;break
  case 66:if(!a.some(q=>q.role===id)){
  transform(g,y,id)
  if(demon(y)){const old=a.find(q=>q!==y&&lives(q)&&demon(q));if(old)dieMix(g,old,false,true)}
+ wake(g,y,wakes.indexOf(66))
  }break
  }
 }
 function advanceMix(g:G){
  const a=g.players,e=g.ext!
  for(let guard=0;guard<100&&g.phase==='Nuit';guard++){
+ // Une victoire acquise pendant la nuit met fin à la séance tout de suite.
+ if(result(g))return
  if(e.barber){
  const boss=a.find(q=>demon(q)&&lives(q))
  if(boss&&e.queue[0]!==a.indexOf(boss))e.queue.unshift(a.indexOf(boss))
  if(!boss)e.barber=false
  }
  if(!e.queue.length){
+ if(!e.ended){
+ e.ended=true
  for(const j of e.moon.splice(0))if(a[j]?.alive&&!survives(g,a[j]))kill(g,a[j])
  if(e.gossip){e.gossip=false;const q=pick(alive(g));if(q&&!survives(g,q))kill(g,q)}
  const tink=a.find(p=>works(g,p,43))
  if(tink&&g.turn>1&&rand(8)===0&&!survives(g,tink))kill(g,tink)
- if(e.barber)continue
+ }
+ if(e.barber||e.queue.length)continue
  if(result(g))return
  mixInfo(g);return
  }
@@ -701,7 +728,9 @@ function mixInfo(g:G){
  const num=(n:number,max:number)=>String(ok?n:(n+1)%(Math.max(1,max)+1))
  const yes=(b:boolean)=>(ok?b:!b)?'Oui':'Non'
  const others=a.filter(q=>q!==p)
- if(first&&r<=2){
+ // Indice de départ : la première nuit, ou la nuit où l'on reçoit ce rôle.
+ const start=first||p.extra.fresh===g.turn
+ if(start&&r<=2){
  const cat=['Médium','Profane','Adepte'][r],group=others.filter(q=>category(q.role)===cat)
  if(!group.length&&ok)say('Aucun '+cat+' en jeu.')
  else{
@@ -710,12 +739,13 @@ function mixInfo(g:G){
  say(mix([q.name,t.name]).join(' ou ')+' : l’un des deux est '+roles[id]+'.')
  }
  }
- if(first&&r===3)say('Paires maléfiques · '+num(a.filter((q,j)=>!good(q)&&!good(a[(j+1)%a.length])).length,a.length))
+ if(start&&r===3)say('Paires maléfiques · '+num(a.filter((q,j)=>!good(q)&&!good(a[(j+1)%a.length])).length,a.length))
  if(r===4){const h=live.indexOf(p);say('Voisins maléfiques · '+num([live[(h+1)%live.length],live[(h+live.length-1)%live.length]].filter(q=>!good(q)).length,2))}
  if(r===5&&y&&z)say('Démon parmi tes cibles ? '+yes(p.targets.some(t=>demon(a[t])||t===g.red)))
  if(r===6&&g.executed>=0){const id=a[g.executed].role;say('Mort par exécution · '+roles[ok?id:pick(pool.filter(l=>l!==id))])}
  if(r===18)say('Registre · '+a.map(q=>q.name+' · '+roles[ok?q.role:pick(pool)]+(q.alive?'':' †')+(ok&&!healthy(g,q)?' (affaibli)':'')).join(' / '))
- if(r===25&&first&&boss){const d=a.indexOf(boss);say('Distance Démon / Adepte · '+num(Math.min(...a.map((q,t)=>sb(q)?Math.min(Math.abs(t-d),a.length-Math.abs(t-d)):a.length)),a.length))}
+ if(r===25&&start&&boss&&!a.some(sb))say('Aucun Adepte en jeu.')
+ else if(r===25&&start&&boss){const d=a.indexOf(boss);say('Distance Démon / Adepte · '+num(Math.min(...a.map((q,t)=>sb(q)?Math.min(Math.abs(t-d),a.length-Math.abs(t-d)):a.length)),a.length))}
  if(r===26&&y)say(y.name+' · '+mix([true,false].map(b=>roles[ok&&isGood(y.role)===b?y.role:pick(pool.filter(l=>isGood(l)===b&&l!==y.role))])).join(' ou '))
  if(!first&&r===27)say('Morts du Mal · '+num(a.filter(q=>!q.alive&&!good(q)).length,a.length-live.length))
  if(!first&&r===28)say('Un Adepte a nommé ? '+yes(g.minionNom))
@@ -724,7 +754,7 @@ function mixInfo(g:G){
  const child=pick(others.filter(good))||pick(others);p.extra.child=a.indexOf(child)
  say('Petit-enfant · '+child.name+' · '+roles[ok?child.role:pick(pool.filter(l=>l!==child.role&&isGood(l)))])
  }
- if(r===45&&first)say('Profanes · '+(a.filter(outsider).map(q=>roles[q.role]).join(', ')||'aucun'))
+ if(r===45&&start)say('Profanes · '+(a.filter(outsider).map(q=>roles[q.role]).join(', ')||'aucun'))
  if(r===57&&p.extra.guesses!==undefined){say('Prédictions exactes · '+num(p.extra.guesses,5));delete p.extra.guesses}
  if(r===67&&p.extra.twin===undefined){
  const q=pick(others.filter(q=>good(q)!==good(p)))

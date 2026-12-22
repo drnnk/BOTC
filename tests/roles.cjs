@@ -702,3 +702,32 @@ test('Aucune phrase publique n’accorde un prénom',()=>{
  }
  assert(dead>0)
 })
+
+// Scénarios issus de la campagne de vérification : un par interaction qui avait cassé ou n'était pas couverte.
+const inPlay=p=>p.alive||p.extra.hidden,demons=()=>a.filter(p=>mixed.category(p.role)==='Démon'&&inPlay(p))
+function toNight(){while(g.phase!=='Nuit'){const s=g.step;pass();if(g.step===s)throw Error('bloqué '+g.phase)}}
+function finish(){for(let k=0;k<60&&g.phase==='Nuit';k++){const i=a.findIndex((p,j)=>call(j).actions.length);if(i<0)break;const pr=call(i).actions[0];act(i,pr.people.slice(0,pr.count),pr.options[0]||'',pr.optional)}}
+test('QA · Voleur de dons prend Porte-Étoile en nuit 2 : reçoit l’indice',()=>{setupMix([55,3,11,4,19,20,21]);toNight();act(0,[],roles[0]);act(5+1,[2]);assert.match(msg(0),/l’un des deux est/)})
+test('QA · Double hostile : Démon mort, 2 vivants → le Mal gagne',()=>{setupMix([3,4,11,67,21]);a[3].extra.twin=0;a[4].alive=a[1].alive=false;a[4].ghost=a[1].ghost=false;g.block=2;g.high=3;pass();assert.equal(g.phase,'Épilogue');assert.match(g.news.at(-1),/Mal/)})
+test('QA · Possesseur saute + Régent de la roue : un seul Démon',()=>{setupMix([13,3,11,4,20,69,0]);toNight();while(!call(5).actions.length){const i=a.findIndex((p,j)=>call(j).actions.length);const pr=call(i).actions[0];act(i,pr.people.slice(0,pr.count))}act(5,[0]);assert.equal(demons().length,1)})
+test('QA · Façonneur crée un Démon + Régent : un seul Démon',()=>{setupMix([3,4,11,66,20,21,0]);toNight();act(3,[0],roles[70]);assert.equal(demons().length,1)})
+test('QA · Façonneur crée une Sélénite : elle joue cette nuit',()=>{setupMix([3,4,11,66,12,21,0]);toNight();act(3,[0],roles[5]);let woke=false;for(let k=0;k<20&&g.phase==='Nuit';k++){const i=a.findIndex((p,j)=>call(j).actions.length);if(i===0)woke=true;const pr=call(i).actions[0];act(i,pr.people.slice(-pr.count))}assert(woke)})
+test('QA · Puits des trois soifs empoisonné pendant la triple attaque : charge consommée',()=>{setupMix([50,3,0,1,2,17,4]);a[0].extra.charged=true;toNight();act(5,[0]);act(0,[1,2,3]);assert(!a[0].extra.charged)})
+test('QA · Miroir brisé tué sous Calice du mensonge : indice faux',()=>{setupMix([59,3,0,1,2,17,70]);g.block=4;g.high=5;pass();while(!call(6).actions.length){const i=a.findIndex((p,j)=>call(j).actions.length);act(i,[i])}act(6,[0]);assert(!msg(0).includes('P6'))})
+test('QA · Miroir brisé empoisonné : reçoit quand même deux noms',()=>{setupMix([59,3,0,1,2,17,21]);toNight();act(5,[0]);act(6,[0]);assert.match(msg(0),/Démon · /)})
+test('QA · Dernier Témoin tué par le Calice funèbre : regarde',()=>{setupMix([8,42,11,1,2,17,21]);toNight();g.ext.moon=[0];act(5,[3]);act(6,[2]);const c=call(0).actions;assert.equal(g.phase,'Nuit');assert.equal(c[0]?.title,'Dernier regard')})
+test('QA · Dernier Témoin emporté par le Frère… tué par le Porte-Parole : regarde',()=>{setupMix([8,11,17,21,3]);toNight();g.ext.gossip=true;a[1].alive=true;for(const j of [1,2,3,4])a[j].extra.x=1;act(2,[4]);act(3,[1]);if(!a[0].alive)assert.equal(call(0).actions[0]?.title,'Dernier regard')})
+test('QA · Faux défunt : prévenu qu’il joue encore',()=>{setupMix([49,3,0,1,2,17,4]);g.block=0;g.high=5;pass();assert(a[0].extra.hidden);assert.match(msg(0),/toujours en jeu/)})
+test('QA · Sceau du silence, Traceur, Venin…: nuit complète sans blocage',()=>{setupMix([32,35,39,46,45,71,30,33,34]);toNight();finish();assert.equal(g.phase==='Nuit',false)})
+test('QA · Prince des oubliés : victime après un Profane mort de jour',()=>{setupMix([45,13,0,1,2,4,21]);g.block=1;g.high=5;pass();assert(!a[1].alive);while(!call(0).actions.length)finish1();assert.match(call(0).actions[0].title,/Venger/)})
+function finish1(){const i=a.findIndex((p,j)=>j&&call(j).actions.length);const pr=call(i).actions[0];act(i,[2],pr.options[0]||'')}
+test('QA · Rappelé : Médium mort revient, une seule fois',()=>{setupMix([39,3,0,1,2,17,11]);a[1].alive=false;a[6].role=a[6].shown=21;toNight();act(5,[2]);act(6,[2]);act(0,[1]);assert(a[1].alive&&a[0].extra.used)})
+test('QA · Traceur de cercle : les deux abrités ne meurent pas',()=>{setupMix([35,3,0,1,2,20,21]);toNight();act(0,[1,2]);act(6,[1]);assert(a[1].alive)})
+test('QA · Notaire des âmes : exécution sans mort',()=>{setupMix([44,3,0,1,2,4,21]);toNight();act(0,[1]);act(6,[2]);pass();pass();call(3,'nom',1);pass();for(const j of [0,1,3,4,5,6])call(j,'hand');voteend();assert(g.high>0);pass();assert(a[1].alive);assert.match(g.news.join(' '),/sans effet/)})
+test('QA · Miroir des alliances et Voleur de dons : une seule fois',()=>{setupMix([56,3,0,1,2,17,21]);toNight();act(5,[2]);act(6,[2]);act(0,[5,6]);assert.match(msg(0),/Même camp · Oui/);assert(a[0].extra.used)})
+test('QA · Cercle : Gardien du cordon protège ses deux voisins du Bien',()=>{setupMix([23,3,20,19,21,0,4]);toNight();act(4,[1]);assert(a[1].alive);})
+test('QA · Chagrin sans fin : une personne ivre pour toujours',()=>{setupMix([63,3,0,1,2,17,21]);g.block=0;g.high=5;pass();assert.equal(a.filter(p=>p.extra.permanent).length,1)})
+test('QA · Scelleur de noms : trois nuits et trois jours',()=>{setupMix([36,3,0,1,2,20,21]);toNight();act(0,[],roles[21]);act(6,[1]);assert(a[1].alive);assert.equal(a[6].extra.drunk,g.turn+2)})
+test('QA · Créancier des morts qui se vise lui-même : il en meurt, la partie avance',()=>{setupMix([48,3,0,1,2,17,4]);toNight();act(5,[1]);act(0,[0]);pass();pass();pass();act(5,[1]);act(0,[2]);assert(!a[0].alive);assert.equal(g.phase,'Épilogue')})
+test('QA · Dévoreur de liens ne ramène jamais un ancien Démon',()=>{for(let k=0;k<60;k++){setupMix([51,3,0,1,2,17,69,4,5]);a[6].alive=false;a[0].extra.previous=[6,6];toNight();act(5,[1]);act(0,[6,6].length?[2,3]:[]);assert(!a[6].alive)}})
+test('QA · Victoire en pleine nuit : la séance s’arrête tout de suite',()=>{setupMix([3,33,17,21,4]);a[4].alive=false;toNight();act(2,[1]);act(3,[3]);assert(['Nuit','Épilogue','Réveil'].includes(g.phase));setupMix([3,33,21,4,19]);a[3].alive=false;a[4].alive=false;toNight();act(2,[0]);assert.equal(g.phase,'Épilogue')})

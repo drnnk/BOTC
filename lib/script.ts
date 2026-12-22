@@ -116,7 +116,7 @@ export const powers=[
  "La première personne qui te cible chaque nuit devient ivre jusqu’au soir suivant. Tu bascules dans son camp.",
  "Tu crois hanter le cercle. Le véritable Démon connaît ton identité et apprend tes choix nocturnes.",
  "À l’annonce de ta mort, montre à tous une personne en vie. Si elle défend le Bien, elle mourra dans la nuit.",
- "Le fil qui te retient au monde peut céder sans prévenir, de jour comme de nuit.",
+ "Le fil qui te retient au monde peut céder sans prévenir, n’importe quelle nuit après la première.",
  "La nuit, protège un vivant contre la mort par exécution du lendemain. Change de cible chaque nuit.",
  "Le registre te révèle les Profanes présents. Leur nombre varie de un en plus ou en moins. Si un Profane meurt le jour, choisis une victime la nuit suivante.",
  "Après la première nuit, tu peux dépenser ton unique dose nocturne pour tuer quelqu’un malgré toute protection.",
