@@ -1,5 +1,5 @@
 'use client'
-import {useEffect,useRef,useState,type ReactNode} from 'react'
+import {useLayoutEffect,useEffect,useRef,useState,type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
 
 export function PrivateChoices({children,close}:{children:ReactNode,close:()=>void}){
@@ -30,7 +30,12 @@ export function drawerPosition(start:number,delta:number,travel:number){
 }
 export const drawerOpens=(position:number)=>position>0.5
 
-export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
+export function drawerMotion(seat:number){
+ const i=seat%5
+ return {duration:[495,535,470,515,490][i],delay:[0,24,51,72,100][i],bounce:[12,17,10,15,13][i]}
+}
+
+export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boolean,seat?:number,children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
  const trigger=useRef<HTMLButtonElement>(null)
  const sheet=useRef<HTMLDivElement>(null)
  const drag=useRef<{id:number,y:number,start:number,travel:number}|null>(null)
@@ -38,8 +43,11 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
  const [state,setState]=useState<'closed'|'dragging'|'open'|'closing'>('closed')
  const callbacks=useRef({onRead,onChoose})
  callbacks.current={onRead,onChoose}
+ const motion=useRef<Animation|null>(null)
+ const opening=useRef(false)
  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
  function reset(){
+  motion.current?.cancel();opening.current=false
   clearTimeout(timer.current)
   drag.current=null
   progress.current=0
@@ -57,6 +65,30 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
    timer.current=setTimeout(reset,360)
   }
  }
+ useEffect(()=>{
+  if(preview===undefined)return
+  if(preview&&state!=='open'){
+   opening.current=state==='closed'
+   settle(true)
+  }else if(!preview&&state!=='closed'){
+   opening.current=false
+   motion.current?.cancel()
+   settle(false)
+  }
+ },[preview])
+ useLayoutEffect(()=>{
+  if(!opening.current||state!=='open'||!sheet.current)return
+  opening.current=false
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const {duration,delay,bounce}=drawerMotion(seat)
+  motion.current=sheet.current.animate([
+   {transform:'translateY(100%)',easing:'cubic-bezier(.22,.62,.25,1)'},
+   {transform:'translateY(-'+bounce+'px)',offset:.64,easing:'ease-in-out'},
+   {transform:'translateY('+bounce*.36+'px)',offset:.82,easing:'ease-out'},
+   {transform:'translateY(0)'}
+  ],{duration,delay,fill:'backwards'})
+  return ()=>motion.current?.cancel()
+ },[state,seat])
  useEffect(()=>{
   const key=(e:KeyboardEvent)=>{if(e.code==='Escape')reset()}
   window.addEventListener('keydown',key)
@@ -80,6 +112,7 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
    const height=framed?frame.clientHeight-(frame.closest('.lab')?50:62):window.innerHeight
    const travel=Math.max(1,(sheet.current?.clientHeight||height)-48)
    const start=sheet.current?drawerPosition(1,-new DOMMatrix(getComputedStyle(sheet.current).transform).m42,travel):0
+   motion.current?.cancel()
    progress.current=start
    drag.current={id:e.pointerId,y:e.clientY,start,travel}
    e.currentTarget.setPointerCapture(e.pointerId)

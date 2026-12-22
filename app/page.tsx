@@ -62,7 +62,7 @@ function QR({url}:{url:string}){
  if(w.PhareQR)make();else{let el=document.createElement('script');el.src='/qr.js';el.onload=make;document.head.appendChild(el)}},[url])
  return path?<svg className="qr" viewBox="-4 -4 49 49" shapeRendering="crispEdges"><path d={path}/></svg>:null
 }
-type Panel={view:View,move:(op:string,value:string)=>string|undefined}
+type Panel={seat:number,show:boolean,view:View,move:(op:string,value:string)=>string|undefined}
 function resetScroll(){
  document.querySelector('.phoneScroll')?.scrollTo(0,0)
  window.scrollTo(0,0)
@@ -206,7 +206,7 @@ function Player({panel}:{panel?:Panel}){
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} prêts{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
  const canAct=!!(s.choices.length||s.actions.length)
- const reveal=<><HoldCard key={s.step} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
+ const reveal=<><HoldCard key={s.step} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
  {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.map((z,i)=><p key={i}>{z}</p>)}
  <PrivateGuide state={s}/>
@@ -298,8 +298,16 @@ function Simulator(){
  const [table,update]=useState(()=>testTable(size,mask,url.has('places')))
  const [round,reset]=useState(0)
  const [config,settings]=useState(false)
- const [show,showRoles]=useState(false)
+ const [revealedStep,showRoles]=useState(-1)
  const views=localViews(table),first=views[0]
+ const show=revealedStep===first.step
+ useEffect(()=>{
+  const hide=()=>showRoles(-1)
+  window.addEventListener('blur',hide)
+  window.addEventListener('keydown',escape)
+  function escape(e:KeyboardEvent){if(e.code==='Escape')hide()}
+  return ()=>{window.removeEventListener('blur',hide);window.removeEventListener('keydown',escape)}
+ },[])
  const move=(i:number,op:string,value='')=>{
  const copy=structuredClone(table)
  const message=localMove(copy,i,op,value,first.step)
@@ -307,7 +315,7 @@ function Simulator(){
  return message
  }
  function start(place=false){
- update(testTable(size,mask,place));reset(r=>r+1);settings(false)
+ showRoles(-1);update(testTable(size,mask,place));reset(r=>r+1);settings(false)
  history.replaceState(null,'','?test='+size+'&mask='+mask+(place?'&places=1':''))
  }
  const ready=['Salon','Réveil','Discussion','Défense','Nominations'].includes(table.phase)
@@ -321,7 +329,7 @@ function Simulator(){
  return <div className="lab">
  <div className="labbar"><a href="/">‹ Accueil</a><strong>Test PC · {views.length} joueurs</strong>
  <button className="dark" onClick={()=>{resize(views.length);configure(table.mask);settings(!config)}}>{config?'Fermer':'Nouvelle partie'}</button>
- <button className="dark" onClick={()=>showRoles(!show)}>{show?'Masquer les rôles':'Afficher les rôles'}</button>
+ <button className="dark" aria-pressed={show} disabled={config||table.phase==='Salon'||table.phase==='Épilogue'} onClick={()=>showRoles(show?-1:first.step)}>{show?'Masquer les rôles':'Afficher les rôles'}</button>
  {ready&&<button disabled={table.phase==='Salon'&&table.players.some(p=>!p.place)||views.some(v=>v.actions.some(q=>q.id==='last'))} onClick={everyone}>{table.phase==='Nominations'?'Tous passent':'Tous prêts'}</button>}
  {table.phase==='Vote'&&<button onClick={()=>move(0,'countAll')}>Compter les voix</button>}</div>
  {config?<section className="labConfig"><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
@@ -332,8 +340,8 @@ function Simulator(){
  return <div className={'board'+(active?' active':'')} key={i}>
  <div className="phoneShell"><div className="phoneGlass"><div className="phoneNotch" aria-hidden="true"><i/></div><div className="seatTitle"><strong>{table.phase==='Salon'?(v.roster[i].place||'—'):i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
  <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':'—':v.phase!=='Nuit'&&v.me.pass?'✓ Prêt':''}</span>
- {show&&<div>{roles[v.me.role]}</div>}</div>
- <div className="screen"><Player panel={{view:v,move:(op,value)=>move(i,op,value)}}/></div><div className="phoneHome" aria-hidden="true"/></div></div></div>
+ </div>
+ <div className="screen"><Player panel={{seat:i,show,view:v,move:(op,value)=>move(i,op,value)}}/></div><div className="phoneHome" aria-hidden="true"/></div></div></div>
  })}</div></>}
  </div>
 }

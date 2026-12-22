@@ -585,3 +585,10 @@ test('Démo : les bots varient leurs cibles, même après rechargement',()=>{
   for(let i=0;i<=7;i++)assert.equal(new Set(seen.slice(i,i+7)).size,7)
  }
 })
+
+test('Simulateur : cinq tiroirs, départs, durées et rebonds distincts',()=>{
+ const {drawerMotion}=require('../app/HoldCard.tsx')
+ const timings=Array.from({length:5},(_,i)=>drawerMotion(i))
+ for(const k of ['duration','delay','bounce'])assert.equal(new Set(timings.map(m=>m[k])).size,5)
+ assert(timings.every(m=>m.delay+m.duration<650&&m.bounce<20))
+})
