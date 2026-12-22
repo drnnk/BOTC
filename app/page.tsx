@@ -262,7 +262,7 @@ function Player({panel}:{panel?:Panel}){
  {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.includes(' est exécuté')).at(-1)}</p>}
  {n&&<p>Le cercle fait silence. Consulte ta carte en privé et vérifie si un esprit te répond.</p>}
  {!p.alive&&<p>Tu es mort. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
- {locked&&<p>Maintiens le bouton 3 secondes pour lire les messages du cercle. Relâche-le pour pouvoir confirmer.</p>}
+ {locked&&<p>Maintiens le bouton 1,5 seconde pour lire les messages du cercle. Relâche-le pour pouvoir confirmer.</p>}
  {reveal}
  {dawn&&pass}
  </>}
@@ -328,14 +328,14 @@ function Simulator(){
  {table.phase==='Vote'&&<button onClick={()=>move(0,'countAll')}>Compter les voix</button>}</div>
  {config?<section className="labConfig"><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
  <Extensions mask={mask} change={configure} busy={false}/><button onClick={()=>start(true)}>Choisir les places</button><button className="dark" onClick={()=>start()}>Remplacer la partie et distribuer</button></section>:
- <><div className="labHelp">{table.phase==='Vote'?'Lève les mains de ton choix, puis clique sur « Compter les voix ».': 'Sans bots · Chaque colonne se fait défiler séparément. Actualiser relance le test.'}</div>
+ <><div className="labHelp">{table.phase==='Vote'?'Lève les mains de ton choix, puis clique sur « Compter les voix ».': 'Sans bots · Chaque téléphone défile séparément. Actualiser relance le test.'}</div>
  <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{
  const active=show&&(v.choices.length>0||v.actions.some(q=>q.id==='last'||v.phase==='Nuit'))
  return <div className={'board'+(active?' active':'')} key={i}>
- <div className="seatTitle"><strong>{table.phase==='Salon'?(v.roster[i].place||'—'):i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
+ <div className="phoneShell"><div className="phoneGlass"><div className="phoneNotch" aria-hidden="true"><i/></div><div className="seatTitle"><strong>{table.phase==='Salon'?(v.roster[i].place||'—'):i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
  <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':'—':v.phase!=='Nuit'&&v.me.pass?'✓ Prêt':''}</span>
  {show&&<div>{roles[v.me.role]}</div>}</div>
- <div className="screen"><Player panel={{view:v,move:(op,value)=>move(i,op,value)}}/></div></div>
+ <div className="screen"><Player panel={{view:v,move:(op,value)=>move(i,op,value)}}/></div><div className="phoneHome" aria-hidden="true"/></div></div></div>
  })}</div></>}
  </div>
 }

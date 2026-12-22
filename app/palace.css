@@ -120,14 +120,14 @@ main.stage .phaseContent{align-self:center;min-width:0;margin:12px 0;padding:16p
 @media(min-width:760px) and (hover:hover), (min-width:1000px){
  body:has(.phoneView){--glass:min(844px,100dvh - 56px);--usable:calc(var(--glass) - 62px);overflow:hidden}
  .gameView.phoneView{height:100dvh;display:grid;align-items:center}
- .phoneView .phoneShell{width:390px;position:relative;border-radius:49px;background:#07060b;box-shadow:0 0 0 9px #08080b,0 0 0 10px #605c65,0 0 0 12px #242127,0 0 0 13px #999099,0 0 0 14px #19151c,0 22px 65px 16px #03010aaa}
- .phoneView .phoneShell:before,.phoneView .phoneShell:after{content:"";position:absolute;width:4px;height:58px;left:-17px;top:24%;background:linear-gradient(90deg,#4c4754,#b0a7b3,#34303b);border-radius:3px 0 0 3px;box-shadow:0 72px #726b78}
- .phoneView .phoneShell:after{left:auto;right:-17px;top:30%;height:88px;box-shadow:none;transform:rotate(180deg)}
- .phoneView .phoneGlass{height:var(--glass);border-radius:inherit;position:relative;overflow:hidden;background:linear-gradient(#251738,#160e2b);padding:38px 0 24px;transform:translateZ(0)}
- .phoneView .phoneNotch{display:block;position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:148px;height:29px;background:#08080b;border-radius:0 0 20px 20px}
+ :is(.phoneView,.lab) .phoneShell{width:390px;position:relative;border-radius:49px;background:#07060b;box-shadow:0 0 0 9px #08080b,0 0 0 10px #605c65,0 0 0 12px #242127,0 0 0 13px #999099,0 0 0 14px #19151c,0 22px 65px 16px #03010aaa}
+ :is(.phoneView,.lab) .phoneShell:before,:is(.phoneView,.lab) .phoneShell:after{content:"";position:absolute;width:4px;height:58px;left:-17px;top:24%;background:linear-gradient(90deg,#4c4754,#b0a7b3,#34303b);border-radius:3px 0 0 3px;box-shadow:0 72px #726b78}
+ :is(.phoneView,.lab) .phoneShell:after{left:auto;right:-17px;top:30%;height:88px;box-shadow:none;transform:rotate(180deg)}
+ :is(.phoneView,.lab) .phoneGlass{height:var(--glass);border-radius:inherit;position:relative;overflow:hidden;background:linear-gradient(#251738,#160e2b);padding:38px 0 24px;transform:translateZ(0)}
+ :is(.phoneView,.lab) .phoneNotch{display:block;position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:148px;height:29px;background:#08080b;border-radius:0 0 20px 20px}
  .phoneNotch i{position:absolute;background:#222126;width:52px;height:5px;border-radius:6px;left:48px;top:10px;box-shadow:inset 0 1px 2px #000}
  .phoneNotch i:after{content:"";position:absolute;left:65px;top:-2px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 64% 38%,#53618a,#121928 36%,#05050a);box-shadow:0 0 0 1px #232129}
- .phoneView .phoneHome{display:block;position:absolute;bottom:9px;left:50%;transform:translateX(-50%);height:5px;width:126px;border-radius:10px;background:#fff5e3}
+ :is(.phoneView,.lab) .phoneHome{display:block;position:absolute;bottom:9px;left:50%;transform:translateX(-50%);height:5px;width:126px;border-radius:10px;background:#fff5e3}
  .phoneView .phoneScroll{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y pinch-zoom}
  .phoneView .phoneScroll::-webkit-scrollbar{display:none}
  .phoneView main,.phoneView main.stage{min-height:100%}
@@ -139,3 +139,22 @@ main.stage .phaseContent{align-self:center;min-width:0;margin:12px 0;padding:16p
  body:has(.phoneView) :is(.choiceBox,dialog.guide){max-width:374px;max-height:calc(var(--usable) - 18px);top:14px}
  body:has(.phoneView) :is(.choiceBox,dialog.guide)::backdrop{background:#0b061bbf;clip-path:inset(calc((100dvh - var(--glass, min(844px,100dvh - 56px))) / 2) calc(50% - 195px) round 49px)}
 }
+
+.lab .boards{container-type:size;display:flex;align-items:center;gap:40px;padding:22px 24px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;background:radial-gradient(ellipse,#39204f88,#10091dd9),url(/constellation.svg) center/510px}
+.lab .board{flex:0 0 clamp(250px,calc((100cqw - 160px) / 5),min(390px,49cqh));height:min(100cqh,844px);border:0;scroll-snap-align:center;justify-content:center}
+.lab .board:first-child{margin-left:auto}
+.lab .board:last-child{margin-right:auto}
+.lab .board .phoneShell{width:100%;height:min(100%,max(565px,calc((100cqw - 160px) * .43)));border-radius:38px;--glass:100%}
+.lab .board .phoneGlass{display:flex;flex-direction:column;padding:34px 0 22px;position:relative;overflow:hidden;height:100%;transform:translateZ(0)}
+.lab .board .phoneNotch{transform:translateX(-50%) scale(.8);transform-origin:top}
+.lab .seatTitle{font-size:16px;padding:6px 12px;border:0;border-bottom:1px solid #d6ad7655;box-shadow:none}
+.lab .screen{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none}
+.lab .screen::-webkit-scrollbar{display:none}
+.lab .screen main.stage{padding-inline:10px}
+.lab .screen main.stage .dial{max-height:min(37cqh,335px)}
+.lab .screen .stagebar{padding:4px 0;font-size:10px}
+.lab .screen .stagebar button{font-size:12px;padding:6px}
+.lab .phoneGlass .secretCurtain{inset:30px 0 20px;padding:4px;background:#1a102a}
+.lab .phoneGlass .secretScroll{width:100%}
+.lab .phoneGlass .holdHint{font-size:12px}
+.lab .phoneGlass .secretScroll aside h3{font-size:25px}

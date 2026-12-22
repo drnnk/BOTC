@@ -526,14 +526,14 @@ test('Les 72 exemples sont fictifs, accessibles dans les fiches et les cartes',(
  const {situations}=require('../lib/situations.ts')
  for(const id of ['accueil','create','join','Salon','Nuit','Réveil','Discussion','Nominations','Défense','Vote','Épilogue'])assert(situations[id]?.length>70,id)
 })
-test('Maintien continu de 3 secondes, annulation et relâchement immédiat',t=>{
+test('Maintien continu de 1,5 seconde, annulation et relâchement immédiat',t=>{
  t.mock.timers.enable({apis:['setTimeout']})
  const {makeHold}=require('../app/HoldCard.tsx')
  const steps=[],h=makeHold(n=>steps.push(n))
- h.start('p1');t.mock.timers.tick(1000);h.stop('p1');t.mock.timers.tick(5000)
+ h.start('p1');t.mock.timers.tick(500);h.stop('p1');t.mock.timers.tick(5000)
  assert.deepEqual(steps,[3,2,-1])
  h.start('Space');h.start('p2');h.stop('p2')
- t.mock.timers.tick(1000);t.mock.timers.tick(1000);t.mock.timers.tick(999)
+ t.mock.timers.tick(500);t.mock.timers.tick(500);t.mock.timers.tick(499)
  assert.equal(steps.at(-1),1)
  t.mock.timers.tick(1);assert.equal(steps.at(-1),0)
  h.stop('Space');assert.equal(steps.at(-1),-1)
@@ -544,7 +544,7 @@ test('Un choix privé exige un glissement volontaire après le décompte',t=>{
  t.mock.timers.enable({apis:['setTimeout']})
  const {makeHold}=require('../app/HoldCard.tsx')
  const h=makeHold(()=>{})
- const wait=()=>{for(let i=0;i<3;i++)t.mock.timers.tick(1000)}
+ const wait=()=>{for(let i=0;i<3;i++)t.mock.timers.tick(500)}
  h.start('p1');assert.equal(h.arm('p1',true),false);wait()
  assert.equal(h.finish('p1'),false)
  h.start('p1');wait();h.arm('p1',true);h.arm('p1',false)

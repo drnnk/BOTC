@@ -51,7 +51,7 @@ export function makeHold(show:(step:number)=>void){
    if(owner!==key)return
    revealed=n===0
    show(n)
-   if(n)timer=setTimeout(()=>tick(n-1),1000)
+   if(n)timer=setTimeout(()=>tick(n-1),500)
   }
   tick(3)
  }
@@ -60,6 +60,7 @@ export function makeHold(show:(step:number)=>void){
 
 export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
  const [step,display]=useState(-1)
+ const trigger=useRef<HTMLButtonElement>(null)
  const scroller=useRef<HTMLDivElement>(null)
  const last=useRef(0)
  const x=useRef(0),origin=useRef(0)
@@ -96,7 +97,7 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
   }
  },[hold])
  return <>
- <button className="dark holdCard" type="button" aria-label="Maintenir trois secondes pour voir ma carte" onContextMenu={e=>e.preventDefault()}
+ <button ref={trigger} className="dark holdCard" type="button" aria-label="Maintenir une seconde et demie pour voir ma carte" onContextMenu={e=>e.preventDefault()}
  onPointerDown={e=>{
   if(!e.isPrimary||e.button!==0)return
   e.currentTarget.setPointerCapture(e.pointerId)
@@ -123,13 +124,13 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
   }
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)hold.start(e.code)}
  }}>
- <span aria-live="polite">{step<0?'Maintenir pour voir ma carte':step||'Relâche pour masquer'}</span>
- <small>{step<0?'3 secondes · Relâche pour masquer':'Garde le bouton enfoncé'}</small>
+ <span aria-live="polite">{step<0?'Maintenir pour voir ma carte':step?(step/2).toLocaleString('fr-FR')+' s':'Relâche pour masquer'}</span>
+ <small>{step<0?'1,5 s · Relâche pour masquer':'Garde le bouton enfoncé'}</small>
  </button>
  {visible&&createPortal(<div className="secretCurtain" onContextMenu={e=>e.preventDefault()}>
  <div className="secretScroll" ref={scroller}><aside>{children}</aside></div>
  <div className="holdHint" role="status">{onChoose?<strong>{armed?'Relâche pour ouvrir les choix':'Pour agir, glisse sur le côté →'}</strong>:null}
  {armed?'Reviens au point de départ pour annuler':'Relâche pour masquer · Glisse verticalement pour lire'}</div>
- </div>,document.body)}
+ </div>,trigger.current?.closest(".lab .phoneGlass")??document.body)}
  </>
 }
