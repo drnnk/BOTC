@@ -12,8 +12,8 @@ export function RoleGuide({mask,compact=false,hide}:{mask:number,compact?:boolea
  const [query,search]=useState('')
  const ids=available(mask)
  const matches=ids.filter(i=>clean([roles[i],cardName(i),category(i),tasks[i],levelName(i)].join(' ')).includes(clean(query)))
- return <><button type="button" className="dark guideButton" aria-haspopup="dialog" onClick={()=>{hide?.();search('');ref.current?.showModal();ref.current?.scrollTo(0,0)}}>{compact?'Rôles':'Rôles possibles'} · {ids.length}</button>
- <dialog className="guide" ref={ref} aria-label="Rôles possibles">
+ return <><button type="button" className="dark guideButton" aria-haspopup="dialog" onClick={()=>{hide?.();search('');const box=ref.current!;if(box.closest('.lab'))box.show();else box.showModal();ref.current?.scrollTo(0,0)}}>{compact?'Rôles':'Rôles possibles'} · {ids.length}</button>
+ <dialog className="guide" ref={ref} aria-label="Rôles possibles" onKeyDown={e=>{if(e.key==='Escape')ref.current?.close()}}>
  <div className="guideHead"><div>Rôles possibles · {ids.length}<button type="button" className="link" onClick={()=>ref.current?.close()}>Fermer ×</button></div>
  <input type="search" aria-label="Chercher un rôle ou un pouvoir" placeholder="Nom, pouvoir ou difficulté" autoComplete="off" value={query} onChange={e=>{search(e.target.value);ref.current?.scrollTo(0,0)}}/></div>
  <p>Tous les joueurs voient cette liste. Le tirage reste secret.</p>

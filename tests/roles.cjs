@@ -640,8 +640,15 @@ test('Abstention : baisser la main du maître redemande une réponse au serviteu
  for(const i of [2,3,4])localMove(t,i,'abstain');assert.equal(t.phase,'Vote')
  localMove(t,0,'abstain');assert.equal(t.phase,'Nominations')
 })
-test('Table réduite par défaut, agrandissable',()=>{
- const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{Salon}=require('../app/Salon.tsx')
- const html=renderToStaticMarkup(React.createElement(Salon,{people:[{name:'A',alive:true,ghost:true,hand:false,counted:false}],name:'A',title:'Nuit 1',nom:'',vote:false,day:false}))
- assert(html.includes('salon mini')&&html.includes('aria-expanded="false"'))
+test('Table : pastille dans la barre, plan complet replié par défaut',()=>{
+ const React=require('react'),{renderToStaticMarkup:html}=require('react-dom/server'),{Salon,MiniTable}=require('../app/Salon.tsx')
+ for(let n=5;n<=15;n++){
+  const people=Array.from({length:n},(_,i)=>({name:'P'+i,alive:i>1,ghost:i===0,hand:i===2,counted:false,role:'PRIVÉ'}))
+  const props={people,name:'P0',nom:'P3',vote:true,day:false}
+  const mini=html(React.createElement(MiniTable,{...props,open:false,toggle(){}}))
+  assert(mini.includes('aria-expanded="false"')&&!mini.includes('PRIVÉ')&&!mini.includes('NaN'))
+  assert.equal((mini.match(/<g transform/g)||[]).length,n)
+  assert.equal((mini.match(/#88efd4/g)||[]).length,1)
+  assert(html(React.createElement(Salon,{...props,title:'Vote',open:false})).includes('salon tucked'))
+ }
 })

@@ -164,8 +164,7 @@ main.stage .phaseContent{align-self:center;min-width:0;margin:12px 0;padding:16p
 /* Simulateur : seul le panneau sous le plateau défile. */
 .lab .screen:has(>main.stage){container-type:size;overflow:hidden}
 .lab .screen > main.stage{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-.lab .screen > main.stage > .stagebar,
-.lab .screen > main.stage > .salon{position:static;flex:none;margin:0}
+.lab .screen > main.stage > .topbar{position:relative;flex:none;margin:0}
 .lab .screen > main.stage .dial{max-height:min(41cqh,335px)}
 .lab .screen > main.stage > :is(.phaseContent,.drawer){
  flex:1 1 0;min-height:0;align-self:stretch;margin:0;
@@ -215,28 +214,37 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
 .cardSheet .sheetTools{display:flex;gap:8px;flex:none;padding-top:6px}
 .cardSheet .sheetTools button{margin:0;flex:1;font-size:15px;padding:8px 4px;min-height:44px}
 
-/* Table réduite par défaut : toucher pour l'agrandir. */
+/* La table tient dans la barre du haut. Un toucher la déplie dessous. */
+.stage .stagebar,.lab .screen .stagebar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:6px 0 4px}
+.stagebar>:last-child{grid-column:3;justify-self:end}
+.stageTitle{text-align:left;min-width:0;text-transform:none;letter-spacing:0;color:#f3d9bd}
+.stageTitle strong{display:block;font:400 18px/1.15 var(--display);color:#ffedbe}
+.stageTitle small{display:block;font:500 12px/1.4 system-ui,sans-serif}
+.stage .stagebar button.miniTable{display:block;width:60px;height:60px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}
+.miniTable svg{display:block;width:100%;height:100%;transition:transform .16s ease}
+.miniTable:active svg{transform:scale(.92)}
+.miniTable[aria-expanded=true]{opacity:.55}
 .stage .salon button.dialToggle{display:block;width:100%;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;min-height:0}
-.dialToggle:focus-visible{outline:2px solid #ffe3a2;outline-offset:-2px}
-.miniInfo{display:none}
-.stage .salon.mini button.dialToggle{display:flex;align-items:center;justify-content:center;gap:14px}
-.salon.mini{padding:4px 0}
-.stage .salon.mini .dial,.lab .screen > main.stage .salon.mini .dial{width:auto;height:112px;max-height:none;flex:none}
-.salon.mini :is(.dialText,.seatName,.dialKey){display:none}
-.salon.mini .node{transform:scale(1.6)}
-.salon.mini .miniInfo{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0;font-size:14px;line-height:1.35;color:#f3d9bd}
-.miniInfo strong{font-size:19px;font-weight:400;line-height:1.15;color:#ffedbe}
-.miniInfo small{font-size:12px;color:#d8bfff}
+:is(.dialToggle,.miniTable):focus-visible{outline:2px solid #ffe3a2;outline-offset:-2px}
+.stage{--edge:clamp(12px,4vw,25px)}
+.phoneView .stage{--edge:16px}
+.topbar{position:sticky;top:0;z-index:4;margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge);background:#1f1439;box-shadow:0 6px 10px #1a1030}
+.lab .topbar{background:none;box-shadow:none;padding:0}
+/* La grande table flotte sous la barre : rien ne bouge derrière elle. */
+.stage .topbar .salon,.lab main.stage .topbar .salon{position:absolute;top:100%;left:8px;right:8px;margin:0;padding:8px 6px 12px;background:radial-gradient(ellipse at 50% 45%,#3d2359,#1c1033 78%);border:1px solid #ca996e99;border-radius:16px;box-shadow:0 18px 40px 6px #0a0416e6;transform-origin:50% -36px;transition:transform .3s cubic-bezier(.2,.9,.3,1.12),opacity .16s,visibility .3s}
+.stage.sun .topbar .salon{background:radial-gradient(ellipse at 50% 45%,#5b3350,#231636 80%)}
+.stage .topbar .salon.tucked{transform:scale(.16);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s cubic-bezier(.5,0,.8,.5),opacity .1s .12s,visibility .22s}
+@media(prefers-reduced-motion:reduce){.stage .topbar .salon,.stage .topbar .salon.tucked{transition:none}}
 /* Grand écran : la table a sa propre colonne, elle reste entière. */
 @container gameView (min-width:1000px){
-.stage:not(.lab *) .salon.mini button.dialToggle{display:block}
+.stage:not(.lab *) .stagebar button.miniTable{display:none}
+.stage:not(.lab *) .topbar{display:contents}
+.stage:not(.lab *) .topbar .salon,.stage:not(.lab *) .topbar .salon.tucked,.stage.sun:not(.lab *) .topbar .salon{position:sticky;top:12px;margin:12px 0;padding:12px;background:none;border:0;box-shadow:none;transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:none}
 .stage:not(.lab *) .salon button.dialToggle{pointer-events:none}
-.stage:not(.lab *) .salon.mini .dial{width:100%;height:auto;max-height:min(70svh,575px)}
-.stage:not(.lab *) .salon.mini :is(.dialText,.seatName){display:inline}
-.stage:not(.lab *) .salon.mini .dialKey{display:flex}
-.stage:not(.lab *) .salon.mini .node{transform:none}
-.stage:not(.lab *) .salon.mini .miniInfo{display:none}
 }
 /* Simulateur : les choix privés restent dans le téléphone concerné. */
 .lab .phoneGlass .choiceVeil{position:absolute;inset:0;z-index:20;background:#0b061bd9}
 .lab .phoneGlass .choiceBox{position:absolute;inset:40px 8px 28px;z-index:21;width:auto;max-width:none;height:fit-content;max-height:calc(100% - 68px)}
+/* Simulateur : la liste des rôles reste, elle aussi, dans son téléphone. */
+.lab .stage dialog.guide{position:absolute;inset:0;z-index:6;width:auto;max-width:none;height:100%;max-height:none;margin:0;padding:0 10px 12px}
+.lab main.stage .topbar .salon{left:-2px;right:-2px}

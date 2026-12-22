@@ -1,5 +1,5 @@
 'use client'
-import {Palace,Salon,cardName,hotel} from './Salon'
+import {Palace,Salon,MiniTable,cardName,hotel} from './Salon'
 import {PrivateChoices,HoldCard} from './HoldCard'
 import {Guide,PrivateGuide} from './Guide'
 import {useEffect,useState,useRef} from 'react'
@@ -105,6 +105,8 @@ function Player({panel}:{panel?:Panel}){
  const [remote,set]=useState<View|null>(null),[name,N]=useState(''),[code,C]=useState(''),[mode,M]=useState(''),[error,E]=useState(''),[open,O]=useState(false),[voice,V]=useState(false),[now,T]=useState(0),[copied,F]=useState(false)
  const s=panel?.view??remote
  const [drawer,D]=useState(false),[readStep,readAt]=useState(-1)
+ // The table opens for the current phase only, then tucks back into the bar.
+ const [tableStep,spread]=useState(-1)
  const [mounted,mount]=useState(false),generation=useRef(0)
  const [chosen,select]=useState<number[]>([]),[intent,I]=useState(''),[pending,P]=useState(false),[fallback,link]=useState(false)
  const sending=useRef(false)
@@ -235,13 +237,16 @@ function Player({panel}:{panel?:Panel}){
  <TravellerSheet size={s.places||Math.max(5,s.total)}/>
  {s.demo&&<label>Rôle à tester<select value={s.practice} disabled={pending} onChange={e=>send('practice',e.target.value)}><option value="-1">Au hasard</option>{roles.map((r,i)=>available(s.mask).includes(i)&&<option key={i} value={i}>{r} · {levelName(i)}</option>)}</select></label>}
  <button disabled={pending||s.total<5||!!s.places&&(s.total!==s.places||s.roster.some(q=>!q.place))} onClick={()=>send('ready',s.layout)}>{p.ready?'Prêt ✓ · Annuler':'Je suis prêt'}</button>{!s.places&&circle}<Rules mask={s.mask}/>{quit}</section></main>
- const dayNote=s.news.at(-1)||''
+ const dayNote=s.news.at(-1)||'',table=tableStep===s.step
  const title=talking?'Jour '+s.turn:dawn?'Réveil '+s.turn:n?'Nuit '+s.turn:s.phase
  return <main className={'stage '+(talking?'sun':'moon')} key={s.step}>
  {err}
- <div className="stagebar"><span>{s.demo?'Démo · ':''}Tour {s.turn}</span><RoleGuide compact mask={s.mask} hide={()=>O(false)}/><button aria-expanded={drawer} className="link" onClick={()=>{D(!drawer);O(false);clear()}}>{drawer?'Fermer ×':'Menu ☰'}</button></div>
- <Salon people={s.roster} name={p.name} title={title} nom={v||def?s.nom:''} vote={v} day={talking||dawn}/>
- {drawer?<section className="drawer">{!panel&&<Install/>}
+ <div className="topbar"><div className="stagebar"><div className="stageTitle"><strong>{title}</strong><small>{s.demo?'Démo · ':''}{s.roster.filter(q=>q.alive).length} / {s.roster.length} en vie</small></div>
+ <MiniTable people={s.roster} name={p.name} nom={v||def?s.nom:''} vote={v} day={talking||dawn} open={table} toggle={()=>spread(table?-1:s.step)}/>
+ <button aria-expanded={drawer} className="link" onClick={()=>{D(!drawer);O(false);clear()}}>{drawer?'Fermer ×':'Menu ☰'}</button></div>
+ <Salon people={s.roster} name={p.name} title={title} nom={v||def?s.nom:''} vote={v} day={talking||dawn} open={table} close={()=>spread(-1)}/></div>
+ {drawer?<section className="drawer"><RoleGuide mask={s.mask} hide={()=>O(false)}/>
+ {!panel&&<Install/>}
  <TownSquare people={s.roster} name={p.name}/>
  <TravellerSheet size={s.roster.length}/>
  <Guide state={s} pc={!!panel}/>
