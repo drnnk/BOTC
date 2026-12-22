@@ -6,6 +6,7 @@ import {useEffect,useState,useRef} from 'react'
 import {Seating,TownSquare,TravellerSheet} from './Seating'
 import Install from './Install'
 import {VoteMap} from './VoteMap'
+import {Icon} from './Icon'
 import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
 import {testTable,localViews,localMove,run} from '../lib/game'
 type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
@@ -49,10 +50,10 @@ function Extensions({mask,change,busy}:{mask:number,change?:(v:number)=>void,bus
 }
 function Rules({mask}:{mask:number}){return <><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
 <details><summary>Comment jouer ?</summary><article>
-<h3>La séance de minuit</h3>Riviera, 1956. Chaque fois que vous franchissez la porte du Mystique, vous revenez dans le grand salon. Personne ne sortira tant que le Démon sera en vie. Il porte le visage de l’un de vous. Ses Adeptes couvrent ses traces. Chaque soir, la séance de spiritisme est obligatoire. À minuit, les anciens clients morts à l’hôtel répondent à vos questions à travers les cartes. Certains messages sont trompeurs.<h3>Dans l’appli</h3>Asseyez-vous en cercle. Chacun choisit sa place sur le plateau en respectant le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « Je suis prêt ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le bouton Menu reste accessible à chaque phase.
+<h3>La séance de minuit</h3>Riviera, 1956. Chaque fois que vous franchissez la porte du Mystique, vous revenez dans le grand salon. Personne ne sortira tant que le Démon sera en vie. Il porte le visage de l’un de vous. Ses Adeptes couvrent ses traces. Chaque soir, la séance de spiritisme est obligatoire. À minuit, les anciens clients morts à l’hôtel répondent à vos questions à travers les cartes. Certains messages sont trompeurs.<h3>Dans l’appli</h3>Asseyez-vous en cercle. Chacun choisit sa place sur le plateau en respectant le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « Je suis prêt ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le menu ☰ reste accessible à chaque phase.
 <h3>Deux camps</h3>Pour libérer les invités, le Bien doit éliminer le Démon. Le Mal gagne s’il ne reste que deux joueurs vivants. Si les deux camps devaient gagner en même temps, le Bien gagne. Les pouvoirs peuvent modifier ces conditions.
 <h3>La nuit</h3>Restez silencieux. Ouvrez votre carte, faites vos choix, puis lisez les indices au réveil. La nuit attend toutes les actions avant le réveil. À partir de sept joueurs, le Mal se reconnaît et le Démon reçoit trois bluffs. Un personnage ivre ou empoisonné perd son pouvoir sans le savoir et peut recevoir de fausses informations.
-<h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre « Menu », puis « Tir du Briseur de sceaux ». Chacun doit se déclarer prêt pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.
+<h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre le menu ☰, puis « Tir du Briseur de sceaux ». Chacun doit se déclarer prêt pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.
 <h3>Le vote</h3>Levez ou baissez votre main à l’écran. Elle est comptée dans le sens horaire, en terminant par l’accusé. Les morts parlent et gagnent avec leur camp. Ils n’ont plus de pouvoir ni de nomination et disposent d’une seule voix pour le reste de la partie.
 <p>Il faut au moins la moitié des vivants, arrondie au supérieur. Seul le meilleur score sans égalité entraîne une exécution quand les nominations prennent fin. Un mort peut être exécuté à nouveau.</p>
 <h3>Cercle automatique</h3>Les arbitrages facultatifs sont programmés. En démo, les six autres sièges jouent automatiquement, sans simuler les conversations. Les cartes de tarot illustrent les personnages. Leurs titres ne changent pas les pouvoirs. </article></details></>}
@@ -212,7 +213,7 @@ function Player({panel}:{panel?:Panel}){
  {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.map((z,i)=><p key={i}>{z}</p>)}
  <PrivateGuide state={s}/>
- {p.role===10&&<p>Le jour, ouvre Menu → Tir du Briseur de sceaux et confirme ta cible.</p>}
+ {p.role===10&&<p>Le jour, ouvre le menu ☰ → Tir du Briseur de sceaux et confirme ta cible.</p>}
  {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
  </HoldCard>
  {open&&canAct&&<PrivateChoices close={()=>{O(false);clear()}}>
@@ -243,7 +244,7 @@ function Player({panel}:{panel?:Panel}){
  {err}
  <div className="topbar"><div className="stagebar"><div className="stageTitle"><strong>{title}</strong><small>{s.demo?'Démo · ':''}{s.roster.filter(q=>q.alive).length} / {s.roster.length} en vie</small></div>
  <MiniTable people={s.roster} name={p.name} nom={v||def?s.nom:''} vote={v} day={talking||dawn} open={table} toggle={()=>spread(table?-1:s.step)}/>
- <button aria-expanded={drawer} className="link" onClick={()=>{D(!drawer);O(false);clear()}}>{drawer?'Fermer ×':'Menu ☰'}</button></div>
+ <button aria-expanded={drawer} className="link iconButton" aria-label={drawer?'Fermer le menu':'Menu'} onClick={()=>{D(!drawer);O(false);clear()}}><Icon name={drawer?'close':'menu'}/></button></div>
  <Salon people={s.roster} name={p.name} title={title} nom={v||def?s.nom:''} vote={v} day={talking||dawn} open={table} close={()=>spread(-1)}/></div>
  {drawer?<section className="drawer"><RoleGuide mask={s.mask} hide={()=>O(false)}/>
  {!panel&&<Install/>}

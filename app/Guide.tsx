@@ -32,7 +32,7 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  case 'Discussion':return [p.pass?waiting:'Discutez à voix haute ou en petits groupes.',
  'Lisez le bilan de la nuit. Une mort ne révèle pas le personnage. Si personne n’est mort, une protection est une explication possible.',
  'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
- 'Ouvre le guide des personnages pour comprendre les pouvoirs possibles. Pour annoncer un tir ou bluffer, va dans Menu puis Tir du Briseur de sceaux. Si ta carte demande une action de jour, ouvre-la et touche « Faire mon choix ».',
+ 'Ouvre le guide des personnages pour comprendre les pouvoirs possibles. Pour annoncer un tir ou bluffer, va dans le menu ☰ puis Tir du Briseur de sceaux. Si ta carte demande une action de jour, ouvre-la et touche « Faire mon choix ».',
  'Quand la discussion est terminée, appuie sur « Prêt pour les nominations ». Cette confirmation ne désigne personne.',dead]
  case 'Nominations':return [p.pass?waiting:!p.alive||p.nominated?'Passe pour laisser les autres proposer un suspect.':'Propose un suspect ou passe.',
  'Pour accuser, touche « Nommer une personne », choisis un nom puis confirme. Explique tes raisons à voix haute. Nommer ouvre un débat, sans donner automatiquement ta voix.',
