@@ -197,11 +197,26 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
 .lab .screen .cardDock{position:static;flex:none;padding:0;background:#160e2b}
 .lab .screen .cardDock button.holdCard{height:44px;min-height:44px}
 .lab .screen .cardDock svg{width:34px}
-@media(prefers-reduced-motion:no-preference){
- .cardDock .holdCard{transform:translateY(var(--lift,0px));transition:transform 170ms ease-out}
- .cardDock .holdCard:active{transition:none}
- .cardDock .holdCard:active svg{transform:none}
- .cardDock .holdCard:active{background:linear-gradient(180deg,#291636,#160e2b);border-radius:20px 20px 0 0;box-shadow:0 45px #160e2b}
- .secretCurtain{animation:raiseCard 280ms cubic-bezier(.19,.8,.25,1) both}
- @keyframes raiseCard{from{transform:translateY(calc(100% - 48px))}to{transform:translateY(0)}}
+.secretCurtain.drawerMask,.lab .phoneGlass .secretCurtain.drawerMask{
+ display:block;overflow:hidden;padding:0;background:transparent;pointer-events:none
 }
+.drawerMask.open{pointer-events:auto;background:#10091ed9}
+.lab .phoneGlass .drawerMask.open{pointer-events:auto}
+.cardSheet{
+ width:min(100%,480px);height:100%;margin:auto;pointer-events:auto;
+ display:flex;flex-direction:column;align-items:stretch;will-change:transform;
+ background:#211432;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px #0e05194d;
+ padding:0 10px max(8px,env(safe-area-inset-bottom));overflow:hidden
+}
+.drawerMask.closing .cardSheet{pointer-events:none}
+.drawerMask.open .cardSheet,.drawerMask.closing .cardSheet{
+ transition:transform 340ms cubic-bezier(.2,.82,.22,1.08);
+ transition-timing-function:linear(0,.35 10%,.65 20%,.86 30%,.99 43%,1.023 54%,1.011 63%,.994 77%,1 100%)
+}
+.drawerMask.open .cardSheet{padding-top:env(safe-area-inset-top,0px)}
+.cardSheet button.sheetGrip{display:grid;place-items:center;flex:0 0 48px;min-height:48px;width:100%;margin:0;padding:0;touch-action:none;user-select:none;cursor:grab;border:0;background:none;box-shadow:none}
+.sheetGrip span{width:50px;height:4px;border-radius:9px;background:#edd2a1}
+.cardSheet .secretScroll{flex:1;margin:0;width:100%;touch-action:pan-y;user-select:none}
+.cardSheet .sheetTools{display:flex;gap:8px;flex:none;padding-top:6px}
+.cardSheet .sheetTools button{margin:0;flex:1;font-size:15px;padding:8px 4px;min-height:44px}
+@media(prefers-reduced-motion:reduce){.drawerMask .cardSheet{transition:none!important}}

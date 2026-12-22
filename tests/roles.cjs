@@ -526,30 +526,14 @@ test('Les 72 exemples sont fictifs, accessibles dans les fiches et les cartes',(
  const {situations}=require('../lib/situations.ts')
  for(const id of ['accueil','create','join','Salon','Nuit','Réveil','Discussion','Nominations','Défense','Vote','Épilogue'])assert(situations[id]?.length>70,id)
 })
-test('Carte privée : ni appui immobile ni glissement latéral ne révèle la carte',()=>{
- const {makeHold}=require('../app/HoldCard.tsx')
- const steps=[],h=makeHold(n=>steps.push(n))
- h.start('p1',20,200)
- h.slide('p1',20,200);h.slide('p1',20,300);h.slide('p1',180,140)
- h.slide('p2',20,130);h.slide('p1',20,153)
- assert.deepEqual(steps,[1])
- h.slide('p1',20,152);assert.equal(steps.at(-1),0)
- h.finish('p1');assert.equal(steps.at(-1),-1)
- h.start('p1');h.stop();h.slide('p1',0,-90);assert.equal(steps.at(-1),-1)
+test('Tiroir : suit les allers-retours et reste dans les limites',()=>{
+ const {drawerPosition:p}=require('../app/HoldCard.tsx')
+ assert.deepEqual([0,630,160,590,990,-20].map(y=>p(0,y,800)),[0,.7875,.2,.7375,1,0])
+ assert.equal(p(1,-600,800),.25)
 })
-test('Le choix demande un geste supplémentaire après la révélation',()=>{
- const {makeHold}=require('../app/HoldCard.tsx')
- const h=makeHold(()=>{})
- for(const k of ['p1','Space','Enter']){
-  h.start(k);assert.equal(h.arm(k,true),false);h.slide(k,0,-60)
-  assert.equal(h.finish(k),false)
-  h.start(k);h.slide(k,0,-60);h.arm(k,true);h.arm(k,false)
-  assert.equal(h.finish(k),false)
-  h.start(k);h.slide(k,0,-60);h.arm(k,true);h.stop()
-  assert.equal(h.finish(k),false)
-  h.start(k);h.slide(k,0,-60);h.arm(k,true)
-  assert.equal(h.finish('other'),false);assert.equal(h.finish(k),true)
- }
+test('Tiroir : seule la position au relâchement décide',()=>{
+ const {drawerOpens:open}=require('../app/HoldCard.tsx')
+ assert.equal(open(.499),false);assert.equal(open(.5),false);assert.equal(open(.501),true)
 })
 test('Même bouton et même aide publique avec ou sans action secrète',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')

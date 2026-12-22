@@ -25,127 +25,100 @@ export function PrivateChoices({children,close}:{children:ReactNode,close:()=>vo
  {children}</aside></dialog>,document.body)
 }
 
-export function makeHold(show:(step:number)=>void){
- let owner='',revealed=false,armed=false,startY=0,startX=0
- function arm(key:string,value:boolean){
-  if(!revealed||key!==owner)return false
-  armed=value
-  return armed
- }
- function finish(key:string){
-  const proceed=owner===key&&revealed&&armed
-  stop(key)
-  return proceed
- }
- function stop(key?:string){
-  if(!owner||key!==undefined&&key!==owner)return
-  owner=''
-  revealed=armed=false
-  show(-1)
- }
- function start(key:string,x=0,y=0){
-  if(owner)return
-  owner=key
-  startX=x
-  startY=y
-  show(1)
- }
- function slide(key:string,x:number,y:number){
-  if(!owner||owner!==key||revealed)return
-  const up=startY-y
-  if(up<48||up<Math.abs(x-startX))return
-  revealed=true
-  show(0)
- }
- return {start,slide,stop,arm,finish}
+export function drawerPosition(start:number,delta:number,travel:number){
+ return Math.max(0,Math.min(1,start+delta/Math.max(1,travel)))
 }
+export const drawerOpens=(position:number)=>position>0.5
 
 export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
- const [step,display]=useState(-1)
  const trigger=useRef<HTMLButtonElement>(null)
- const scroller=useRef<HTMLDivElement>(null)
- const dragStart=useRef(0)
- const last=useRef(0)
- const x=useRef(0),origin=useRef(0)
- const [armed,setArmed]=useState(false)
- const choose=useRef(onChoose)
- useEffect(()=>{choose.current=onChoose},[onChoose])
- const [hold]=useState(()=>makeHold(n=>{
-  if(n<=0)trigger.current?.style.removeProperty('--lift')
-  if(n===0)origin.current=x.current
-  setArmed(false)
-  display(n)
- }))
- const visible=step===0
- useEffect(()=>{if(visible)onRead()},[visible])
+ const sheet=useRef<HTMLDivElement>(null)
+ const drag=useRef<{id:number,y:number,start:number,travel:number}|null>(null)
+ const progress=useRef(0)
+ const [state,setState]=useState<'closed'|'dragging'|'open'|'closing'>('closed')
+ const callbacks=useRef({onRead,onChoose})
+ callbacks.current={onRead,onChoose}
+ const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
+ function reset(){
+  clearTimeout(timer.current)
+  drag.current=null
+  progress.current=0
+  setState('closed')
+ }
+ function settle(open:boolean){
+  drag.current=null
+  clearTimeout(timer.current)
+  progress.current=open?1:0
+  if(open){
+   setState('open')
+   callbacks.current.onRead()
+  }else{
+   setState('closing')
+   timer.current=setTimeout(reset,360)
+  }
+ }
  useEffect(()=>{
-  const reset=()=>hold.stop()
-  const finish=(key:string)=>{if(hold.finish(key))choose.current?.()}
-  const end=(e:PointerEvent)=>finish('p'+e.pointerId)
-  const cancel=(e:PointerEvent)=>hold.stop('p'+e.pointerId)
-  const release=(e:KeyboardEvent)=>finish(e.code)
+  const key=(e:KeyboardEvent)=>{if(e.code==='Escape')reset()}
+  window.addEventListener('keydown',key)
   window.addEventListener('blur',reset)
   window.addEventListener('pagehide',reset)
-  window.addEventListener('pointerup',end,true)
-  window.addEventListener('pointercancel',cancel,true)
-  window.addEventListener('keyup',release,true)
   document.addEventListener('visibilitychange',reset)
   return ()=>{
-   reset()
+   clearTimeout(timer.current)
+   window.removeEventListener('keydown',key)
    window.removeEventListener('blur',reset)
    window.removeEventListener('pagehide',reset)
-   window.removeEventListener('pointerup',end,true)
-   window.removeEventListener('pointercancel',cancel,true)
-   window.removeEventListener('keyup',release,true)
    document.removeEventListener('visibilitychange',reset)
   }
- },[hold])
+ },[])
+ const controls={
+  onPointerDown(e:React.PointerEvent<HTMLButtonElement>){
+   if(!e.isPrimary||e.button!==0||drag.current)return
+   clearTimeout(timer.current)
+   const frame=trigger.current?.closest('.phoneGlass')
+   const framed=frame&&getComputedStyle(frame).transform!=='none'
+   const height=framed?frame.clientHeight-(frame.closest('.lab')?50:62):window.innerHeight
+   const travel=Math.max(1,(sheet.current?.clientHeight||height)-48)
+   const start=sheet.current?drawerPosition(1,-new DOMMatrix(getComputedStyle(sheet.current).transform).m42,travel):0
+   progress.current=start
+   drag.current={id:e.pointerId,y:e.clientY,start,travel}
+   e.currentTarget.setPointerCapture(e.pointerId)
+   setState('dragging')
+  },
+  onPointerMove(e:React.PointerEvent<HTMLButtonElement>){
+   const d=drag.current
+   if(!d||d.id!==e.pointerId)return
+   if(e.pointerType==='mouse'&&!(e.buttons&1)){reset();return}
+   progress.current=drawerPosition(d.start,d.y-e.clientY,d.travel)
+   if(sheet.current)sheet.current.style.transform=offset()
+  },
+  onPointerUp(e:React.PointerEvent<HTMLButtonElement>){
+   const d=drag.current
+   if(!d||d.id!==e.pointerId)return
+   settle(drawerOpens(drawerPosition(d.start,d.y-e.clientY,d.travel)))
+  },
+  onPointerCancel:reset,
+  onLostPointerCapture(e:React.PointerEvent<HTMLButtonElement>){if(drag.current?.id===e.pointerId)reset()},
+  onContextMenu(e:React.MouseEvent){e.preventDefault()},
+  onClick(e:React.MouseEvent){if(e.detail===0)settle(state!=='open')}
+ }
+ function offset(){
+  const rest=1-progress.current
+  return 'translate3d(0,calc('+rest*100+'% - '+rest*48+'px),0)'
+ }
  return <>
- <button ref={trigger} className="holdCard" type="button" aria-label="Glisser vers le haut pour voir ma carte. Au clavier, maintenir Espace et appuyer sur la flèche haut." onContextMenu={e=>e.preventDefault()}
- onPointerDown={e=>{
-  if(!e.isPrimary||e.button!==0)return
-  dragStart.current=e.clientY
-  e.currentTarget.setPointerCapture(e.pointerId)
-  x.current=e.clientX
-  last.current=e.clientY
-  hold.start('p'+e.pointerId,e.clientX,e.clientY)
- }}
- onPointerMove={e=>{
-  if(!e.currentTarget.hasPointerCapture(e.pointerId))return
-  if(e.pointerType==='mouse'&&!(e.buttons&1)){hold.stop('p'+e.pointerId);return}
-  x.current=e.clientX
-  if(!visible){
-   const lift=Math.max(0,Math.min(48,dragStart.current-e.clientY))
-   e.currentTarget.style.setProperty('--lift',-lift+'px')
-   hold.slide('p'+e.pointerId,e.clientX,e.clientY)
-  }
-  if(visible&&onChoose)setArmed(hold.arm('p'+e.pointerId,Math.abs(x.current-origin.current)>=56))
-  if(scroller.current)scroller.current.scrollTop+=last.current-e.clientY
-  last.current=e.clientY
- }}
- onLostPointerCapture={e=>hold.stop('p'+e.pointerId)}
- onBlur={()=>hold.stop()}
- onKeyDown={e=>{
-  if(e.code==='Escape')hold.stop()
-  if(e.code==='ArrowUp'&&step>0){
-   e.preventDefault()
-   hold.slide('Space',0,-48)
-   hold.slide('Enter',0,-48)
-  }
-  if(visible&&onChoose&&['ArrowRight','ArrowLeft'].includes(e.code)){
-   e.preventDefault()
-   const yes=e.code==='ArrowRight'
-   setArmed(hold.arm('Space',yes)||hold.arm('Enter',yes))
-  }
-  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)hold.start(e.code)}
- }}>
+ <button ref={trigger} className="holdCard" type="button" aria-label="Glisse vers le haut pour voir ta carte" aria-expanded={state==='open'} {...controls}>
  <svg aria-hidden="true" viewBox="0 0 42 20" width="42" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 15L21 6L37 15"/></svg>
  <span>Glisse vers le haut pour voir ta carte</span>
  </button>
- {visible&&createPortal(<div className="secretCurtain" onContextMenu={e=>e.preventDefault()}>
- <div className="secretScroll" ref={scroller}><aside>{children}</aside></div>
- <div className="holdHint" role="status">{onChoose?<strong>{armed?'Relâche pour ouvrir les choix':'Pour agir, glisse sur le côté →'}</strong>:null}
- {armed?'Reviens au point de départ pour annuler':'Relâche pour masquer · Glisse verticalement pour lire'}</div>
- </div>,trigger.current?.closest(".lab .phoneGlass")??document.body)}
+ {state!=='closed'&&createPortal(<div className={'secretCurtain drawerMask '+state}>
+ <div className="cardSheet" ref={sheet} style={{transform:offset()}}>
+ <button type="button" aria-label="Glisse vers le bas pour masquer" className="sheetGrip" {...controls}><span/></button>
+ <div className="secretScroll"><aside>{children}</aside></div>
+ <div className="sheetTools">
+ {onChoose&&<button type="button" onClick={()=>{reset();onChoose()}}>Faire mon choix</button>}
+ <button type="button" className="dark" onClick={reset}>Masquer</button>
+ </div>
+ </div></div>,trigger.current?.closest(".lab .phoneGlass")??document.body)}
  </>
 }
