@@ -1,4 +1,5 @@
 'use client'
+import {Guide,PrivateGuide} from './Guide'
 import {Rulebooks} from './Rulebooks'
 import {useEffect,useState,useRef} from 'react'
 import {Seating,TownSquare,TravellerSheet} from './Seating'
@@ -125,6 +126,7 @@ function Player({panel}:{panel?:Panel}){
  const err=<>{error&&<p onClick={()=>E('')} role="alert">{error}</p>}{pending&&<div className="pending" role="status">Enregistrement…</div>}</>
  if(!s||!p)return <main className="cover"><div className="front">
  <h1>Blood on the Clocktower</h1><div className="orn">{available(mask).length>22?'Partie mixte':'Trouble Brewing'}</div>
+ {mounted&&<Guide key={mode} mode={mode}/>}
  {!mounted?<p>Ouverture du grimoire…</p>:!mode?<><p className="sub">Conteur automatique · 5 à 15 joueurs</p>
  <Extensions mask={mask} change={configure} busy={pending}/><button onClick={()=>M('create')}>Créer une table</button><button className="dark" onClick={()=>M('join')}>Rejoindre une table</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
  {mode==='create'&&<Extensions mask={mask} change={configure} busy={pending}/>}
@@ -157,6 +159,7 @@ function Player({panel}:{panel?:Panel}){
  {open&&<aside><Coin i={p.role}/><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role}/>
  {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.slice(0,2).map((z,i)=><p key={i}>{z}</p>)}{p.notes.length>2&&<details><summary>Indices précédents</summary>{p.notes.slice(2).map((z,i)=><p key={i}>{z}</p>)}</details>}
+ <PrivateGuide state={s}/>
  {p.role===10&&<p>Le jour, ouvre Menu → Tir du Pourfendeur et confirme ta cible.</p>}
  {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
  {s.actions?.map(q=><Action key={s.step+q.id+(q.id==='guess'?s.news.length:0)} q={q} s={s} send={send} pending={pending}/>)}
@@ -166,6 +169,7 @@ function Player({panel}:{panel?:Panel}){
  const circle=<><h3>Cercle des joueurs</h3>{s.roster.map(row)}</>
  const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?send('leave'):home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
  if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':'Trouble Brewing'}</b>{!panel&&voiceButton}</header>{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
+ <Guide state={s} pc={!!panel}/>
  {!panel&&<RoleGuide mask={s.mask}/>}
  {!panel&&<Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>}
  {s.host&&!s.demo&&s.roster.some(q=>q.ready)&&<small>Changer le niveau ou les rôles annule les confirmations de présence.</small>}
@@ -184,6 +188,7 @@ function Player({panel}:{panel?:Panel}){
  {drawer?<section className="drawer">{!panel&&<Install/>}
  <TownSquare people={s.roster} name={p.name}/>
  <TravellerSheet size={s.roster.length}/>
+ <Guide state={s} pc={!!panel}/>
  {talking&&reveal}
   {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Pourfendeur</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Seul le vrai Pourfendeur peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
 
@@ -194,6 +199,7 @@ function Player({panel}:{panel?:Panel}){
  :<div className="phaseContent">
  <div className="emblem" aria-hidden="true">{talking?'☼':n||dawn?'☾':'✦'}</div>
  <div className="orn">Phase</div><h2 className={nom?"phaseTitle nominationsTitle":"phaseTitle"}>{title}</h2>
+ <Guide state={s} pc={!!panel}/>
  {talking?<>{!!s.actions?.length&&reveal}<p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.actions?.some(q=>q.id==='last')?<p>Désigne un joueur sur ta carte pour continuer.</p>:pass}</>:
  end?<><p>{dayNote}</p>{circle}{quit}</>:
  <>

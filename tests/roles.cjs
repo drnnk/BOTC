@@ -491,3 +491,30 @@ test('Six livrets et liens directs vers les pages des 72 pouvoirs',()=>{
   assert(renderToStaticMarkup(React.createElement(Power,{i})).includes('/regles/'+p.book+'.pdf#page='+p.page))
  }
 })
+test('Guide de première partie : parcours, confidentialité et modes de vote',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {Guide,PrivateGuide,lesson}=require('../app/Guide.tsx')
+ const {testTable,localViews}=require('../lib/game.ts')
+ const s=localViews(testTable(7,0,true))[0]
+ for(const mode of ['','join','create'])assert(lesson(mode).length>=3)
+ for(const phase of ['Salon','Nuit','Réveil','Discussion','Nominations','Défense','Vote','Épilogue']){
+  s.phase=phase
+  const steps=lesson('',s)
+  assert(steps.filter(Boolean).length>=4,phase)
+  const html=renderToStaticMarkup(React.createElement(Guide,{state:s}))
+  assert(html.includes('Comment faire ?'))
+  s.me.notes=['INDICE_PRIVÉ']
+  s.me.role=2
+  assert.deepEqual(lesson('',s),steps)
+  assert(!html.includes('INDICE_PRIVÉ'))
+ }
+ s.phase='Vote'
+ assert(lesson('',s).join(' ').includes('4 voix'))
+ assert(lesson('',s,true).join(' ').includes('Compter les voix'))
+ s.demo=true
+ assert(lesson('',s).join(' ').includes('abstenir'))
+ s.me.alive=false
+ s.me.ghost=false
+ assert(lesson('',s)[0].includes('Voir le résultat'))
+ assert(renderToStaticMarkup(React.createElement(PrivateGuide,{state:s})).includes('Femme écarlate'))
+})

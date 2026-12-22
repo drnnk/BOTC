@@ -188,3 +188,14 @@ details.original small{display:block;color:inherit;font-size:.85rem}
 .sourcePdf{display:inline-block;padding:10px 0;color:inherit;text-underline-offset:3px}
 .stage aside{container-type:inline-size}
 .stage aside h3{margin-inline:0;font-size:clamp(24px,9cqi,42px);overflow-wrap:normal;hyphens:auto}
+.coach{margin:12px auto;width:100%;border:1px solid #dcb07470;background:#1a091cdc;border-radius:8px;color:#ffefcf;text-align:left;overflow-wrap:anywhere}
+.coach>button:first-child,.lab .coach>button:first-child{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;font-size:16px;line-height:1.35;color:#fff0d3;padding:10px 12px;border:0;background:transparent;box-shadow:none;margin:0;text-align:center}
+.coach>button:first-child b{color:#f4ca80;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.coach>div{padding:0 12px 8px;border-top:1px solid #dcb07455}
+.coach ol{padding-left:1.45em;margin:12px 0;list-style:decimal;font-size:16px;line-height:1.48}
+.coach li{padding-left:3px;margin:0 0 12px}
+.coach li::marker{color:#f4ca80;font-weight:bold}
+.coach button:focus-visible{outline:2px solid #ffe3a2;outline-offset:2px}
+.privateCoach{border-block:1px solid #733e2688;color:#371529;text-align:left;margin:12px 0}
+.privateCoach summary{font-weight:bold;text-align:center}
+.privateCoach p{font-size:16px;line-height:1.45}
