@@ -1,4 +1,5 @@
 'use client'
+import {examples} from '../lib/examples'
 import {bookUrl} from './Rulebooks'
 import {useRef,useState} from 'react'
 import {levelName,levels,impact,available,category,editions,isGood,roles,tasks,powers} from '../lib/script'
@@ -27,13 +28,14 @@ export function RoleGuide({mask,compact=false,hide}:{mask:number,compact?:boolea
  </dialog></>
 }
 
-export function Power({i}:{i:number}){
+export function Power({i,privateCard=false}:{i:number,privateCard?:boolean}){
  const r=powers[i]
  if(!r)return null
  return <div className="power">{r.fr}
- <details className="original"><summary>Texte original · {r.book} p. {r.page}</summary>
+ {privateCard?<div className="fiction"><strong>Exemple fictif</strong><br/>{examples[roles[i]]}</div>:<details className="fiction"><summary>Exemple fictif</summary>{examples[roles[i]]}</details>}
+ {!privateCard&&<details className="original"><summary>Texte original · {r.book} p. {r.page}</summary>
  <div lang="en"><strong>{r.name}</strong><br/>{r.en}</div>
  {r.en.includes('*')&&<small>* Sauf la première nuit.</small>}
  <small>Traduction française non officielle</small><a className="sourcePdf" href={bookUrl(r.book)+"#page="+r.page} target="_blank" rel="noopener noreferrer">Almanach V1 · p. {r.page} ↗</a>
- </details></div>
+ </details>}</div>
 }

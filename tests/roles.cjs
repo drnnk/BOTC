@@ -516,5 +516,32 @@ test('Guide de première partie : parcours, confidentialité et modes de vote',(
  s.me.alive=false
  s.me.ghost=false
  assert(lesson('',s)[0].includes('Voir le résultat'))
- assert(renderToStaticMarkup(React.createElement(PrivateGuide,{state:s})).includes('Femme écarlate'))
+ assert(renderToStaticMarkup(React.createElement(PrivateGuide,{state:s})).includes('Comment jouer ma carte'))
+ const {Power}=require('../app/RoleGuide.tsx')
+ assert(renderToStaticMarkup(React.createElement(Power,{i:s.me.role,privateCard:true})).includes('Empoisonneur'))
+})
+test('Les 72 exemples sont fictifs, accessibles dans les fiches et les cartes',()=>{
+ const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+ const {Power}=require('../app/RoleGuide.tsx'),{examples}=require('../lib/examples.ts')
+ assert.deepEqual(Object.keys(examples).sort(),[...roles].sort())
+ for(const [i,name] of roles.entries())for(const privateCard of [true,false]){
+  const html=renderToStaticMarkup(React.createElement(Power,{i,privateCard}))
+  assert(html.includes('Exemple fictif')&&html.includes(examples[name]),name)
+ }
+ const {situations}=require('../lib/situations.ts')
+ for(const id of ['accueil','create','join','Salon','Nuit','Réveil','Discussion','Nominations','Défense','Vote','Épilogue'])assert(situations[id]?.length>70,id)
+})
+test('Maintien continu de 3 secondes, annulation et relâchement immédiat',t=>{
+ t.mock.timers.enable({apis:['setTimeout']})
+ const {makeHold}=require('../app/HoldCard.tsx')
+ const steps=[],h=makeHold(n=>steps.push(n))
+ h.start('p1');t.mock.timers.tick(1000);h.stop('p1');t.mock.timers.tick(5000)
+ assert.deepEqual(steps,[3,2,-1])
+ h.start('Space');h.start('p2');h.stop('p2')
+ t.mock.timers.tick(1000);t.mock.timers.tick(1000);t.mock.timers.tick(999)
+ assert.equal(steps.at(-1),1)
+ t.mock.timers.tick(1);assert.equal(steps.at(-1),0)
+ h.stop('Space');assert.equal(steps.at(-1),-1)
+ h.start('p3');h.stop();t.mock.timers.tick(5000)
+ assert.equal(steps.at(-1),-1)
 })

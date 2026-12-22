@@ -1,4 +1,5 @@
 'use client'
+import {HoldCard} from './HoldCard'
 import {Guide,PrivateGuide} from './Guide'
 import {Rulebooks} from './Rulebooks'
 import {useEffect,useState,useRef} from 'react'
@@ -81,7 +82,7 @@ function Player({panel}:{panel?:Panel}){
  function speak(t:string){if(t&&talk.current&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u)}}
  async function send(op='',value='',room=s?.room||'',demo=false){
  if(panel){
- try{E(panel.move(op,value)||'');clear()}catch(ex){E(ex instanceof Error?ex.message:'Action impossible.')}
+ try{E(panel.move(op,value)||'');clear();O(false)}catch(ex){E(ex instanceof Error?ex.message:'Action impossible.')}
  return
  }
  const requestGeneration=generation.current
@@ -108,7 +109,7 @@ function Player({panel}:{panel?:Panel}){
  if(x.left){home();return}
  if(!s&&op==='join')window.history.replaceState(null,'','/')
  if(op)E(x.notice||'');else if(error.startsWith('Place introuvable')||error.startsWith('Table introuvable'))E('');else if(x.step!==s?.step||error.startsWith('Connexion'))E('');localStorage.botcRoom=x.room
- if(x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);window.scrollTo(0,0)}};if(x.step!==s?.step||x.room!==s?.room)window.scrollTo(0,0);if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
+ if(x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();O(false);if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);window.scrollTo(0,0)}};if(x.step!==s?.step||x.room!==s?.room)window.scrollTo(0,0);if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
  until.current=Date.now()+x.remaining;T(Date.now());set(x)
  }catch{E('Connexion interrompue. Vérifie ton réseau.')}finally{busy.current=false;if(op){sending.current=false;P(false)}}
  }
@@ -155,16 +156,18 @@ function Player({panel}:{panel?:Panel}){
  <button className={p.pass?'dark':''} disabled={pending} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'Prêt ✓ · Annuler':nextLabel}</button>
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} prêts{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
- const reveal=<><button className="dark" onClick={()=>{O(!open);if(!open)readAt(s.step);clear()}}>{open?'Masquer ma carte':s.choices.length||s.actions?.length?'Voir mon rôle et agir':'Voir mon rôle et mes indices'}</button>
- {open&&<aside><Coin i={p.role}/><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role}/>
+ const reveal=<><HoldCard key={s.step} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
  {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
- {p.notes.slice(0,2).map((z,i)=><p key={i}>{z}</p>)}{p.notes.length>2&&<details><summary>Indices précédents</summary>{p.notes.slice(2).map((z,i)=><p key={i}>{z}</p>)}</details>}
+ {p.notes.map((z,i)=><p key={i}>{z}</p>)}
  <PrivateGuide state={s}/>
  {p.role===10&&<p>Le jour, ouvre Menu → Tir du Pourfendeur et confirme ta cible.</p>}
  {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
+ </HoldCard>
+ {readStep===s.step&&!!(s.choices.length||s.actions?.length)&&<><button className="dark" aria-expanded={open} onClick={()=>{O(!open);clear()}}>{open?"Masquer les choix":"Faire mon choix"}</button>
+ {open&&<aside>
  {s.actions?.map(q=><Action key={s.step+q.id+(q.id==='guess'?s.news.length:0)} q={q} s={s} send={send} pending={pending}/>)}
  {s.choices.length>0&&buttons('select',i=>s.choices.includes(i))}
- <button className="dark" onClick={()=>{O(false);clear()}}>Refermer ma carte</button></aside>}</>
+ </aside>}</>}</>
  const voiceButton=<button className="link" onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue à Ravenswood Bluff.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
  const circle=<><h3>Cercle des joueurs</h3>{s.roster.map(row)}</>
  const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?send('leave'):home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
@@ -190,7 +193,7 @@ function Player({panel}:{panel?:Panel}){
  <TravellerSheet size={s.roster.length}/>
  <Guide state={s} pc={!!panel}/>
  {talking&&reveal}
-  {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Pourfendeur</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Seul le vrai Pourfendeur peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
+  {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Pourfendeur</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Exemple fictif : Iris tire sur Lou. Si Lou survit, Iris a pu bluffer ou simplement manquer le Démon. Seul le vrai Pourfendeur peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
 
  {!panel&&voiceButton}
  {s.votes?.length>0&&<details><summary>Historique des votes</summary><VoteMap votes={s.votes} roster={s.roster}/></details>}
@@ -200,12 +203,12 @@ function Player({panel}:{panel?:Panel}){
  <div className="emblem" aria-hidden="true">{talking?'☼':n||dawn?'☾':'✦'}</div>
  <div className="orn">Phase</div><h2 className={nom?"phaseTitle nominationsTitle":"phaseTitle"}>{title}</h2>
  <Guide state={s} pc={!!panel}/>
- {talking?<>{!!s.actions?.length&&reveal}<p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.actions?.some(q=>q.id==='last')?<p>Désigne un joueur sur ta carte pour continuer.</p>:pass}</>:
+ {talking?<>{!!s.actions?.length&&reveal}<p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.actions?.some(q=>q.id==='last')?<p>Consulte ta carte, puis utilise « Faire mon choix » pour désigner un joueur.</p>:pass}</>:
  end?<><p>{dayNote}</p>{circle}{quit}</>:
  <>
  {(n||dawn)&&<>
  {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.includes(' est exécuté')).at(-1)}</p>}
- {n&&<p>{s.choices.length||s.actions?.length?'Une action t’attend sur ta carte.':s.waiting?'Ton tour arrive après le Démon.':'Les actions nocturnes sont en cours.'}</p>}
+ {n&&<p>{s.choices.length||s.actions?.length?'Consulte ta carte, puis touche « Faire mon choix ».':s.waiting?'Ton tour arrive après le Démon.':'Les actions nocturnes sont en cours.'}</p>}
  {!p.alive&&<p>Tu es mort. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
  {dawn&&p.alive&&!p.pass&&<p>Consulte ta carte en privé.</p>}
  {reveal}
@@ -230,7 +233,7 @@ function Player({panel}:{panel?:Panel}){
 
  {nom&&s.votes?.at(-1)?.day===s.turn&&intent!=='nom'&&<VoteMap votes={s.votes} roster={s.roster}/>}
  {nom&&s.botNom&&<button disabled={pending} onClick={()=>send('skip')}>Passer</button>}
- {s.actions?.some(q=>q.id==='last')?<p>Désigne un joueur sur ta carte pour continuer.</p>:!v&&pass}
+ {s.actions?.some(q=>q.id==='last')?<p>Consulte ta carte, puis utilise « Faire mon choix » pour désigner un joueur.</p>:!v&&pass}
  {reveal}
  </>}
  </>}
