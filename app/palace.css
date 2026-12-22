@@ -80,7 +80,7 @@ main.stage{padding-inline:clamp(12px,4vw,25px)}
 .lab .salon{position:relative}
 .lab .board.active .seatTitle{background:#67428b}
 .lab .stage .holdCard{white-space:normal}
-@media(min-width:1000px){
+@container gameView (min-width:1000px){
 main.stage{width:min(1180px,95vw);max-width:1180px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:start;align-items:start;gap:0 28px}
 main.stage .stagebar{grid-column:1/-1}
 main.stage .salon{top:12px;padding:12px;margin:12px 0;background:transparent;border:0;box-shadow:none}
@@ -100,4 +100,18 @@ main.stage .phaseContent{align-self:center;min-width:0;margin:12px 0;padding:16p
 .voiceOptions select,.voiceOptions input{display:block;width:100%;margin-top:8px;accent-color:#e4b979}
 .voiceOptions summary{cursor:pointer}
 .play .voiceOptions{margin:8px auto}
-@media(min-width:1000px){main.stage:not(.lab *) .phaseContent{font-size:19px}main.stage:not(.lab *) .dial{max-height:min(70svh,575px)}}
+@container gameView (min-width:1000px){main.stage:not(.lab *) .phaseContent{font-size:19px}main.stage:not(.lab *) .dial{max-height:min(70svh,575px)}}
+
+.gameView{container:gameView / inline-size;width:100%;margin-inline:auto}
+.viewSwitch{display:none}
+@media(min-width:760px) and (hover:hover), (min-width:1000px){
+ .gameView.phoneView{max-width:390px}
+ button.viewSwitch{display:flex;align-items:center;justify-content:center;gap:8px;position:fixed;right:16px;bottom:16px;z-index:6;width:auto;min-height:44px;margin:0;padding:10px 16px;font:16px/1.2 var(--display);color:var(--cream)}
+ .phoneView main.stage{padding-inline:16px}
+ .phoneView .palace h1{font-size:27px}
+ .phoneView .secretScroll,.phoneView .guide,.phoneView .choiceBox{max-width:374px}
+ .phoneView .stagebar{padding-block:6px}
+}
+@media(min-width:760px) and (max-width:1560px){
+ .gameView:not(.phoneView) .viewSwitch{position:relative;inset:auto;margin:8px auto}
+}

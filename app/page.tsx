@@ -65,9 +65,31 @@ function QR({url}:{url:string}){
 type Panel={view:View,move:(op:string,value:string)=>string|undefined}
 export default function Page(){
  const [test,setTest]=useState<boolean|null>(null)
- useEffect(()=>setTest(new URLSearchParams(location.search).has('test')),[])
+ const [phone,setPhone]=useState(false)
+ useEffect(()=>{
+  const params=new URLSearchParams(location.search)
+  let compact=params.get('phone')==='1'
+  try{if(!params.has('phone'))compact=localStorage.getItem('mystiquePhone')==='1'}catch{}
+  setPhone(compact)
+  setTest(params.has('test'))
+ },[])
+ function switchView(){
+  setPhone(!phone)
+  try{localStorage.setItem('mystiquePhone',phone?'0':'1')}catch{}
+  const url=new URL(location.href)
+  if(url.searchParams.has('phone')){
+   url.searchParams.delete('phone')
+   history.replaceState(history.state,'',url)
+  }
+  window.scrollTo(0,0)
+ }
  if(test===null)return <main className="cover"><div className="front">Ouverture du salon…</div></main>
- return test?<Simulator/>:<Player/>
+ return <div className={'gameView'+(!test&&phone?' phoneView':'')}>
+ {!test&&<button type="button" className="viewSwitch" onClick={switchView}>
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{phone?<path d="M2 4H22V17H2ZM12 17V21M7 21H17"/>:<><rect x="5.5" y="1.5" width="13" height="21" rx="2.5"/><path d="M10 19H14"/></>}</svg>
+ {phone?'Vue PC':'Vue smartphone'}</button>}
+ {test?<Simulator/>:<Player/>}
+ </div>
 }
 function Player({panel}:{panel?:Panel}){
  const [mask,configure]=useState(4)
