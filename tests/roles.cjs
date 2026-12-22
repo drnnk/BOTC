@@ -590,7 +590,17 @@ test('Simulateur : cinq tiroirs, départs, durées et rebonds distincts',()=>{
  const {drawerMotion}=require('../app/HoldCard.tsx')
  const timings=Array.from({length:5},(_,i)=>drawerMotion(i))
  for(const k of ['duration','delay','bounce'])assert.equal(new Set(timings.map(m=>m[k])).size,5)
- assert(timings.every(m=>m.delay+m.duration<650&&m.bounce<20))
+ assert(timings.every(m=>m.delay+m.duration<800&&m.bounce<30))
+})
+test('Tiroir : rebond visible à l’ouverture comme au retour, position finale exacte',()=>{
+ const {drawerFrames}=require('../app/HoldCard.tsx')
+ const ys=(...a)=>drawerFrames(...a).map(k=>Number(k.transform.match(/-?[\d.]+/)[0]))
+ for(const from of [600,150,40]){const y=ys(from,0,20);assert.equal(y[0],from);assert.equal(y.at(-1),0);assert(Math.min(...y)<=-10)}
+ for(const from of [0,400,520]){
+  const y=ys(from,552,20);assert.equal(y[0],from);assert.equal(y.at(-1),552)
+  assert(Math.max(...y)<=552);assert(y.slice(2).some(v=>v<=542))
+ }
+ for(const args of [[600,0,20],[0,552,20]]){const o=drawerFrames(...args).map(k=>k.offset);assert.deepEqual(o,[...o].sort((a,b)=>a-b));assert.equal(o.at(-1),1)}
 })
 
 test('Abstention : le vote local se clôt à la dernière réponse',()=>{

@@ -40,7 +40,23 @@ export const drawerOpens=(position:number)=>position>0.5
 
 export function drawerMotion(seat:number){
  const i=seat%5
- return {duration:[495,535,470,515,490][i],delay:[0,24,51,72,100][i],bounce:[12,17,10,15,13][i]}
+ return {duration:[640,700,610,670,650][i],delay:[0,24,51,72,100][i],bounce:[19,25,17,23,21][i]}
+}
+
+// Positions in px from the open position. A drawer overshoots when it opens,
+// and hops on its rail when it falls shut. A longer travel gives a bigger hop.
+export function drawerFrames(from:number,to:number,bounce:number):Keyframe[]{
+ const hop=bounce*Math.max(.55,Math.min(1,Math.abs(to-from)/300))
+ const at=(y:number,offset:number,easing='ease-in-out',opacity=1)=>({transform:'translateY('+y.toFixed(1)+'px)',offset,easing,opacity})
+ return to>from?[
+  at(from,0,'cubic-bezier(.5,0,.9,.6)'),
+  at(to,.4,'cubic-bezier(.2,.6,.4,1)'),at(to-hop,.56,'cubic-bezier(.6,0,.8,.4)'),
+  at(to,.72,'cubic-bezier(.2,.6,.4,1)'),at(to-hop*.35,.82,'cubic-bezier(.6,0,.8,.4)'),
+  at(to,.92),at(to,1,'linear',0)
+ ]:[
+  at(from,0,'cubic-bezier(.22,.62,.25,1)'),
+  at(to-hop,.5),at(to+hop*.42,.7),at(to-hop*.15,.86),at(to,1)
+ ]
 }
 
 export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boolean,seat?:number,children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
@@ -52,16 +68,21 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
  const callbacks=useRef({onRead,onChoose})
  callbacks.current={onRead,onChoose}
  const motion=useRef<Animation|null>(null)
- const opening=useRef(false)
+ // Where the next movement starts, and whether the whole table moves together.
+ const launch=useRef<{from:number|null,group:boolean}>({from:null,group:false})
  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
  function reset(){
-  motion.current?.cancel();opening.current=false
+  motion.current?.cancel()
   clearTimeout(timer.current)
   drag.current=null
   progress.current=0
   setState('closed')
  }
- function settle(open:boolean){
+ function position(){
+  return sheet.current?new DOMMatrix(getComputedStyle(sheet.current).transform).m42:null
+ }
+ function settle(open:boolean,group=false){
+  launch.current={from:position(),group}
   drag.current=null
   clearTimeout(timer.current)
   progress.current=open?1:0
@@ -70,32 +91,32 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
    callbacks.current.onRead()
   }else{
    setState('closing')
-   timer.current=setTimeout(reset,360)
+   // Safety net if the browser drops the animation.
+   timer.current=setTimeout(reset,1100)
   }
  }
  useEffect(()=>{
   if(preview===undefined)return
   if(preview&&state!=='open'){
-   opening.current=state==='closed'
-   settle(true)
+   settle(true,true)
   }else if(!preview&&state!=='closed'){
-   opening.current=false
-   motion.current?.cancel()
-   settle(false)
+   settle(false,true)
   }
  },[preview])
  useLayoutEffect(()=>{
-  if(!opening.current||state!=='open'||!sheet.current)return
-  opening.current=false
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  const {duration,delay,bounce}=drawerMotion(seat)
-  motion.current=sheet.current.animate([
-   {transform:'translateY(100%)',easing:'cubic-bezier(.22,.62,.25,1)'},
-   {transform:'translateY(-'+bounce+'px)',offset:.64,easing:'ease-in-out'},
-   {transform:'translateY('+bounce*.36+'px)',offset:.82,easing:'ease-out'},
-   {transform:'translateY(0)'}
-  ],{duration,delay,fill:'backwards'})
-  return ()=>motion.current?.cancel()
+  const el=sheet.current
+  if(!el)return
+  // The drag writes the position directly, so React may believe it is already up to date.
+  el.style.transform=offset()
+  if(state!=='open'&&state!=='closing')return
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(state==='closing')reset();return}
+  const {from,group}=launch.current
+  const {duration,delay,bounce}=drawerMotion(group?seat:0)
+  const height=el.clientHeight,open=state==='open'
+  const move=el.animate(drawerFrames(from??height,open?0:height-48,bounce),{duration:open?duration:duration*.9,delay:group?delay:0,fill:'backwards'})
+  if(!open)move.onfinish=reset
+  motion.current=move
+  return ()=>move.cancel()
  },[state,seat])
  useEffect(()=>{
   const key=(e:KeyboardEvent)=>{if(e.code==='Escape')reset()}
@@ -119,9 +140,10 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
    const framed=frame&&getComputedStyle(frame).transform!=='none'
    const height=framed?frame.clientHeight-(frame.closest('.lab')?50:62):window.innerHeight
    const travel=Math.max(1,(sheet.current?.clientHeight||height)-48)
-   const start=sheet.current?drawerPosition(1,-new DOMMatrix(getComputedStyle(sheet.current).transform).m42,travel):0
+   const start=sheet.current?drawerPosition(1,-position()!,travel):0
    motion.current?.cancel()
    progress.current=start
+   if(sheet.current)sheet.current.style.transform=offset()
    drag.current={id:e.pointerId,y:e.clientY,start,travel}
    e.currentTarget.setPointerCapture(e.pointerId)
    setState('dragging')
@@ -158,7 +180,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
  <div className="secretScroll"><aside>{children}</aside></div>
  <div className="sheetTools">
  {onChoose&&<button type="button" onClick={()=>{reset();onChoose()}}>Faire mon choix</button>}
- <button type="button" className="dark" onClick={reset}>Masquer</button>
+ <button type="button" className="dark" onClick={()=>settle(false)}>Masquer</button>
  </div>
  </div></div>,trigger.current?.closest(".lab .phoneGlass")??document.body)}
  </>

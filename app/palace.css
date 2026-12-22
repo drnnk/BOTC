@@ -209,17 +209,14 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
  padding:0 10px max(8px,env(safe-area-inset-bottom));overflow:hidden
 }
 .drawerMask.closing .cardSheet{pointer-events:none}
-.drawerMask.open .cardSheet,.drawerMask.closing .cardSheet{
- transition:transform 340ms cubic-bezier(.2,.82,.22,1.08);
- transition-timing-function:linear(0,.35 10%,.65 20%,.86 30%,.99 43%,1.023 54%,1.011 63%,.994 77%,1 100%)
-}
 .drawerMask.open .cardSheet{padding-top:env(safe-area-inset-top,0px)}
 .cardSheet button.sheetGrip{display:grid;place-items:center;flex:0 0 48px;min-height:48px;width:100%;margin:0;padding:0;touch-action:none;user-select:none;cursor:grab;border:0;background:none;box-shadow:none}
 .sheetGrip span{width:50px;height:4px;border-radius:9px;background:#edd2a1}
 .cardSheet .secretScroll{flex:1;margin:0;width:100%;touch-action:pan-y;user-select:none}
 .cardSheet .sheetTools{display:flex;gap:8px;flex:none;padding-top:6px}
 .cardSheet .sheetTools button{margin:0;flex:1;font-size:15px;padding:8px 4px;min-height:44px}
-@media(prefers-reduced-motion:reduce){.drawerMask .cardSheet{transition:none!important}}
+/* Le bas du tiroir reste plein quand il rebondit au-dessus de sa position. */
+.drawerMask.open .cardSheet{box-shadow:0 -4px 20px #0e05194d,0 32px 0 #211432}
 
 /* Table réduite par défaut : toucher pour l'agrandir. */
 .stage .salon button.dialToggle{display:block;width:100%;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;min-height:0}
