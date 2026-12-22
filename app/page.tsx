@@ -63,6 +63,10 @@ function QR({url}:{url:string}){
  return path?<svg className="qr" viewBox="-4 -4 49 49" shapeRendering="crispEdges"><path d={path}/></svg>:null
 }
 type Panel={view:View,move:(op:string,value:string)=>string|undefined}
+function resetScroll(){
+ document.querySelector('.phoneScroll')?.scrollTo(0,0)
+ window.scrollTo(0,0)
+}
 export default function Page(){
  const [test,setTest]=useState<boolean|null>(null)
  const [phone,setPhone]=useState(false)
@@ -81,14 +85,19 @@ export default function Page(){
    url.searchParams.delete('phone')
    history.replaceState(history.state,'',url)
   }
-  window.scrollTo(0,0)
+  resetScroll()
  }
  if(test===null)return <main className="cover"><div className="front">Ouverture du salon…</div></main>
  return <div className={'gameView'+(!test&&phone?' phoneView':'')}>
  {!test&&<button type="button" className="viewSwitch" onClick={switchView}>
  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{phone?<path d="M2 4H22V17H2ZM12 17V21M7 21H17"/>:<><rect x="5.5" y="1.5" width="13" height="21" rx="2.5"/><path d="M10 19H14"/></>}</svg>
  {phone?'Vue PC':'Vue smartphone'}</button>}
- {test?<Simulator/>:<Player/>}
+ {test?<Simulator/>:<div className="phoneShell">
+ <div className="phoneGlass">
+ <div className="phoneNotch" aria-hidden="true"><i/></div>
+ <div className="phoneScroll"><Player/></div>
+ <div className="phoneHome" aria-hidden="true"/>
+ </div></div>}
  </div>
 }
 function Player({panel}:{panel?:Panel}){
@@ -148,11 +157,11 @@ function Player({panel}:{panel?:Panel}){
  if(x.left){home();return}
  if(!s&&op==='join')window.history.replaceState(null,'','/')
  if(op)E(x.notice||'');else if(error.startsWith('Place introuvable')||error.startsWith('Table introuvable'))E('');else if(x.step!==s?.step||error.startsWith('Connexion'))E('');localStorage.botcRoom=x.room
- if(x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();O(false);if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);window.scrollTo(0,0)}};if(x.step!==s?.step||x.room!==s?.room)window.scrollTo(0,0);if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
+ if(x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();O(false);if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);resetScroll()}};if(x.step!==s?.step||x.room!==s?.room)resetScroll();if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
  until.current=Date.now()+x.remaining;T(Date.now());set(x)
  }catch{E('Connexion interrompue. Vérifie ton réseau.')}finally{busy.current=false;if(op){sending.current=false;P(false)}}
  }
- function home(){generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(null,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F(false);link(false);O(false);V(false);window.scrollTo(0,0)}
+ function home(){generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(null,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F(false);link(false);O(false);V(false);resetScroll()}
  useEffect(()=>{if(panel)return;mount(true);const c=new URLSearchParams(location.search).get('table')?.toUpperCase()
  if(c){C(c);M('join')}
  if(localStorage.botcRoom&&(!c||c===localStorage.botcRoom))send('','',localStorage.botcRoom)
