@@ -2,7 +2,7 @@
 export const examples:Record<string,string>={
 'Porte-Étoile':'Tu lis « Iris ou Lou · Veilleur à la lanterne ». L’une des deux t’est indiquée comme Veilleur à la lanterne. Demande à chacune quel rôle elle revendique avant de donner ton indice. Tu ne connais pas le rôle de l’autre.',
 'Archiviste des songes':'Tu lis « Basile ou Iris · Maître des deux clefs ». L’un des deux est indiqué comme Maître des deux clefs. Ne conclus pas que tous les autres sont Médium. Si l’appli annonce zéro Profane, tu ne reçois pas de noms.',
-'Juge des ombres':'L’appli te montre Lou et Basile avec le rôle Distillateur de brume. Tu as deux suspects pour ce Adepte. Tu ignores lequel et tu ne peux pas innocenter l’autre.',
+'Juge des ombres':'L’appli te montre Lou et Basile avec le rôle Distillateur de brume. Tu as deux suspects pour cet Adepte. Tu ignores lequel et tu ne peux pas innocenter l’autre.',
 'Relieur des âmes':'Imagine trois joueurs du Mal assis à la suite. Celui du milieu touche les deux autres, donc cela fait deux paires. Un résultat de 2 peut aussi venir de deux paires séparées.',
 'Radiesthésiste':'Tes voisins vivants sont Iris et Lou. Tu reçois 1. L’un des deux apparaît du Mal. Si Iris meurt, le prochain voisin vivant la remplace. Compare le nouveau chiffre au précédent.',
 'Sélénite':'Au début de la partie, l’appli choisit en secret un joueur du Bien comme leurre. C’est toujours la même personne, et ça peut être toi. Tu testes Iris et Lou. Un « oui » signifie qu’au moins l’une apparaît comme un Démon. Tu ignores laquelle et si c’est le vrai Démon ou le leurre. Un « non » écarte les deux si ton information est fiable.',
