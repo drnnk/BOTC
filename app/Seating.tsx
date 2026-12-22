@@ -42,18 +42,18 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
 }
 
 
-const types=['Villageois','Étrangers','Sbires','Démons']
+const types=['Médium','Profanes','Adeptes','Geôliers']
 const sizes=Array.from({length:11},(_,i)=>i+5)
 export function TravellerSheet({size}:{size:number}){
- return <details className="travellers"><summary>Fiche des Voyageurs · {size} joueurs</summary>
+ return <details className="travellers"><summary>Fiche des Passagers · {size} joueurs</summary>
  <div className="parchment">
  <strong>Composition de départ</strong>
- <p>{distribution(size).map((count,i)=>count+' '+(count===1?['Villageois','Étranger','Sbire','Démon'][i]:types[i])).join(' · ')}</p>
+ <p>{distribution(size).map((count,i)=>count+' '+(count===1?['Médium','Profane','Adepte','Geôlier'][i]:types[i])).join(' · ')}</p>
  <div className="scrollSheet"><table aria-label="Répartition de base selon le nombre de joueurs">
  <thead><tr><th scope="col">Joueurs</th>{sizes.map(n=><th key={n} scope="col" className={n===size?'current':''}>{n===15?'15+':n}</th>)}</tr></thead>
  <tbody>{types.map((label,j)=><tr key={label}><th scope="row">{label}</th>{sizes.map(n=><td className={n===size?'current':''} key={n}>{distribution(n)[j]}</td>)}</tr>)}</tbody>
  </table></div>
- <small>Les morts comptent dans l’effectif initial. Les Voyageurs sont exclus du calcul. Certains pouvoirs, comme celui du Baron, modifient cette répartition.</small>
+ <small>Les morts comptent dans l’effectif initial. Les Passagers sont exclus du calcul. Certains pouvoirs, comme celui du Globe noir, modifient cette répartition.</small>
  </div></details>
 }
 

@@ -1,6 +1,6 @@
 import {useId} from 'react'
-export const hotel='Hôtel Arcane'
-const majors=['Le Mat','Le Bateleur','La Papesse','L’Impératrice','L’Empereur','Le Pape','L’Amoureux','Le Chariot','La Force','L’Hermite','La Roue de Fortune','La Justice','Le Pendu','L’Arcane sans nom','Tempérance','Le Diable','La Maison Dieu','L’Étoile','La Lune','Le Soleil','Le Jugement','Le Monde']
+export const hotel='Le Mystique'
+const majors=['Le Mat','Le Bateleur','La Papesse','L’Impératrice','L’Empereur','Le Pape','L’Amoureux','Le Chariot','La Force','L’Hermite','La Roue de Fortune','La Justice','Le Pendu','L’Arcane sans nom','Tempérance','Le Diable','La Maison Dieu','L’Étoile','La Lune','Le Soleil','Le Seuil','Le Monde']
 const binding=[17,2,11,6,19,18,13,9,20,3,7,8,4,12,0,16,5,14,1,21,10,15]
 export const arcana=(i:number)=>i<22?binding[i]:22+(i-22)%4*14+Math.floor((i-22)/4)
 export function cardName(i:number){
@@ -14,8 +14,8 @@ export function Palace({compact}:{compact:boolean}){
  return <div className={'palace'+(compact?' compact':'')}>
  {!compact&&<div className="palacePrint" aria-hidden="true"><div className="fan"><Arcane i={0}/><Arcane i={5}/><Arcane i={4}/></div></div>}
  <div className="year"><i/> RIVIERA · 1956 <i/></div>
- <h1>{hotel}</h1>
- {!compact&&<p>Au dernier étage, on tire les cartes.<br/>Au matin, il manque un invité.</p>}
+ <h1>{hotel}</h1><div className="hotelSign">HÔTEL</div>
+ {!compact&&<p>Des démons vous retiennent dans cet hôtel.<br/>Les morts savent qui se cache parmi vous.</p>}
  </div>
 }
 type Seat={name:string,alive:boolean,ghost:boolean,hand:boolean,counted:boolean}

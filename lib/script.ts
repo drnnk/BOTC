@@ -1,515 +1,155 @@
-export const roles=['Lavandière','Bibliothécaire','Enquêteur','Chef','Empathe','Voyante','Fossoyeur','Moine','Gardien des corbeaux','Vierge','Pourfendeur','Soldat','Maire','Majordome','Ivrogne','Reclus','Saint','Empoisonneur','Espion','Baron','Femme écarlate','Diablotin','Bouffon','Dame du thé','Pacifiste','Horloger','Rêveur','Oracle','Crieur public','Fleuriste']
-roles.push(...["Marin","Grand-mère","Exorciste","Femme de chambre","Parieur","Aubergiste","Courtisan","Commère","Ménestrel","Professeur","Homme de main","Lunatique","Enfant de la lune","Bricoleur","Avocat du diable","Parrain","Assassin","Stratège","Pukka","Zombuul","Po","Shabaloth","Mathématicien","Charmeur de serpents","Savant","Philosophe","Couturière","Jongleur","Artiste","Sage","Mutant","Barbier","Maladroit","Amoureux","Cérémoniaire","Sorcière","Mégère","Jumeau maléfique","Vigormortis","Fang Gu","Vortox","No Dashii"])
-export const powers = [
- {
-  "fr": "Tu commences la partie en sachant qu’un des deux joueurs indiqués est un Villageois précis.",
-  "en": "You start knowing that 1 of 2 players is a particular Townsfolk.",
-  "book": "TB",
-  "page": 6,
-  "name": "WASHERWOMAN"
- },
- {
-  "fr": "Tu commences la partie en sachant qu’un des deux joueurs indiqués est un Étranger précis (ou qu’il n’y a aucun Étranger en jeu).",
-  "en": "You start knowing that 1 of 2 players is a particular Outsider. (Or that zero are in play.)",
-  "book": "TB",
-  "page": 6,
-  "name": "LIBRARIAN"
- },
- {
-  "fr": "Tu commences la partie en sachant qu’un des deux joueurs indiqués est un Sbire précis.",
-  "en": "You start knowing that 1 of 2 players is a particular Minion.",
-  "book": "TB",
-  "page": 7,
-  "name": "INVESTIGATOR"
- },
- {
-  "fr": "Tu commences la partie en sachant combien il y a de paires de joueurs maléfiques.",
-  "en": "You start knowing how many pairs of evil players there are.",
-  "book": "TB",
-  "page": 7,
-  "name": "CHEF"
- },
- {
-  "fr": "Chaque nuit, tu apprends combien de tes deux voisins vivants sont maléfiques.",
-  "en": "Each night, you learn how many of your 2 alive neighbors are evil.",
-  "book": "TB",
-  "page": 8,
-  "name": "EMPATH"
- },
- {
-  "fr": "Chaque nuit, choisis deux joueurs. Tu apprends si au moins l’un d’eux est un Démon. Un joueur du Bien apparaît comme un Démon à tes yeux.",
-  "en": "Each night, choose 2 players: you learn if either is a Demon. There is a good player that registers as a Demon to you.",
-  "book": "TB",
-  "page": 8,
-  "name": "FORTUNE TELLER"
- },
- {
-  "fr": "Chaque nuit sauf la première, tu apprends quel personnage est mort par exécution aujourd’hui.",
-  "en": "Each night*, you learn which character died by execution today.",
-  "book": "TB",
-  "page": 9,
-  "name": "UNDERTAKER"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un autre joueur. Il est à l’abri du Démon cette nuit.",
-  "en": "Each night*, choose a player (not yourself): they are safe from the Demon tonight.",
-  "book": "TB",
-  "page": 9,
-  "name": "MONK"
- },
- {
-  "fr": "Si tu meurs la nuit, on te réveille pour choisir un joueur. Tu apprends quel est son personnage.",
-  "en": "If you die at night, you are woken to choose a player: you learn their character.",
-  "book": "TB",
-  "page": 10,
-  "name": "RAVENKEEPER"
- },
- {
-  "fr": "La première fois que tu es nommé, si la personne qui te nomme est un Villageois, elle est exécutée immédiatement.",
-  "en": "The 1st time you are nominated, if the nominator is a Townsfolk, they are executed immediately.",
-  "book": "TB",
-  "page": 10,
-  "name": "VIRGIN"
- },
- {
-  "fr": "Une fois par partie, de jour, choisis publiquement un joueur. Si c’est le Démon, il meurt.",
-  "en": "Once per game, during the day, publicly choose a player: if they are the Demon, they die.",
-  "book": "TB",
-  "page": 11,
-  "name": "SLAYER"
- },
- {
-  "fr": "Tu es à l’abri du Démon.",
-  "en": "You are safe from the Demon.",
-  "book": "TB",
-  "page": 11,
-  "name": "SOLDIER"
- },
- {
-  "fr": "S’il ne reste que trois joueurs en vie et qu’aucune exécution n’a lieu, ton équipe gagne. Si tu meurs la nuit, un autre joueur pourrait mourir à ta place.",
-  "en": "If only 3 players live & no execution occurs, your team wins. If you die at night, another player might die instead.",
-  "book": "TB",
-  "page": 12,
-  "name": "MAYOR"
- },
- {
-  "fr": "Chaque nuit, choisis un autre joueur. Demain, tu ne pourras voter que s’il vote aussi.",
-  "en": "Each night, choose a player (not yourself): tomorrow, you may only vote if they are voting too.",
-  "book": "TB",
-  "page": 14,
-  "name": "BUTLER"
- },
- {
-  "fr": "Tu ignores que tu es l’Ivrogne. Tu penses être un Villageois, mais tu ne l’es pas.",
-  "en": "You do not know you are the Drunk. You think you are a Townsfolk character, but you are not.",
-  "book": "TB",
-  "page": 14,
-  "name": "DRUNK"
- },
- {
-  "fr": "Tu peux être perçu comme maléfique et comme un Sbire ou un Démon, même après ta mort.",
-  "en": "You might register as evil & as a Minion or Demon, even if dead.",
-  "book": "TB",
-  "page": 15,
-  "name": "RECLUSE"
- },
- {
-  "fr": "Si tu meurs par exécution, ton équipe perd.",
-  "en": "If you die by execution, your team loses.",
-  "book": "TB",
-  "page": 15,
-  "name": "SAINT"
- },
- {
-  "fr": "Chaque nuit, choisis un joueur. Il est empoisonné cette nuit et toute la journée de demain.",
-  "en": "Each night, choose a player: they are poisoned tonight and tomorrow day.",
-  "book": "TB",
-  "page": 16,
-  "name": "POISONER"
- },
- {
-  "fr": "Chaque nuit, tu vois le Grimoire. Tu peux être perçu comme appartenant au Bien et comme un Villageois ou un Étranger, même après ta mort.",
-  "en": "Each night, you see the Grimoire. You might register as good & as a Townsfolk or Outsider, even if dead.",
-  "book": "TB",
-  "page": 16,
-  "name": "SPY"
- },
- {
-  "fr": "Il y a des Étrangers supplémentaires en jeu. [+2 Étrangers]",
-  "en": "There are extra Outsiders in play. [+2 Outsiders]",
-  "book": "TB",
-  "page": 17,
-  "name": "BARON"
- },
- {
-  "fr": "S’il y a au moins cinq joueurs en vie et que le Démon meurt, tu deviens le Démon. (Les Voyageurs ne comptent pas.)",
-  "en": "If there are 5 or more players alive & the Demon dies, you become the Demon. (Travellers don’t count.)",
-  "book": "TB",
-  "page": 17,
-  "name": "SCARLET WOMAN"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un joueur. Il meurt. Si tu te tues ainsi, un Sbire devient le Diablotin.",
-  "en": "Each night*, choose a player: they die. If you kill yourself this way, a Minion becomes the Imp.",
-  "book": "TB",
-  "page": 18,
-  "name": "IMP"
- },
- {
-  "fr": "La première fois que tu devrais mourir, tu ne meurs pas.",
-  "en": "The 1st time you die, you don’t.",
-  "book": "BMR",
-  "page": 12,
-  "name": "FOOL"
- },
- {
-  "fr": "Si tes deux voisins vivants sont du Bien, ils ne peuvent pas mourir.",
-  "en": "If both your alive neighbors are good, they can’t die.",
-  "book": "BMR",
-  "page": 11,
-  "name": "TEA LADY"
- },
- {
-  "fr": "Les joueurs du Bien exécutés peuvent survivre.",
-  "en": "Executed good players might not die.",
-  "book": "BMR",
-  "page": 11,
-  "name": "PACIFIST"
- },
- {
-  "fr": "Tu commences la partie en connaissant le nombre de pas qui séparent le Démon de son Sbire le plus proche.",
-  "en": "You start knowing how many steps from the Demon to its nearest Minion.",
-  "book": "SV",
-  "page": 6,
-  "name": "CLOCKMAKER"
- },
- {
-  "fr": "Chaque nuit, choisis un joueur autre que toi ou un Voyageur. Tu apprends un personnage du Bien et un du Mal, dont l’un est le bon.",
-  "en": "Each night, choose a player (not yourself or Travellers): you learn 1 good & 1 evil character, 1 of which is correct.",
-  "book": "SV",
-  "page": 6,
-  "name": "DREAMER"
- },
- {
-  "fr": "Chaque nuit sauf la première, tu apprends combien de joueurs morts sont maléfiques.",
-  "en": "Each night*, you learn how many dead players are evil.",
-  "book": "SV",
-  "page": 9,
-  "name": "ORACLE"
- },
- {
-  "fr": "Chaque nuit sauf la première, tu apprends si un Sbire a nommé quelqu’un aujourd’hui.",
-  "en": "Each night*, you learn if a Minion nominated today.",
-  "book": "SV",
-  "page": 8,
-  "name": "TOWN CRIER"
- },
- {
-  "fr": "Chaque nuit sauf la première, tu apprends si un Démon a voté aujourd’hui.",
-  "en": "Each night*, you learn if a Demon voted today.",
-  "book": "SV",
-  "page": 8,
-  "name": "FLOWERGIRL"
- },
- {
-  "fr": "Chaque nuit, choisis un joueur vivant. L’un de vous deux est ivre jusqu’au crépuscule. Tu ne peux pas mourir.",
-  "en": "Each night, choose an alive player: either you or they are drunk until dusk. You can’t die.",
-  "book": "BMR",
-  "page": 6,
-  "name": "SAILOR"
- },
- {
-  "fr": "Tu commences la partie en connaissant un joueur du Bien et son personnage. Si le Démon le tue, tu meurs aussi.",
-  "en": "You start knowing a good player & their character. If the Demon kills them, you die too.",
-  "book": "BMR",
-  "page": 6,
-  "name": "GRANDMOTHER"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un joueur différent de celui de la nuit précédente. Si tu choisis le Démon, il apprend qui tu es puis ne se réveille pas cette nuit.",
-  "en": "Each night*, choose a player (different to last night): the Demon, if chosen, learns who you are then doesn’t wake tonight.",
-  "book": "BMR",
-  "page": 7,
-  "name": "EXORCIST"
- },
- {
-  "fr": "Chaque nuit, choisis deux joueurs vivants autres que toi. Tu apprends combien se sont réveillés cette nuit à cause de leur propre pouvoir.",
-  "en": "Each night, choose 2 alive players (not yourself): you learn how many woke tonight due to their ability.",
-  "book": "BMR",
-  "page": 7,
-  "name": "CHAMBERMAID"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un joueur et devine son personnage. Si tu te trompes, tu meurs.",
-  "en": "Each night*, choose a player & guess their character: if you guess wrong, you die.",
-  "book": "BMR",
-  "page": 8,
-  "name": "GAMBLER"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis deux joueurs. Ils ne peuvent pas mourir cette nuit, mais l’un d’eux est ivre jusqu’au crépuscule.",
-  "en": "Each night*, choose 2 players: they can’t die tonight, but 1 is drunk until dusk.",
-  "book": "BMR",
-  "page": 8,
-  "name": "INNKEEPER"
- },
- {
-  "fr": "Une fois par partie, la nuit, choisis un personnage. Il est ivre pendant trois nuits et trois jours.",
-  "en": "Once per game, at night, choose a character: they are drunk for 3 nights & 3 days.",
-  "book": "BMR",
-  "page": 9,
-  "name": "COURTIER"
- },
- {
-  "fr": "Chaque jour, tu peux faire une déclaration publique. Si elle était vraie, un joueur meurt cette nuit.",
-  "en": "Each day, you may make a public statement. Tonight, if it was true, a player dies.",
-  "book": "BMR",
-  "page": 9,
-  "name": "GOSSIP"
- },
- {
-  "fr": "Quand un Sbire meurt par exécution, tous les autres joueurs (sauf les Voyageurs) sont ivres jusqu’au crépuscule du lendemain.",
-  "en": "When a Minion dies by execution, all other players (except Travellers) are drunk until dusk tomorrow.",
-  "book": "BMR",
-  "page": 10,
-  "name": "MINSTREL"
- },
- {
-  "fr": "Une fois par partie, la nuit sauf la première, choisis un joueur mort. Si c’est un Villageois, il ressuscite.",
-  "en": "Once per game, at night*, choose a dead player: if they are a Townsfolk, they are resurrected.",
-  "book": "BMR",
-  "page": 10,
-  "name": "PROFESSOR"
- },
- {
-  "fr": "Chaque nuit, le premier joueur qui te choisit avec son pouvoir est ivre jusqu’au crépuscule. Tu rejoins son camp.",
-  "en": "Each night, the 1st player to choose you with their ability is drunk until dusk. You become their alignment.",
-  "book": "BMR",
-  "page": 14,
-  "name": "GOON"
- },
- {
-  "fr": "Tu penses être un Démon, mais tu ne l’es pas. Le Démon sait qui tu es et qui tu choisis la nuit.",
-  "en": "You think you are a Demon, but you are not. The Demon knows who you are & who you choose at night.",
-  "book": "BMR",
-  "page": 14,
-  "name": "LUNATIC"
- },
- {
-  "fr": "Quand tu apprends ta mort, choisis publiquement un joueur vivant. S’il était du Bien, il meurt cette nuit.",
-  "en": "When you learn that you died, publicly choose 1 alive player. Tonight, if it was a good player, they die.",
-  "book": "BMR",
-  "page": 15,
-  "name": "MOONCHILD"
- },
- {
-  "fr": "Tu peux mourir à tout moment.",
-  "en": "You might die at any time.",
-  "book": "BMR",
-  "page": 15,
-  "name": "TINKER"
- },
- {
-  "fr": "Chaque nuit, choisis un joueur vivant différent de celui de la nuit précédente. S’il est exécuté demain, il ne meurt pas.",
-  "en": "Each night, choose a living player (different to last night): if executed tomorrow, they don’t die.",
-  "book": "BMR",
-  "page": 16,
-  "name": "DEVIL’S ADVOCATE"
- },
- {
-  "fr": "Tu commences la partie en sachant quels Étrangers sont en jeu. Si l’un d’eux est mort aujourd’hui, choisis un joueur cette nuit. Il meurt. [−1 ou +1 Étranger]",
-  "en": "You start knowing which Outsiders are in play. If 1 died today, choose a player tonight: they die. [-1 or +1 Outsider]",
-  "book": "BMR",
-  "page": 16,
-  "name": "GODFATHER"
- },
- {
-  "fr": "Une fois par partie, la nuit sauf la première, choisis un joueur. Il meurt, même si une raison quelconque devait l’en empêcher.",
-  "en": "Once per game, at night*, choose a player: they die, even if for some reason they could not.",
-  "book": "BMR",
-  "page": 17,
-  "name": "ASSASSIN"
- },
- {
-  "fr": "Si le Démon meurt par exécution et que cela devait mettre fin à la partie, jouez un jour de plus. Si un joueur est alors exécuté, son équipe perd.",
-  "en": "If the Demon dies by execution (ending the game), play for 1 more day. If a player is then executed, their team loses.",
-  "book": "BMR",
-  "page": 17,
-  "name": "MASTERMIND"
- },
- {
-  "fr": "Chaque nuit, choisis un joueur. Il est empoisonné. Le joueur empoisonné précédemment meurt puis cesse d’être empoisonné.",
-  "en": "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.",
-  "book": "BMR",
-  "page": 18,
-  "name": "PUKKA"
- },
- {
-  "fr": "Chaque nuit sauf la première, si personne n’est mort aujourd’hui, choisis un joueur. Il meurt. La première fois que tu meurs, tu restes en vie mais tu apparais comme mort.",
-  "en": "Each night*, if no-one died today, choose a player: they die. The 1st time you die, you live but register as dead.",
-  "book": "BMR",
-  "page": 18,
-  "name": "ZOMBUUL"
- },
- {
-  "fr": "Chaque nuit sauf la première, tu peux choisir un joueur. Il meurt. Si ton dernier choix était de ne choisir personne, choisis trois joueurs cette nuit.",
-  "en": "Each night*, you may choose a player: they die. If your last choice was no-one, choose 3 players tonight.",
-  "book": "BMR",
-  "page": 19,
-  "name": "PO"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis deux joueurs. Ils meurent. Un joueur mort que tu as choisi la nuit précédente peut être régurgité.",
-  "en": "Each night*, choose 2 players: they die. A dead player you chose last night might be regurgitated.",
-  "book": "BMR",
-  "page": 19,
-  "name": "SHABALOTH"
- },
- {
-  "fr": "Chaque nuit, tu apprends combien de joueurs ont vu leur pouvoir fonctionner anormalement depuis l’aube à cause du pouvoir d’un autre personnage.",
-  "en": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character’s ability.",
-  "book": "SV",
-  "page": 7,
-  "name": "MATHEMATICIAN"
- },
- {
-  "fr": "Chaque nuit, choisis un joueur vivant. Si tu choisis un Démon, vous échangez vos personnages et vos camps, puis le joueur choisi est empoisonné.",
-  "en": "Each night, choose an alive player: a chosen Demon swaps characters & alignments with you & is then poisoned.",
-  "book": "SV",
-  "page": 7,
-  "name": "SNAKE CHARMER"
- },
- {
-  "fr": "Chaque jour, tu peux aller voir le Conteur pour apprendre deux choses en privé. L’une est vraie et l’autre est fausse.",
-  "en": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
-  "book": "SV",
-  "page": 9,
-  "name": "SAVANT"
- },
- {
-  "fr": "Une fois par partie, la nuit, choisis un personnage du Bien. Tu obtiens son pouvoir. Si ce personnage est en jeu, il est ivre.",
-  "en": "Once per game, at night, choose a good character: gain that ability. If this character is in play, they are drunk.",
-  "book": "SV",
-  "page": 10,
-  "name": "PHILOSOPHER"
- },
- {
-  "fr": "Une fois par partie, la nuit, choisis deux joueurs autres que toi. Tu apprends s’ils sont du même camp.",
-  "en": "Once per game, at night, choose 2 players (not yourself): you learn if they are the same alignment.",
-  "book": "SV",
-  "page": 10,
-  "name": "SEAMSTRESS"
- },
- {
-  "fr": "Le premier jour, devine publiquement les personnages de cinq joueurs au maximum. Cette nuit-là, tu apprends combien de tes réponses sont justes.",
-  "en": "On your 1st day, publicly guess up to 5 players’ characters. That night, you learn how many you got correct.",
-  "book": "SV",
-  "page": 11,
-  "name": "JUGGLER"
- },
- {
-  "fr": "Une fois par partie, de jour, pose en privé au Conteur n’importe quelle question à laquelle on peut répondre par oui ou par non.",
-  "en": "Once per game, during the day, privately ask the Storyteller any yes/no question.",
-  "book": "SV",
-  "page": 11,
-  "name": "ARTIST"
- },
- {
-  "fr": "Si le Démon te tue, tu apprends qu’il est l’un des deux joueurs indiqués.",
-  "en": "If the Demon kills you, you learn that it is 1 of 2 players.",
-  "book": "SV",
-  "page": 12,
-  "name": "SAGE"
- },
- {
-  "fr": "Si tu essaies de convaincre les autres que tu es un Étranger, tu risques d’être exécuté.",
-  "en": "If you are “mad” about being an Outsider, you might be executed.",
-  "book": "SV",
-  "page": 14,
-  "name": "MUTANT"
- },
- {
-  "fr": "Si tu es mort aujourd’hui ou cette nuit, le Démon peut choisir deux joueurs (à l’exclusion d’un autre Démon) pour échanger leurs personnages.",
-  "en": "If you died today or tonight, the Demon may choose 2 players (not another Demon) to swap characters.",
-  "book": "SV",
-  "page": 14,
-  "name": "BARBER"
- },
- {
-  "fr": "Quand tu apprends ta mort, choisis publiquement un joueur vivant. S’il est maléfique, ton équipe perd.",
-  "en": "When you learn that you died, publicly choose 1 alive player: if they are evil, your team loses.",
-  "book": "SV",
-  "page": 15,
-  "name": "KLUTZ"
- },
- {
-  "fr": "À ta mort, un joueur devient ivre pour le reste de la partie.",
-  "en": "When you die, 1 player is drunk from now on.",
-  "book": "SV",
-  "page": 15,
-  "name": "SWEETHEART"
- },
- {
-  "fr": "Chaque nuit, choisis un joueur et un personnage du Bien. Demain, ce joueur doit essayer de convaincre les autres qu’il est ce personnage, sous peine de risquer l’exécution.",
-  "en": "Each night, choose a player & a good character: they are “mad” they are this character tomorrow, or might be executed.",
-  "book": "SV",
-  "page": 16,
-  "name": "CERENOVUS"
- },
- {
-  "fr": "Chaque nuit, choisis un joueur. S’il nomme quelqu’un demain, il meurt. S’il ne reste que trois joueurs en vie, tu perds ce pouvoir.",
-  "en": "Each night, choose a player: if they nominate tomorrow, they die. If just 3 players live, you lose this ability.",
-  "book": "SV",
-  "page": 16,
-  "name": "WITCH"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un joueur et un personnage. Le joueur devient ce personnage s’il n’est pas déjà en jeu. Si un Démon est créé, le Conteur décide librement des morts cette nuit.",
-  "en": "Each night*, choose a player & a character they become (if not in play). If a Demon is made, deaths tonight are arbitrary.",
-  "book": "SV",
-  "page": 17,
-  "name": "PIT-HAG"
- },
- {
-  "fr": "Toi et un joueur du camp adverse vous connaissez. Si le joueur du Bien est exécuté, le Mal gagne. Le Bien ne peut pas gagner tant que vous êtes tous les deux en vie.",
-  "en": "You & an opposing player know each other. If the good player is executed, evil wins. Good can’t win if you both live.",
-  "book": "SV",
-  "page": 17,
-  "name": "EVIL TWIN"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un joueur. Il meurt. Les Sbires que tu tues gardent leur pouvoir et empoisonnent chacun un Villageois voisin. [−1 Étranger]",
-  "en": "Each night*, choose a player: they die. Minions you kill keep their ability & poison 1 Townsfolk neighbor. [-1 Outsider]",
-  "book": "SV",
-  "page": 18,
-  "name": "VIGORMORTIS"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un joueur. Il meurt. Le premier Étranger ainsi tué devient un Fang Gu maléfique et tu meurs à sa place. [+1 Étranger]",
-  "en": "Each night*, choose a player: they die. The 1st Outsider this kills becomes an evil Fang Gu & you die instead. [+1 Outsider]",
-  "book": "SV",
-  "page": 18,
-  "name": "FANG GU"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un joueur. Il meurt. Les pouvoirs des Villageois donnent de fausses informations. Chaque jour, si personne n’est exécuté, le Mal gagne.",
-  "en": "Each night*, choose a player: they die. Townsfolk abilities yield false info. Each day, if no-one is executed, evil wins.",
-  "book": "SV",
-  "page": 19,
-  "name": "VORTOX"
- },
- {
-  "fr": "Chaque nuit sauf la première, choisis un joueur. Il meurt. Tes deux voisins Villageois sont empoisonnés.",
-  "en": "Each night*, choose a player: they die. Your 2 Townsfolk neighbors are poisoned.",
-  "book": "SV",
-  "page": 19,
-  "name": "NO DASHII"
- }
+export const roles=[
+ "Porte-Étoile",
+ "Archiviste des songes",
+ "Juge des ombres",
+ "Relieur des âmes",
+ "Radiesthésiste",
+ "Sélénite",
+ "Masque mortuaire",
+ "Veilleur à la lanterne",
+ "Dernier Témoin",
+ "Diadème scellé",
+ "Briseur de sceaux",
+ "Duelliste du seuil",
+ "Régent du cercle",
+ "Porte-Clef",
+ "Égaré",
+ "Résident de la tour",
+ "Maître des deux clefs",
+ "Distillateur de brume",
+ "Prestidigitateur",
+ "Globe noir",
+ "Régent de la roue",
+ "Masque cornu",
+ "Miraculé",
+ "Gardien du cordon",
+ "Médaillon de grâce",
+ "Pendule vivant",
+ "Lecteur de reflets",
+ "Compteur de tombes",
+ "Jeton témoin",
+ "Bâton des suffrages",
+ "Buveur de brume",
+ "Frère de sang",
+ "Sceau du silence",
+ "Guetteur des transes",
+ "Parieur des limbes",
+ "Traceur de cercle",
+ "Scelleur de noms",
+ "Porte-Parole des morts",
+ "Coupe du deuil",
+ "Rappelé",
+ "Réceptacle",
+ "Faux revenant",
+ "Calice funèbre",
+ "Fil brisé",
+ "Notaire des âmes",
+ "Prince des oubliés",
+ "Venin absolu",
+ "Dernier recours",
+ "Créancier des morts",
+ "Faux défunt",
+ "Puits des trois soifs",
+ "Dévoreur de liens",
+ "Numérologue",
+ "Voleur de corps",
+ "Double Verre",
+ "Voleur de dons",
+ "Miroir des alliances",
+ "Devineur de noms",
+ "Puits des réponses",
+ "Miroir brisé",
+ "Secret vivant",
+ "Permutateur",
+ "Vœu fatal",
+ "Chagrin sans fin",
+ "Souffleur de mensonges",
+ "Jeteur de sorts",
+ "Façonneur de visages",
+ "Double hostile",
+ "Médaillon maudit",
+ "Possesseur",
+ "Calice du mensonge",
+ "Linceul vivant"
 ]
+export const powers=[
+ "Au premier tirage, tu reçois deux noms et un rôle de Médium. Un des deux porte ce rôle. À toi de trouver lequel.",
+ "Le registre révèle deux noms et le rôle de Profane de l’un des deux. Si le cercle ne compte aucun Profane, tu apprends cette absence.",
+ "Le premier message désigne deux suspects et le rôle précis d’un Adepte caché parmi eux.",
+ "À l’ouverture de la séance, compte les liens entre voisins du Mal. Trois personnes du Mal côte à côte forment deux liens.",
+ "La nuit, regarde à gauche et à droite en sautant les morts. Ton indice indique combien de ces deux voisins servent le Mal.",
+ "Sonde deux personnes par nuit. Oui signifie qu’au moins une ressemble à un Geôlier. Attention, une personne du Bien donne aussi ce signal pendant toute la partie.",
+ "Dès la deuxième nuit, le masque révèle le rôle de la personne morte à la suite du vote du jour.",
+ "À partir de la deuxième nuit, éclaire la porte d’un autre joueur. Le Geôlier ne peut pas l’atteindre avant l’aube.",
+ "Si tu meurs pendant la nuit, regarde une dernière fois par la serrure. Choisis une personne pour découvrir son rôle. Ce choix ne désigne pas forcément ton meurtrier.",
+ "Lors de ta première nomination, vérifie qui t’accuse. Si c’est un Médium, cette personne est exécutée sur-le-champ.",
+ "Tu disposes d’un tir pour toute la séance. En journée, annonce ta cible devant le cercle. Seul un Geôlier peut mourir de ce tir.",
+ "Les attaques du Geôlier échouent contre toi. Un vote peut toujours te condamner.",
+ "À trois survivants, termine la journée sans exécution pour gagner avec ton camp. La nuit, ta mort peut être déviée vers quelqu’un d’autre.",
+ "À chaque séance nocturne, confie ta clef à une autre personne. Le lendemain, sa main doit être levée pour que tu puisses voter.",
+ "Ta carte te présente comme un Médium. En réalité, tu es Profane et le don affiché ne fonctionne pas. Tes indices peuvent te tromper.",
+ "Les lectures du cercle peuvent te confondre avec un membre du Mal, Adepte ou Geôlier. Cette illusion persiste après ta mort.",
+ "Si le vote entraîne ta mort, ton camp perd immédiatement. Préviens les autres avant le verdict.",
+ "La nuit, verse ta brume sur une personne. Son pouvoir est empoisonné jusqu’à la fin du jour suivant.",
+ "Chaque nuit, consulte le registre secret des identités. Même mort, tu peux paraître du Bien et passer pour un Médium ou un Profane.",
+ "Ta présence modifie le tirage initial. Deux places de Médiums reviennent à des Profanes.",
+ "À la mort du Geôlier, tu lui succèdes si au moins cinq personnes étaient encore en vie juste avant, hors invités de passage.",
+ "Dès la deuxième nuit, désigne ta victime. Si tu provoques ta propre mort, un Adepte vivant hérite du Masque cornu.",
+ "La première mort qui devrait te frapper est annulée. La suivante sera définitive.",
+ "Tes voisins vivants de gauche et de droite sont tous deux protégés de la mort tant que tous deux servent le Bien.",
+ "Ta présence peut sauver une personne du Bien condamnée par le vote. Le sauvetage reste incertain.",
+ "Ton premier indice mesure la distance la plus courte autour du cercle entre le Geôlier et un Adepte. Deux voisins sont à un pas.",
+ "Chaque nuit, sonde une autre personne, hors invités de passage. Tu vois deux rôles de camps opposés. Un seul correspond à sa carte.",
+ "Dès la deuxième nuit, le registre compte pour toi les morts qui servent le Mal.",
+ "Après chaque journée, tu apprends si au moins un Adepte a lancé une nomination.",
+ "Après chaque journée, tu sais si un Geôlier a levé la main au moins une fois.",
+ "Chaque nuit, trinque avec une personne vivante. L’un de vous est ivre jusqu’au soir suivant. Ton pouvoir actif t’empêche de mourir.",
+ "Dès le tirage, tu connais le nom et le rôle d’un allié du Bien. Si le Geôlier le tue, le lien t’emporte aussi.",
+ "Dès la deuxième nuit, pose ton sceau sur un nom différent de la veille. Un Geôlier visé découvre ton identité et perd son réveil pour cette nuit.",
+ "Sonde chaque nuit deux autres personnes vivantes. Ton chiffre indique combien se sont réveillées pour leur propre don.",
+ "Dès la deuxième nuit, attribue un rôle à une personne de ton choix. Une erreur te coûte la vie.",
+ "Dès la deuxième nuit, abrite deux personnes pour la nuit. L’une des deux sera ivre jusqu’au soir suivant.",
+ "Une seule fois, pendant la nuit, scelle un rôle. Son porteur est ivre pour trois nuits et trois jours.",
+ "Une fois par jour, tu peux énoncer une affirmation devant le cercle. Si elle est exacte, la nuit suivante fera une victime.",
+ "Si un Adepte meurt après le verdict, tous les autres sauf les invités de passage sont ivres jusqu’au soir suivant.",
+ "Après la première nuit, tente une seule fois de rappeler un mort. Il revient à la vie si sa carte est celle d’un Médium.",
+ "La première personne qui te cible chaque nuit devient ivre jusqu’au soir suivant. Tu bascules dans son camp.",
+ "Tu crois hanter le cercle. Le véritable Geôlier connaît ton identité et apprend tes choix nocturnes.",
+ "À l’annonce de ta mort, montre à tous une personne en vie. Si elle défend le Bien, elle mourra dans la nuit.",
+ "Le fil qui te retient au monde peut céder sans prévenir, de jour comme de nuit.",
+ "La nuit, protège un vivant contre la mort par exécution du lendemain. Change de cible chaque nuit.",
+ "Le registre te révèle les Profanes présents. Leur nombre varie de un en plus ou en moins. Si un Profane meurt le jour, choisis une victime la nuit suivante.",
+ "Après la première nuit, tu peux dépenser ton unique dose nocturne pour tuer quelqu’un malgré toute protection.",
+ "Si l’exécution du Geôlier devait clore la séance, le cercle joue un jour de plus. Le camp de la personne exécutée ce jour-là perd.",
+ "Ta cible nocturne est empoisonnée. À ton prochain choix, la cible précédente meurt et le poison se dissipe.",
+ "Dès la deuxième nuit, frappe si la journée n’a fait aucun mort. À ta première mort, le cercle te croit mort alors que tu continues à jouer en vie.",
+ "Dès la deuxième nuit, frappe une personne ou abstiens-toi. Après une abstention volontaire, ta prochaine attaque vise trois personnes.",
+ "Dès la deuxième nuit, frappe deux personnes. Une victime de la nuit précédente peut revenir parmi les vivants.",
+ "Chaque nuit, tu reçois le nombre de personnes dont le don a été perturbé par un autre rôle depuis l’aube.",
+ "Sonde un vivant chaque nuit. Si tu trouves le Geôlier, vous échangez cartes et camps. L’ancien Geôlier est alors empoisonné.",
+ "Chaque jour, lis en secret deux messages des esprits. L’un dit vrai, l’autre ment.",
+ "Une fois, de nuit, emprunte un pouvoir du Bien. Si son propriétaire est présent, il devient ivre.",
+ "Une nuit de ton choix, compare deux autres personnes. Le miroir te dit si elles servent le même camp. Une seule lecture possible.",
+ "Au premier jour, annonce jusqu’à cinq associations entre une personne et un rôle. La nuit te donne le nombre de réponses justes.",
+ "Une seule fois en journée, pose en secret une question fermée. Tu obtiens un oui ou un non.",
+ "Si le Geôlier te tue, ton ultime vision montre deux noms. Le Geôlier se cache parmi eux.",
+ "Chercher à faire croire que tu es Profane peut déclencher ton exécution.",
+ "Si tu meurs, le Geôlier peut intervertir deux cartes cette nuit-là. Aucun autre Geôlier ne peut faire partie de cet échange.",
+ "Quand le cercle annonce ta mort, désigne publiquement un vivant. Si tu pointes un membre du Mal, ton camp perd.",
+ "Ta mort laisse une personne ivre jusqu’à la fin de la séance.",
+ "Chaque nuit, impose un rôle du Bien à une personne. Demain, elle devra défendre cette fausse identité sous peine d’exécution.",
+ "Maudis une personne pour le lendemain. Si elle lance une nomination, elle meurt. Le sort cesse à trois survivants.",
+ "Dès la deuxième nuit, attribue une carte absente du jeu à une personne. Créer un Geôlier rend les morts de cette nuit imprévisibles.",
+ "Tu connais ton double du camp adverse et il te connaît. Tant que vous vivez tous deux, le Bien ne peut gagner. Si le double du Bien est exécuté, le Mal gagne.",
+ "Dès la deuxième nuit, tue une personne. Chaque Adepte que tu tues conserve son don et empoisonne un Médium voisin. Le tirage compte un Profane de moins.",
+ "Le tirage compte un Profane de plus. Dès la deuxième nuit, frappe une personne. Le premier Profane ainsi visé devient Possesseur du Mal à ta place et tu meurs.",
+ "Dès la deuxième nuit, choisis une victime. Les indices des Médiums sont faux. Une journée sans exécution donne la victoire au Mal.",
+ "Dès la deuxième nuit, frappe une personne. Les deux Médiums les plus proches de toi, un de chaque côté, sont empoisonnés."
+].map((fr,i)=>({name:roles[i],fr}))
 export const tasks=powers.map(x=>x.fr)
 const range=(start:number,n:number)=>Array.from({length:n},(_,i)=>start+i)
 export const editions=[
- {name:'Le Bal des ombres',ids:[22,23,24,...range(30,22)],symbols:Array.from('♢♨☮⚓♧✝✧⚄♜♕♬♫⚕♟☽☾⚒⚖♔⚔♞☠✟◉♚')},
+ {name:'Le Bal des esprits',ids:[22,23,24,...range(30,22)],symbols:Array.from('♢♨☮⚓♧✝✧⚄♜♕♬♫⚕♟☽☾⚒⚖♔⚔♞☠✟◉♚')},
  {name:'La Suite des miroirs',ids:[25,26,27,28,29,...range(52,20)],symbols:Array.from('◷☾◉♢✿∑⚕✦Φ✂⚇✎☼✧✂♧♥♜☽♠♟✟♚◉☠')}
 ]
 export const flag=2**50
@@ -518,8 +158,8 @@ export const roleBit=(id:number)=>2**(id-22)
 export const roleBits=(m:number)=>m>=flag?m-flag:m>=256?m-256:(m&1?7:0)|(m&2?248:0)
 export const has=(bits:number,id:number)=>Math.floor(bits/roleBit(id))%2===1
 export const available=(mask=0)=>[...range(0,22),...editions.flatMap(e=>e.ids.filter(id=>has(roleBits(mask),id)))]
-export const category=(i:number)=>i<13||i>=22&&i<=39||i>=52&&i<60?'Villageois':i<17||i>=40&&i<44||i>=60&&i<64?'Étranger':i<21||i>=44&&i<48||i>=64&&i<68?'Sbire':'Démon'
-export const isGood=(i:number)=>['Villageois','Étranger'].includes(category(i))
+export const category=(i:number)=>i<13||i>=22&&i<=39||i>=52&&i<60?'Médium':i<17||i>=40&&i<44||i>=60&&i<64?'Profane':i<21||i>=44&&i<48||i>=64&&i<68?'Adepte':'Geôlier'
+export const isGood=(i:number)=>['Médium','Profane'].includes(category(i))
 export const distribution=(n:number)=>{let m=Math.floor((n-1)/3)-1;m=Math.max(1,m);const o=n<7?n-5:(n-7)%3;return [n-m-o-1,o,m,1]}
 
 export const levels=['Débutant','Intermédiaire','Expert','Maître']
@@ -540,9 +180,9 @@ export const intermediate=[22,31,23,27,25,29,28,56,46,65]
 const pack=(ids:number[])=>flag+ids.reduce((sum,id)=>sum+roleBit(id),0)
 const expert=editions.flatMap(e=>e.ids).filter(id=>Math.max(impact[id],difficulty[id])<=3)
 export const presets=[
- {mask:4,description:'Première enquête · Des indices immédiats et une protection ou un tir. Le Diablotin est le seul Démon possible.'},
+ {mask:4,description:'Première enquête · Des indices immédiats et une protection ou un tir. Le Masque cornu est le seul Geôlier possible.'},
  {mask:pack(intermediate),description:'Au moins un des dix nouveaux rôles en tirage normal. Recoupez les votes, les nominations et les décès. Les camps restent fixes.'},
- {mask:pack(expert),description:'Plusieurs Démons possibles. Démêlez les protections, les morts multiples et les retours à la vie. Les camps restent fixes.'},
+ {mask:pack(expert),description:'Plusieurs Geôliers possibles. Démêlez les protections, les morts multiples et les retours à la vie. Les camps restent fixes.'},
  {mask:2*flag-1,description:'Tous les pouvoirs peuvent se combiner, y compris les échanges de rôles, les changements de camp et les informations inversées.'}
 ]
 export const levelName=(id:number)=>levels[difficulty[id]-1]

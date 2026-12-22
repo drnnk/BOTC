@@ -2,7 +2,6 @@
 import {Palace,Salon,cardName,hotel} from './Salon'
 import {PrivateChoices,HoldCard} from './HoldCard'
 import {Guide,PrivateGuide} from './Guide'
-import {Rulebooks} from './Rulebooks'
 import {useEffect,useState,useRef} from 'react'
 import {Seating,TownSquare,TravellerSheet} from './Seating'
 import Install from './Install'
@@ -48,15 +47,15 @@ function Extensions({mask,change,busy}:{mask:number,change?:(v:number)=>void,bus
  <small>{change?'Ouvre une extension pour choisir les rôles.':'Choix du créateur de la table'}</small>
  </div>
 }
-function Rules({mask}:{mask:number}){return <><Rulebooks/><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
+function Rules({mask}:{mask:number}){return <><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
 <details><summary>Comment jouer ?</summary><article>
-<h3>Dans l’appli</h3>Asseyez-vous en cercle. Chacun choisit sa place sur le plateau en respectant le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « Je suis prêt ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le bouton Menu reste accessible à chaque phase.
-<h3>Deux camps</h3>Le Bien gagne si le Démon meurt. Le Mal gagne s’il ne reste que deux joueurs vivants. Si les deux camps devaient gagner en même temps, le Bien gagne. Les pouvoirs peuvent modifier ces conditions.<details className="original"><summary>Texte original · Livret p. 18</summary><div lang="en">Good wins if the Demon dies. […] Evil wins if there are only two players left alive. […] If both teams would win at the same time, good wins.</div></details>
-<h3>La nuit</h3>Restez silencieux. Ouvrez votre carte, faites vos choix, puis lisez les indices au réveil. La nuit attend toutes les actions avant le réveil. À partir de sept joueurs, le Mal se reconnaît et le Démon reçoit trois bluffs. Un personnage ivre ou empoisonné perd son pouvoir sans le savoir et peut recevoir de fausses informations.<details className="original"><summary>Texte original · Livret, glossaire</summary><div lang="en">The Demon learns which players are the Minions, and learns three good characters that are not in play to help them bluff. […] Characters have no ability when dead, drunk, or poisoned.</div></details>
-<h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre « Menu », puis « Tir du Pourfendeur ». Chacun doit se déclarer prêt pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.<details className="original"><summary>Texte original · Livret p. 16</summary><div lang="en">Only alive players may nominate. Dead players can be nominated, but this is almost never wise to do. Each player may nominate only once per day, and each player may be nominated only once per day.</div></details>
+<h3>La séance de minuit</h3>Riviera, 1956. Chaque fois que vous franchissez la porte du Mystique, vous revenez dans le grand salon. Des démons ont enfermé les invités. Leur Geôlier porte le visage de l’un de vous. Ses Adeptes couvrent ses traces. À minuit, les anciens clients morts à l’hôtel répondent à vos questions à travers les cartes. Certains messages sont trompeurs.<h3>Dans l’appli</h3>Asseyez-vous en cercle. Chacun choisit sa place sur le plateau en respectant le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « Je suis prêt ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le bouton Menu reste accessible à chaque phase.
+<h3>Deux camps</h3>Pour libérer les invités, le Bien doit éliminer le Geôlier. Le Mal gagne s’il ne reste que deux joueurs vivants. Si les deux camps devaient gagner en même temps, le Bien gagne. Les pouvoirs peuvent modifier ces conditions.
+<h3>La nuit</h3>Restez silencieux. Ouvrez votre carte, faites vos choix, puis lisez les indices au réveil. La nuit attend toutes les actions avant le réveil. À partir de sept joueurs, le Mal se reconnaît et le Geôlier reçoit trois bluffs. Un personnage ivre ou empoisonné perd son pouvoir sans le savoir et peut recevoir de fausses informations.
+<h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre « Menu », puis « Tir du Briseur de sceaux ». Chacun doit se déclarer prêt pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.
 <h3>Le vote</h3>Levez ou baissez votre main à l’écran. Elle est comptée dans le sens horaire, en terminant par l’accusé. Les morts parlent et gagnent avec leur camp. Ils n’ont plus de pouvoir ni de nomination et disposent d’une seule voix pour le reste de la partie.
-<p>Il faut au moins la moitié des vivants, arrondie au supérieur. Seul le meilleur score sans égalité entraîne une exécution quand les nominations prennent fin. Un mort peut être exécuté à nouveau.</p><details className="original"><summary>Texte original · Livret p. 16 et glossaire</summary><div lang="en">The nominated player got more votes than any other nominated player today, and<br/>The number of votes equals or exceeds half the number of alive players. […] A dead player may only vote once for the rest of the game. The votes are tallied clockwise, ending with the nominated player.</div></details>
-<h3>Conteur automatique</h3>Les arbitrages facultatifs sont programmés. En démo, les six autres sièges jouent automatiquement, sans simuler les conversations. Les cartes de tarot illustrent les personnages. Leurs titres ne changent pas les pouvoirs. Les documents de référence sont de The Pandemonium Institute. Traduction française non officielle. Les extraits anglais viennent du livret et des almanachs V1. Les indications sur les boutons et les phases décrivent cette appli.</article></details></>}
+<p>Il faut au moins la moitié des vivants, arrondie au supérieur. Seul le meilleur score sans égalité entraîne une exécution quand les nominations prennent fin. Un mort peut être exécuté à nouveau.</p>
+<h3>Cercle automatique</h3>Les arbitrages facultatifs sont programmés. En démo, les six autres sièges jouent automatiquement, sans simuler les conversations. Les cartes de tarot illustrent les personnages. Leurs titres ne changent pas les pouvoirs. </article></details></>}
 function QR({url}:{url:string}){
  const [path,set]=useState('')
  useEffect(()=>{const w=window as any;function make(){const q=new w.PhareQR(6,1);q.addData(url);q.make();let d='';q.modules.forEach((row:boolean[],y:number)=>row.forEach((b,x)=>{if(b)d+='M'+x+' '+y+'h1v1h-1z'}));set(d)}
@@ -80,7 +79,24 @@ function Player({panel}:{panel?:Panel}){
  const sending=useRef(false)
  function clear(){I('');select([])}
  const busy=useRef(false),until=useRef(0),last=useRef(0),talk=useRef(false)
- function speak(t:string){if(t&&talk.current&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u)}}
+ const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]),[speaker,setSpeaker]=useState(''),[rate,setRate]=useState(.96)
+ useEffect(()=>{
+  if(panel||!window.speechSynthesis)return
+  const synth=window.speechSynthesis
+  const score=(v:SpeechSynthesisVoice)=>(/^fr[-_]FR/i.test(v.lang)?3:0)+(/natural|neural|premium|enhanced|multilingual/i.test(v.name)?6:/google/i.test(v.name)?4:0)
+  const refresh=()=>setVoices(synth.getVoices().filter(v=>/^fr($|[-_])/i.test(v.lang)).sort((a,b)=>score(b)-score(a)))
+  refresh();synth.addEventListener('voiceschanged',refresh)
+  setSpeaker(localStorage.getItem('hotelVoice')||'')
+  const saved=Number(localStorage.getItem('hotelRate'));if(saved>=.75&&saved<=1.25)setRate(saved)
+  return ()=>{synth.removeEventListener('voiceschanged',refresh);synth.cancel()}
+ },[!!panel])
+ const narrator=voices.find(v=>v.voiceURI===speaker)||voices[0]
+ function speak(t:string,preview=false){
+  if(!t||(!preview&&!talk.current)||!narrator)return
+  const u=new SpeechSynthesisUtterance(t.replace(/Phase jour\. Jour/gi,'Jour').replace(/ · /g,', '))
+  u.voice=narrator;u.lang=narrator.lang;u.rate=rate
+  speechSynthesis.cancel();speechSynthesis.speak(u)
+ }
  async function send(op='',value='',room=s?.room||'',demo=false){
  if(panel){
  try{E(panel.move(op,value)||'');clear();O(false)}catch(ex){E(ex instanceof Error?ex.message:'Action impossible.')}
@@ -129,8 +145,8 @@ function Player({panel}:{panel?:Panel}){
  if(!s||!p)return <main className="cover"><div className="front">
  <Palace compact={!!mode}/>
  {mounted&&<Guide key={mode} mode={mode}/>}
- {!mounted?<p>Ouverture du grimoire…</p>:!mode?<><p className="sub">Déduction et bluff · 5 à 15 joueurs</p>
- <button className="checkIn" onClick={()=>M('create')}>Créer une table</button><button className="dark" onClick={()=>M('join')}>Rejoindre une table</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a><details className="tableRules"><summary>Personnaliser le tirage · {available(mask).length} rôles</summary><Extensions mask={mask} change={configure} busy={pending}/></details></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
+ {!mounted?<p>Ouverture du salon…</p>:!mode?<><p className="sub">Séance de spiritisme · 5 à 15 joueurs</p>
+ <button className="checkIn" onClick={()=>M('create')}>Ouvrir une séance</button><button className="dark" onClick={()=>M('join')}>Rejoindre une séance</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a><details className="tableRules"><summary>Personnaliser le tirage · {available(mask).length} rôles</summary><Extensions mask={mask} change={configure} busy={pending}/></details></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
  {mode==='create'&&<Extensions mask={mask} change={configure} busy={pending}/>}
  <input required placeholder="Ton prénom" aria-label="Ton prénom" maxLength={16} value={name} onChange={e=>N(e.target.value)}/>
  {mode==='join'&&<input required aria-label="Code de la table" placeholder="Code de la table" maxLength={7} value={code} onChange={e=>C(e.target.value.trim().toUpperCase())}/>}
@@ -153,8 +169,9 @@ function Player({panel}:{panel?:Panel}){
  </div>}
  const dawn=s.phase==='Réveil'
  const nextLabel=dawn?'Prêt pour le jour':talking?'Prêt pour les nominations':def?'Prêt pour le vote':s.botNom?'Laisser un bot accuser quelqu’un':'Passer'
+ const locked=dawn&&p.alive&&readStep!==s.step&&!p.pass
  const pass=<div className="advance">
- <button className={p.pass?'dark':''} disabled={pending} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'Prêt ✓ · Annuler':nextLabel}</button>
+ <button className={p.pass?'dark':''} disabled={pending||locked} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'Prêt ✓ · Annuler':nextLabel}</button>
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} prêts{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
  const canAct=!!(s.choices.length||s.actions.length)
@@ -162,17 +179,20 @@ function Player({panel}:{panel?:Panel}){
  {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.map((z,i)=><p key={i}>{z}</p>)}
  <PrivateGuide state={s}/>
- {p.role===10&&<p>Le jour, ouvre Menu → Tir du Pourfendeur et confirme ta cible.</p>}
+ {p.role===10&&<p>Le jour, ouvre Menu → Tir du Briseur de sceaux et confirme ta cible.</p>}
  {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
  </HoldCard>
  {open&&canAct&&<PrivateChoices close={()=>{O(false);clear()}}>
  {s.actions?.map(q=><Action key={s.step+q.id+(q.id==='guess'?s.news.length:0)} q={q} s={s} send={send} pending={pending}/>)}
  {s.choices.length>0&&buttons('select',i=>s.choices.includes(i))}
  </PrivateChoices>}</>
- const voiceButton=<button className="link" onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue dans le grand salon.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
+ const voiceButton=<button className="link" aria-pressed={voice} disabled={!narrator} onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue au Mystique.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
+ const voiceOptions=<details className="voiceOptions"><summary>Voix du narrateur</summary>{narrator?<><label>Voix française<select value={narrator.voiceURI} onChange={e=>{speechSynthesis.cancel();setSpeaker(e.target.value);localStorage.setItem('hotelVoice',e.target.value)}}>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label>
+ <label>Débit · {Math.round(rate*100)} %<input type="range" min=".75" max="1.25" step=".01" value={rate} onChange={e=>{setRate(+e.target.value);localStorage.setItem('hotelRate',e.target.value)}}/></label>
+ <button className="dark" onClick={()=>speak('Minuit. Les portes du Mystique sont scellées. Esprits de cet hôtel, êtes-vous là ?',true)}>Écouter un extrait</button></>:<p>Aucune voix française disponible sur cet appareil.</p>}</details>
  const circle=<><h3>Grand salon</h3>{s.roster.map(row)}</>
  const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?send('leave'):home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
- if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':hotel}</b>{!panel&&voiceButton}</header>{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
+ if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':hotel}</b>{!panel&&voiceButton}</header>{!panel&&voiceOptions}{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
  <Guide state={s} pc={!!panel}/>
  {!panel&&<RoleGuide mask={s.mask}/>}
  {!panel&&<Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>}
@@ -195,11 +215,11 @@ function Player({panel}:{panel?:Panel}){
  <TravellerSheet size={s.roster.length}/>
  <Guide state={s} pc={!!panel}/>
  {talking&&reveal}
-  {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Pourfendeur</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Exemple fictif : Iris tire sur Lou. Si Lou survit, Iris a pu bluffer ou simplement manquer le Démon. Seul le vrai Pourfendeur peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
+  {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Briseur de sceaux</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Exemple fictif : Iris tire sur Lou. Si Lou survit, Iris a pu bluffer ou simplement manquer le Geôlier. Seul le vrai Briseur de sceaux peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
 
- {!panel&&voiceButton}
+ {!panel&&voiceButton}{!panel&&voiceOptions}
  {s.votes?.length>0&&<details><summary>Historique des votes</summary><VoteMap votes={s.votes} roster={s.roster}/></details>}
- <details><summary>Registre de l’hôtel</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
+ <details><summary>Journal de la séance</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
  <Rules mask={s.mask}/>{quit}</section>
  :<div className="phaseContent">
  <h2 className="screenTitle">{title}</h2>
@@ -209,11 +229,11 @@ function Player({panel}:{panel?:Panel}){
  <>
  {(n||dawn)&&<>
  {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.includes(' est exécuté')).at(-1)}</p>}
- {n&&<p>Consulte ta carte en privé. Tant que la nuit continue, vérifie-la à nouveau.</p>}
+ {n&&<p>Le cercle fait silence. Consulte ta carte en privé et vérifie si un esprit te répond.</p>}
  {!p.alive&&<p>Tu es mort. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
- {dawn&&p.alive&&!p.pass&&<p>Consulte ta carte en privé.</p>}
+ {locked&&<p>Maintiens le bouton 3 secondes pour lire les messages du cercle. Relâche-le pour pouvoir confirmer.</p>}
  {reveal}
- {dawn&&(!p.alive||readStep===s.step||p.pass)&&pass}
+ {dawn&&pass}
  </>}
  {(def||nom||v)&&<>
  <div className="score">{s.total} vivants <em>✦</em> {v?'Vote sur '+s.nom:'Jour '+s.turn}</div>

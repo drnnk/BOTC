@@ -9,7 +9,7 @@ export function game(demo=false,mask=0,places=0){return {places,ext:null as Extr
 type G=ReturnType<typeof game>
 const alive=(g:G)=>g.players.filter(x=>x.alive)
 const good=(x:P)=>x.extra?.good??isGood(x.role)
-const sb=(x:P)=>category(x.role)==='Sbire'
+const sb=(x:P)=>category(x.role)==='Adepte'
 const healthy=(g:G,x:P)=>x.role!==14&&g.players[g.poison]!==x&&(!g.ext||!impaired(g,x))
 const works=(g:G,x:P,r:number)=>!!x&&(x.alive||!!x.extra?.kept)&&power(x)===r&&healthy(g,x)
 function phase(g:G,name:string,sec:number,msg:string){
@@ -21,7 +21,7 @@ const note=(g:G,x:P,t:string)=>x.notes.unshift('Nuit '+g.turn+' · '+t)
 function win(g:G,evil:boolean,why:string){phase(g,'Épilogue',0,why+' Victoire du '+(evil?'Mal':'Bien')+' !')}
 function check(g:G){
  if(g.ext)return result(g)
- if(!alive(g).some(x=>x.role===21))win(g,false,'Le Démon est mort.')
+ if(!alive(g).some(x=>x.role===21))win(g,false,'Le Geôlier est mort.')
  else if(alive(g).length<=2)win(g,true,'Il ne reste que deux survivants.')
  return g.phase==='Épilogue'
 }
@@ -36,7 +36,7 @@ function deal(g:G){
  if(wanted>=13&&wanted<=16)min[0]=19
  if(min.includes(19)){t-=2;o+=2}
  if(guided&&m===3&&o===4&&rand(2)===0){min[2]=18;t+=2;o-=2}
- const town=mix(available(g.mask).filter(i=>category(i)==='Villageois')),outs=mix([13,14,15,16])
+ const town=mix(available(g.mask).filter(i=>category(i)==='Médium')),outs=mix([13,14,15,16])
  const force=(list:number[],r:number)=>{const j=list.indexOf(r);if(j>=0)[list[0],list[j]]=[list[j],list[0]]}
  if(guided){
  const priority=[pick([0,2,3]),pick([4,5]),pick([7,10,11]),pick([6,8]),pick([9,12])]
@@ -51,8 +51,8 @@ function deal(g:G){
  g.red=a.indexOf(pick(a.filter(good)))
  if(a.length>=7){
  const imp=a.find(x=>x.role===21)!,ms=a.filter(sb)
- for(const x of ms)x.notes.push('Démon : '+imp.name+'. Autres Sbires : '+(ms.filter(y=>y!==x).map(y=>y.name).join(', ')||'aucun')+'.')
- imp.notes.push('Sbires : '+ms.map(y=>y.name).join(', ')+'. Rôles absents de la partie : '+mix(available(g.mask).filter(isGood).filter(i=>!deck.includes(i)&&!a.some(z=>z.shown===i))).slice(0,3).map(i=>roles[i]).join(', ')+'.')
+ for(const x of ms)x.notes.push('Geôlier : '+imp.name+'. Autres Adeptes : '+(ms.filter(y=>y!==x).map(y=>y.name).join(', ')||'aucun')+'.')
+ imp.notes.push('Adeptes : '+ms.map(y=>y.name).join(', ')+'. Rôles absents de la partie : '+mix(available(g.mask).filter(isGood).filter(i=>!deck.includes(i)&&!a.some(z=>z.shown===i))).slice(0,3).map(i=>roles[i]).join(', ')+'.')
  }
  night(g)
 }
@@ -60,7 +60,7 @@ function night(g:G){
  g.turn++;g.marks=[];g.late=false;g.poison=g.guard=g.master=g.dead=g.block=g.nom=-1;g.high=g.botNoms=0;g.extended=false
  for(const x of g.players){x.targets=[];x.nominated=x.accused=x.counted=x.hand=false}
  if(g.ext)startMix(g)
- phase(g,'Nuit',g.turn===1?90:60,'Nuit '+g.turn+'. Silence dans le grand salon. Consultez votre carte en privé.')
+ phase(g,'Nuit',g.turn===1?90:60,'Nuit '+g.turn+'. Le cercle se referme. Esprits du Mystique, êtes-vous là ? Consultez votre carte en privé.')
 }
 function need(g:G,p:P){
  if(g.ext)return 0
@@ -93,7 +93,7 @@ function kill(g:G,x:P,self=false){
  if(x.role===17)g.poison=-1
  if(x.role===21){
  const heir=(n>=5&&g.players.find(y=>works(g,y,20)))||(self&&pick(alive(g).filter(sb)))
- if(heir){if(heir.role===17)g.poison=-1;heir.role=heir.shown=21;note(g,heir,'Tu deviens le Diablotin.')}
+ if(heir){if(heir.role===17)g.poison=-1;heir.role=heir.shown=21;note(g,heir,'Tu deviens le Masque cornu.')}
  }
 }
 function resolveNight(g:G){
@@ -139,9 +139,9 @@ function clues(g:G){
  continue
  }
  if(g.turn===1&&r<3){
- const pool=a.filter(y=>y!==x&&category(y.role)===['Villageois','Étranger','Sbire'][r])
+ const pool=a.filter(y=>y!==x&&category(y.role)===['Médium','Profane','Adepte'][r])
  const disguise=a.find(y=>y!==x&&y.role===(r===2?15:18)&&masked(y))
- if(r===1&&!pool.length&&!disguise&&ok)tell('Aucun Étranger en jeu.')
+ if(r===1&&!pool.length&&!disguise&&ok)tell('Aucun Profane en jeu.')
  else{
  const y=ok?(disguise||pick(pool)):pick(a.filter(z=>z!==x))
  const z=pick(a.filter(b=>b!==y&&b!==x))
@@ -154,13 +154,13 @@ function clues(g:G){
  if(r===4){const j=live.indexOf(x);tell('Voisins vivants maléfiques : '+(ok?[live[(j+1)%live.length],live[(j+live.length-1)%live.length]].filter(evil).length:rand(3)))}
  if(r===5){
  const yes=x.targets.some(j=>a[j].role===21||j===g.red||a[j].role===15&&masked(a[j]))
- tell(x.targets.map(j=>a[j].name).join(' et ')+' · Démon ? '+((ok?yes:rand(2))?'Oui':'Non'))
+ tell(x.targets.map(j=>a[j].name).join(' et ')+' · Geôlier ? '+((ok?yes:rand(2))?'Oui':'Non'))
  }
  if(r===6&&g.executed>=0)tell('Mort par exécution : '+roles[ok?perceived(a[g.executed]):pick(poolRoles)])
  if(r===25&&g.turn===1){
  const d=a.findIndex(p=>p.role===21)
  const gaps=a.map((p,j)=>sb(p)?Math.min(Math.abs(j-d),a.length-Math.abs(j-d)):Infinity)
- tell('Distance du Démon au Sbire le plus proche · '+(ok?Math.min(...gaps):1+rand(Math.floor(a.length/2))))
+ tell('Distance du Geôlier au Adepte le plus proche · '+(ok?Math.min(...gaps):1+rand(Math.floor(a.length/2))))
  }
  if(r===26){
  const y=a[x.targets[0]],known=ok?perceived(y):pick(poolRoles)
@@ -170,16 +170,16 @@ function clues(g:G){
  if(g.turn>1&&r===27){const dead=a.filter(p=>!p.alive);tell('Morts du Mal · '+(ok?dead.filter(evil).length:rand(dead.length+1)))}
  if(g.turn>1&&(r===28||r===29)){
  const answer=r===28?g.minionNom:g.demonVote
- tell((r===28?'Un Sbire a nommé quelqu’un ? ':'Un Démon a voté ? ')+((ok?answer:rand(2))?'Oui':'Non'))
+ tell((r===28?'Un Adepte a nommé quelqu’un ? ':'Un Geôlier a voté ? ')+((ok?answer:rand(2))?'Oui':'Non'))
  }
  if(r===13){g.master=x.targets[0];tell('Maître : '+a[g.master].name)}
  if(r===18){
  const shown=ok?a.map(y=>y.role):mix(a.map(y=>y.role))
- tell('Grimoire · '+a.map((y,j)=>y.name+' : '+roles[shown[j]]+(y.alive?'':' †')+(ok?[g.red===j&&a.some(z=>z.shown===5)?'leurre':'',g.poison===j?'poison':'',g.guard===j?'protégé':'',g.master===j?'maître':'',y.role===14?'croit être '+roles[y.shown]:'',y.shot&&y.shown===10?'tir utilisé':'',y.virgin?'Vierge activée':''].filter(Boolean).map(s=>' ('+s+')').join(''):'')).join(' · ')+(ok&&g.marks.length?' · '+g.marks.join(' · '):''))
+ tell('Registre · '+a.map((y,j)=>y.name+' : '+roles[shown[j]]+(y.alive?'':' †')+(ok?[g.red===j&&a.some(z=>z.shown===5)?'leurre':'',g.poison===j?'poison':'',g.guard===j?'protégé':'',g.master===j?'maître':'',y.role===14?'croit être '+roles[y.shown]:'',y.shot&&y.shown===10?'tir utilisé':'',y.virgin?'Diadème scellé activée':''].filter(Boolean).map(s=>' ('+s+')').join(''):'')).join(' · ')+(ok&&g.marks.length?' · '+g.marks.join(' · '):''))
  }
  }
  g.minionNom=g.demonVote=false;g.executed=-1
- phase(g,'Réveil',0,'Consultez votre rôle et vos indices en privé, puis confirmez quand vous êtes prêts.')
+ phase(g,'Réveil',0,'La séance touche à sa fin. Lisez vos messages en privé, puis confirmez.')
 }
 function day(g:G){
  if(g.ext){phase(g,'Discussion',0,'Phase jour. Jour '+g.turn+'. '+morning(g));return}
@@ -192,12 +192,12 @@ function finishDay(g:G,v?:P){
  const saved=v.alive&&survives(g,v,true)
  if(saved)g.news.push(v.name+' est exécuté mais survit.')
  else g.news.push(v.name+' est exécuté'+(v.alive?'.':' mais était déjà mort.'))
- if(works(g,v,16)){kill(g,v);win(g,true,'Le Saint est mort par exécution.');return}
+ if(works(g,v,16)){kill(g,v);win(g,true,'Le Maître des deux clefs est mort par exécution.');return}
  if(v.alive&&!saved){g.executed=g.players.indexOf(v);kill(g,v)}
  if(check(g))return
  }else{
  g.news.push('Aucune exécution.')
- if(alive(g).length===3&&alive(g).some(x=>works(g,x,12))){win(g,false,'Le Maire sauve le village.');return}
+ if(alive(g).length===3&&alive(g).some(x=>works(g,x,12))){win(g,false,'Le Régent du cercle sauve le cercle.');return}
  }
  night(g)
 }
@@ -208,7 +208,7 @@ function nominate(g:G,x:P,y:P){
  const msg=x.name+' nomme '+y.name+'.'
  if(y.shown===9&&!y.virgin){
  y.virgin=true
- if(works(g,y,9)&&(category(x.role)==='Villageois'||works(g,x,18)&&rand(2))){g.news.push(msg);finishDay(g,x);return}
+ if(works(g,y,9)&&(category(x.role)==='Médium'||works(g,x,18)&&rand(2))){g.news.push(msg);finishDay(g,x);return}
  }
  phase(g,'Défense',g.demo?8:25,msg+' La défense a la parole.')
 }
@@ -330,7 +330,7 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  if(op==='nom'&&g.phase==='Nominations'&&x.alive&&!x.nominated&&y&&!y.accused)nominate(g,x,y)
  if(op==='shot'&&!g.ext?.delayed&&['Discussion','Nominations','Défense','Vote'].includes(g.phase)&&x.alive&&y&&!x.shot){
  const hit=works(g,x,10)&&y.alive&&(demon(y)||works(g,y,15)&&rand(4)===0)
- x.shot=true;g.news.push(x.name+' annonce un tir de Pourfendeur sur '+y.name+'. '+(hit?y.name+' meurt.':'Aucun effet.'))
+ x.shot=true;g.news.push(x.name+' annonce un tir de Briseur de sceaux sur '+y.name+'. '+(hit?y.name+' meurt.':'Aucun effet.'))
  if(hit){kill(g,y);check(g)};for(const player of a)player.pass=false
  }
  if(op==='ballot'&&g.demo&&g.phase==='Vote'&&!x.bot&&(value==='yes'||value==='no')){
@@ -369,9 +369,9 @@ function view(g:G,x:P,notice=''){
 
 type Extra={good?:boolean,ability?:number,used?:boolean,last?:number,drunk?:number,permanent?:boolean,kept?:boolean,hidden?:boolean,charged?:boolean,previous?:number[],child?:number,twin?:number,publicChoice?:number,acted?:number,guesses?:number,guessCount?:number,claim?:number,seen?:number,notice?:number,insane?:number,source?:number,curse?:number}
 type ExtraState={before:boolean[],queue:number[],law:number,curse:number,inn:number[],poison:number,ban:number,goon:boolean,fang:boolean,dayDeath:boolean,outDeath:boolean,final:number,barber:boolean,gossip:boolean,moon:number[],woke:number[],wrong:number[],nightDead:number[],saved:number[],delayed:boolean}
-const demon=(p:P)=>category(p.role)==='Démon'
-const townie=(p:P)=>category(p.role)==='Villageois'
-const outsider=(p:P)=>category(p.role)==='Étranger'
+const demon=(p:P)=>category(p.role)==='Geôlier'
+const townie=(p:P)=>category(p.role)==='Médium'
+const outsider=(p:P)=>category(p.role)==='Profane'
 const power=(p:P)=>p.extra?.ability??p.role
 const shownPower=(p:P)=>p.extra?.ability??p.shown
 const lives=(p:P)=>p.alive||!!p.extra.hidden
@@ -389,19 +389,19 @@ function dealMix(g:G){
  const list=(c:string)=>mix(pool.filter(id=>category(id)===c)).sort((l,r)=>Number(r===wanted)-Number(l===wanted))
  let [t,o,m]=distribution(a.length)
  const level=presetIndex(g.mask),guided=level>=1&&wanted<0
- const demons=list('Démon'),minionPool=list('Sbire')
+ const demons=list('Geôlier'),minionPool=list('Adepte')
  if(guided&&a.length<7){
- // Keep three villagers in the smallest groups and avoid losing the game in one attack.
+ // Keep three cerclers in the smallest groups and avoid losing the game in one attack.
  const safe=demons.filter(id=>![50,51,69].includes(id))
  if(safe.length)demons.unshift(safe[0])
  minionPool.sort((l,r)=>Number([19,45,46].includes(l))-Number([19,45,46].includes(r)))
  }
  const d=demons[0],ms=minionPool.slice(0,m)
- const outs=list('Étranger'),town=list('Villageois')
- if(category(wanted)==='Étranger'&&o===0&&!ms.includes(19)&&!ms.includes(45)&&d!==69)ms[0]=19
+ const outs=list('Profane'),town=list('Médium')
+ if(category(wanted)==='Profane'&&o===0&&!ms.includes(19)&&!ms.includes(45)&&d!==69)ms[0]=19
  const delta=(ms.includes(19)?2:0)+(d===69?1:d===68?-1:0)
- const change=ms.includes(45)?(o+delta<=0||category(wanted)==='Étranger'&&o+delta===1?1:-1):0
- o=Math.min(t+o-1,Math.max(category(wanted)==='Étranger'?1:0,o+delta+change))
+ const change=ms.includes(45)?(o+delta<=0||category(wanted)==='Profane'&&o+delta===1?1:-1):0
+ o=Math.min(t+o-1,Math.max(category(wanted)==='Profane'?1:0,o+delta+change))
  t=a.length-m-o-1
  if(guided){
  const priority:number[]=[]
@@ -428,11 +428,11 @@ function dealMix(g:G){
  const boss=a.find(demon)!,helpers=a.filter(sb),lun=a.find(p=>p.role===41)
  const bluffs=()=>mix(pool.filter(id=>isGood(id)&&!a.some(p=>p.role===id||p.shown===id))).slice(0,3).map(i=>roles[i]).join(', ')
  if(a.length>=7){
- for(const p of helpers)p.notes.push('Démon · '+boss.name+'. Autres Sbires · '+(helpers.filter(q=>q!==p).map(q=>q.name).join(', ')||'aucun'))
- boss.notes.push('Sbires · '+helpers.map(q=>q.name).join(', ')+'. Rôles absents de la partie · '+bluffs())
- if(lun)lun.notes.push('Sbires · '+mix(a.filter(q=>q!==lun)).slice(0,m).map(q=>q.name).join(', ')+'. Rôles absents de la partie · '+bluffs())
+ for(const p of helpers)p.notes.push('Geôlier · '+boss.name+'. Autres Adeptes · '+(helpers.filter(q=>q!==p).map(q=>q.name).join(', ')||'aucun'))
+ boss.notes.push('Adeptes · '+helpers.map(q=>q.name).join(', ')+'. Rôles absents de la partie · '+bluffs())
+ if(lun)lun.notes.push('Adeptes · '+mix(a.filter(q=>q!==lun)).slice(0,m).map(q=>q.name).join(', ')+'. Rôles absents de la partie · '+bluffs())
  }
- if(lun)boss.notes.push('Lunatique · '+lun.name)
+ if(lun)boss.notes.push('Faux revenant · '+lun.name)
  night(g)
 }
 function result(g:G){
@@ -440,12 +440,12 @@ function result(g:G){
  if(g.phase==='Épilogue')return true
  if(e.final)return false
  if(!a.some(p=>demon(p)&&lives(p))){
- if(!a.some(p=>works(g,p,67)&&a[p.extra.twin??-1]?.alive))win(g,false,'Le Démon est mort.')
+ if(!a.some(p=>works(g,p,67)&&a[p.extra.twin??-1]?.alive))win(g,false,'Le Geôlier est mort.')
  }else if(a.filter(lives).length<=2)win(g,true,'Il ne reste que deux survivants.')
  return g.phase==='Épilogue'
 }
 function transform(g:G,p:P,id:number,team=good(p)){
- p.role=id;p.shown=id===14?pick(available(g.mask).filter(i=>category(i)==='Villageois')):id
+ p.role=id;p.shown=id===14?pick(available(g.mask).filter(i=>category(i)==='Médium')):id
  p.extra={good:team};p.shot=p.virgin=false
  note(g,p,'Nouveau rôle · '+roles[p.shown]+' · '+(team?'Bien':'Mal'))
 }
@@ -473,7 +473,7 @@ function dieMix(g:G,p:P,self=false,force=false){
 function endMix(g:G,v?:P){
  const a=g.players,e=g.ext!
  if(e.delayed)return
- if(e.final){win(g,!!v&&good(v),'Dernier jour du Stratège.');return}
+ if(e.final){win(g,!!v&&good(v),'Dernier jour du Dernier recours.');return}
  if(v){
  const saved=lives(v)&&survives(g,v,true)
  g.news.push(v.name+(saved?' survit à son exécution.':v.alive?' est exécuté.':' est exécuté mais était déjà mort.'))
@@ -482,14 +482,14 @@ function endMix(g:G,v?:P){
  const saint=works(g,v,16),was=v.alive
  kill(g,v)
  if(was)g.executed=a.indexOf(v)
- if(saint){win(g,true,'Le Saint meurt par exécution.');return}
+ if(saint){win(g,true,'Le Maître des deux clefs meurt par exécution.');return}
  if(sb(v)){const bard=a.find(p=>works(g,p,38));if(bard)for(const p of a)if(p!==bard)p.extra.drunk=g.turn+1}
  if(demon(v)&&!a.some(p=>lives(p)&&demon(p))&&a.some(p=>works(g,p,47)))e.final=g.turn+1
  }
  }else{
  g.news.push('Aucune exécution.')
- if(alive(g).length===3&&a.some(p=>works(g,p,12))){win(g,false,'Le Maire sauve le village.');return}
- if(a.some(p=>works(g,p,70))){win(g,true,'Aucune exécution sous le Vortox.');return}
+ if(alive(g).length===3&&a.some(p=>works(g,p,12))){win(g,false,'Le Régent du cercle sauve le cercle.');return}
+ if(a.some(p=>works(g,p,70))){win(g,true,'Aucune exécution sous le Calice du mensonge.');return}
  }
  if(result(g))return
  if(a.some(p=>p.extra.publicChoice)){e.delayed=true;phase(g,'Discussion',0,'Une dernière désignation est attendue.');return}
@@ -517,17 +517,17 @@ function nightPrompt(g:G,p:P):Prompt|undefined{
  if(e.queue[0]!==i)return
  const all=ids(a.length),living=all.filter(j=>a[j].alive),others=all.filter(j=>j!==i),dead=all.filter(j=>!a[j].alive)
  const ask=(title:string,n=1,people=all,options:string[]=[],optional=false)=>prompt(g,p,'n'+r,title,n,people,options,optional)
- if(e.barber&&demon(p)&&lives(p))return prompt(g,p,'barber','Barbier · échanger les rôles',2,all.filter(j=>j===i||!demon(a[j])),[],true)
+ if(e.barber&&demon(p)&&lives(p))return prompt(g,p,'barber','Permutateur · échanger les rôles',2,all.filter(j=>j===i||!demon(a[j])),[],true)
  if(r===8&&e.nightDead.includes(i)&&!p.targets.length)return ask('Dernier regard')
  if(!lives(p)&&!p.extra.kept)return
  if(p.extra.used&&[36,39,46,55,56].includes(r))return
  if([7,32,34,35,39,45,46,66].includes(r)&&first)return
- if(category(r)==='Démon'){
+ if(category(r)==='Geôlier'){
  if(i===e.ban||first&&r!==48||r===49&&e.dayDeath)return
  return ask(r===50&&!p.extra.charged?'Attaquer ou préparer une triple attaque':r===48?'Empoisonner':'Choisir les victimes',r===51?2:r===50&&p.extra.charged?3:1,all,[],r===50&&!p.extra.charged)
  }
  switch(r){
- case 5:return ask('Chercher le Démon',2)
+ case 5:return ask('Chercher le Geôlier',2)
  case 7:return ask('Protéger',1,others)
  case 13:return ask('Choisir son maître',1,others)
  case 17:return ask('Empoisonner')
@@ -540,7 +540,7 @@ function nightPrompt(g:G,p:P):Prompt|undefined{
  case 36:return ask('Enivrer un rôle',0,[],roleNames(g),true)
  case 39:if(dead.length)return ask('Ressusciter',1,dead,[],true);return
  case 44:return ask('Protéger de l’exécution',1,living.filter(j=>j!==p.extra.last))
- case 45:if(e.outDeath)return ask('Venger un Étranger');return
+ case 45:if(e.outDeath)return ask('Venger un Profane');return
  case 46:return ask('Assassiner',1,all,[],true)
  case 53:return ask('Charmer',1,living)
  case 55:return ask('Emprunter un pouvoir',0,[],available(g.mask).filter(id=>isGood(id)&&id!==55).map(id=>roles[id]),true)
@@ -575,7 +575,7 @@ function strike(g:G,p:P,y:P,force=false){
  y.extra.kept=true
  const q=pick(neighbors(g,y));if(q)y.extra.source=a.indexOf(q)
  }
- if(sage)note(g,y,'Démon · '+mix([p.name,pick(a.filter(z=>z!==p&&z!==y)).name]).join(' ou '))
+ if(sage)note(g,y,'Geôlier · '+mix([p.name,pick(a.filter(z=>z!==p&&z!==y)).name]).join(' ou '))
  if(shownPower(y)===8){y.targets=[];e.queue.unshift(j)}
  for(const z of a)if(byDemon&&works(g,z,31)&&z.extra.child===j&&!survives(g,z))kill(g,z)
 }
@@ -594,7 +594,7 @@ function actNight(g:G,p:P,pr:Prompt,targets:number[],option:string,skip:boolean)
  if(y)note(g,p,'Choix · '+targets.map(t=>a[t].name).join(', ')+(option?' · '+option:''))
  if(p.role===41){
  const boss=a.find(q=>demon(q)&&lives(q))
- if(boss)note(g,boss,'Cibles du Lunatique · '+targets.map(t=>a[t].name).join(', '))
+ if(boss)note(g,boss,'Cibles du Faux revenant · '+targets.map(t=>a[t].name).join(', '))
  p.extra.charged=false;return
  }
  const goon=targets.map(j=>a[j]).find(q=>works(g,q,40))
@@ -613,7 +613,7 @@ function actNight(g:G,p:P,pr:Prompt,targets:number[],option:string,skip:boolean)
  case 13:g.master=j;break
  case 17:g.poison=j;break
  case 30:(y!==p&&townie(y)?y:p).extra.drunk=g.turn;break
- case 32:if(demon(y)){e.ban=j;note(g,y,'Exorciste · '+p.name)}break
+ case 32:if(demon(y)){e.ban=j;note(g,y,'Sceau du silence · '+p.name)}break
  case 34:if(y.role!==id)strike(g,p,p);break
  case 35:e.inn=targets;pick([y,z]).extra.drunk=g.turn;break
  case 36:for(const q of a)if(q.role===id)q.extra.drunk=g.turn+2;break
@@ -678,7 +678,7 @@ function mixInfo(g:G){
  const yes=(b:boolean)=>(ok?b:!b)?'Oui':'Non'
  const others=a.filter(q=>q!==p)
  if(first&&r<=2){
- const cat=['Villageois','Étranger','Sbire'][r],group=others.filter(q=>category(q.role)===cat)
+ const cat=['Médium','Profane','Adepte'][r],group=others.filter(q=>category(q.role)===cat)
  if(!group.length&&ok)say('Aucun '+cat+' en jeu.')
  else{
  const q=pick(group)||pick(others),t=pick(others.filter(x=>x!==q))
@@ -688,23 +688,23 @@ function mixInfo(g:G){
  }
  if(first&&r===3)say('Paires maléfiques · '+num(a.filter((q,j)=>!good(q)&&!good(a[(j+1)%a.length])).length,a.length))
  if(r===4){const h=live.indexOf(p);say('Voisins maléfiques · '+num([live[(h+1)%live.length],live[(h+live.length-1)%live.length]].filter(q=>!good(q)).length,2))}
- if(r===5&&y&&z)say('Démon parmi tes cibles ? '+yes(p.targets.some(t=>demon(a[t])||t===g.red)))
+ if(r===5&&y&&z)say('Geôlier parmi tes cibles ? '+yes(p.targets.some(t=>demon(a[t])||t===g.red)))
  if(r===6&&g.executed>=0){const id=a[g.executed].role;say('Mort par exécution · '+roles[ok?id:pick(pool.filter(l=>l!==id))])}
- if(r===18)say('Grimoire · '+a.map(q=>q.name+' · '+roles[ok?q.role:pick(pool)]+(q.alive?'':' †')+(ok&&!healthy(g,q)?' (affaibli)':'')).join(' / '))
- if(r===25&&first&&boss){const d=a.indexOf(boss);say('Distance Démon / Sbire · '+num(Math.min(...a.map((q,t)=>sb(q)?Math.min(Math.abs(t-d),a.length-Math.abs(t-d)):a.length)),a.length))}
+ if(r===18)say('Registre · '+a.map(q=>q.name+' · '+roles[ok?q.role:pick(pool)]+(q.alive?'':' †')+(ok&&!healthy(g,q)?' (affaibli)':'')).join(' / '))
+ if(r===25&&first&&boss){const d=a.indexOf(boss);say('Distance Geôlier / Adepte · '+num(Math.min(...a.map((q,t)=>sb(q)?Math.min(Math.abs(t-d),a.length-Math.abs(t-d)):a.length)),a.length))}
  if(r===26&&y)say(y.name+' · '+mix([true,false].map(b=>roles[ok&&isGood(y.role)===b?y.role:pick(pool.filter(l=>isGood(l)===b&&l!==y.role))])).join(' ou '))
  if(!first&&r===27)say('Morts du Mal · '+num(a.filter(q=>!q.alive&&!good(q)).length,a.length-live.length))
- if(!first&&r===28)say('Un Sbire a nommé ? '+yes(g.minionNom))
- if(!first&&r===29)say('Un Démon a voté ? '+yes(g.demonVote))
+ if(!first&&r===28)say('Un Adepte a nommé ? '+yes(g.minionNom))
+ if(!first&&r===29)say('Un Geôlier a voté ? '+yes(g.demonVote))
  if(r===31&&p.extra.child===undefined){
  const child=pick(others.filter(good))||pick(others);p.extra.child=a.indexOf(child)
  say('Petit-enfant · '+child.name+' · '+roles[ok?child.role:pick(pool.filter(l=>l!==child.role&&isGood(l)))])
  }
- if(r===45&&first)say('Étrangers · '+(a.filter(outsider).map(q=>roles[q.role]).join(', ')||'aucun'))
+ if(r===45&&first)say('Profanes · '+(a.filter(outsider).map(q=>roles[q.role]).join(', ')||'aucun'))
  if(r===57&&p.extra.guesses!==undefined){say('Prédictions exactes · '+num(p.extra.guesses,5));delete p.extra.guesses}
  if(r===67&&p.extra.twin===undefined){
  const q=pick(others.filter(q=>good(q)!==good(p)))
- if(q){p.extra.twin=a.indexOf(q);say('Jumeau · '+q.name+' · '+roles[q.role]);note(g,q,'Jumeau maléfique · '+p.name)}
+ if(q){p.extra.twin=a.indexOf(q);say('Jumeau · '+q.name+' · '+roles[q.role]);note(g,q,'Double hostile · '+p.name)}
  }
  }
  for(const p of live){
@@ -722,12 +722,12 @@ function actions(g:G,p:P):Prompt[]{
  const a=g.players,r=shownPower(p),all=ids(a.length),out:Prompt[]=[]
  if(p.extra.publicChoice)return [prompt(g,p,'last','Désignation publique obligatoire',1,all.filter(j=>a[j].alive))]
  if(!p.alive||g.ext!.delayed)return []
- const facts=['est du Mal','est le Démon','est un Sbire','est un Étranger','est un Villageois']
- if(r===54&&p.extra.seen!==g.turn)out.push(prompt(g,p,'savant','Consulter le Conteur'))
+ const facts=['est du Mal','est le Geôlier','est un Adepte','est un Profane','est un Médium']
+ if(r===54&&p.extra.seen!==g.turn)out.push(prompt(g,p,'savant','Consulter le Cercle'))
  if(r===58&&!p.extra.used)out.push(prompt(g,p,'artist','Question privée · cette personne…',1,all,facts))
- if(available(g.mask).includes(37)&&p.extra.acted!==g.turn)out.push(prompt(g,p,'gossip','Commère · déclaration publique ou bluff',1,all,facts))
- if(available(g.mask).includes(57)&&g.turn===1&&(p.extra.guessCount||0)<5)out.push(prompt(g,p,'guess','Jongleur · prédiction publique ou bluff',1,all,roleNames(g)))
- if((r===60||p.extra.insane!==undefined)&&p.extra.notice!==g.turn)out.push(prompt(g,p,'mad',r===60?'Signaler avoir prétendu être Étranger':'Signaler le non-respect du rôle imposé'))
+ if(available(g.mask).includes(37)&&p.extra.acted!==g.turn)out.push(prompt(g,p,'gossip','Porte-Parole des morts · déclaration publique ou bluff',1,all,facts))
+ if(available(g.mask).includes(57)&&g.turn===1&&(p.extra.guessCount||0)<5)out.push(prompt(g,p,'guess','Devineur de noms · prédiction publique ou bluff',1,all,roleNames(g)))
+ if((r===60||p.extra.insane!==undefined)&&p.extra.notice!==g.turn)out.push(prompt(g,p,'mad',r===60?'Signaler avoir prétendu être Profane':'Signaler le non-respect du rôle imposé'))
  return out
 }
 function executeMix(g:G,p:P,value:string){
@@ -741,13 +741,13 @@ function executeMix(g:G,p:P,value:string){
  switch(pr.id){
  case 'last':
  g.news.push(p.name+' désigne '+y.name+'.')
- if(p.extra.publicChoice===62&&!good(y))win(g,good(p),'Le Maladroit a choisi le Mal.')
+ if(p.extra.publicChoice===62&&!good(y))win(g,good(p),'Le Vœu fatal a choisi le Mal.')
  if(p.extra.publicChoice===42&&good(y))e.moon.push(t[0])
  delete p.extra.publicChoice;break
  case 'artist':p.extra.used=true;note(g,p,y.name+' '+option+' ? '+((ok&&!vort?fact:!fact)?'Oui':'Non'));break
  case 'savant':{
  const pair=mix(a).slice(0,2)
- note(g,p,'Savant · '+mix(pair.map((q,j)=>q.name+((good(q)===(ok&&!vort&&j===0))?' est du Bien':' est du Mal'))).join(' / '))
+ note(g,p,'Double Verre · '+mix(pair.map((q,j)=>q.name+((good(q)===(ok&&!vort&&j===0))?' est du Bien':' est du Mal'))).join(' / '))
  p.extra.seen=g.turn;break
  }
  case 'gossip':p.extra.acted=g.turn;g.news.push(p.name+' déclare que '+y.name+' '+option+'.');if(r===37&&ok&&fact)e.gossip=true;break

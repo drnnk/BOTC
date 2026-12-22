@@ -15,15 +15,15 @@ function voteend(){now+=90000;return call()}
 function pass(){const prev=g.step;for(let i=0;i<a.length&&prev===g.step;i++)call(i,'pass','yes')}
 function msg(i){return a[i].notes.join(' ')}
 function role(i,fn){test(roles[i],fn)}
-role(0,()=>{board([0,11,13,19,21]);resolve({2:[1]});assert.match(msg(0),/P1/);assert.match(msg(0),/Soldat/)})
-role(1,()=>{board([1,0,3,19,21]);resolve();assert.match(msg(0),/Aucun Étranger/);board([1,0,14,19,21]);a[2].shown=11;resolve();assert.match(msg(0),/Ivrogne/)})
-role(2,()=>{board([2,0,3,19,21]);resolve();assert.match(msg(0),/Baron/);assert.match(msg(0),/P3/)})
+role(0,()=>{board([0,11,13,19,21]);resolve({2:[1]});assert.match(msg(0),/P1/);assert.match(msg(0),/Duelliste du seuil/)})
+role(1,()=>{board([1,0,3,19,21]);resolve();assert.match(msg(0),/Aucun Profane/);board([1,0,14,19,21]);a[2].shown=11;resolve();assert.match(msg(0),/Égaré/)})
+role(2,()=>{board([2,0,3,19,21]);resolve();assert.match(msg(0),/Globe noir/);assert.match(msg(0),/P3/)})
 role(3,()=>{board([21,19,3,4,0,20]);resolve();assert.match(msg(2),/: 2$/)})
 role(4,()=>{board([4,0,19,21,6,7],2);a[5].alive=false;resolve({3:[1]});assert.match(msg(0),/: 1$/)})
 role(5,()=>{board([5,3,11,19,21]);g.red=2;assert(call().choices.includes(0));for(const v of ['0','0,0','1,6','1,2,3'])assert.throws(()=>call(0,'select',v));call(0,'select','0,1');assert.match(msg(0),/Non$/);board([5,11,3,20,21],2);resolve({4:[4]});assert.equal(a[3].role,21);call(0,'select','0,4');assert.match(msg(0),/Oui$/)})
-role(6,()=>{board([6,14,11,19,21],2);a[1].alive=false;a[1].shown=4;g.executed=1;resolve({4:[2]});assert.match(msg(0),/Ivrogne/);board([6,3,11,19,21],2);resolve({4:[1]});assert.equal(msg(0),'')})
+role(6,()=>{board([6,14,11,19,21],2);a[1].alive=false;a[1].shown=4;g.executed=1;resolve({4:[2]});assert.match(msg(0),/Égaré/);board([6,3,11,19,21],2);resolve({4:[1]});assert.equal(msg(0),'')})
 role(7,()=>{board([7,3,11,19,21]);assert.deepEqual(call().choices,[]);board([7,3,11,19,21],2);assert(!call().choices.includes(0));resolve({0:[4],4:[4]});assert(a[4].alive)})
-role(8,()=>{board([8,3,11,19,21],2);a[1].alive=false;resolve({4:[0]});assert.equal(g.phase,'Dernier regard');call(0,'select',1);assert.match(msg(0),/Chef/)})
+role(8,()=>{board([8,3,11,19,21],2);a[1].alive=false;resolve({4:[0]});assert.equal(g.phase,'Dernier regard');call(0,'select',1);assert.match(msg(0),/Relieur des âmes/)})
 role(9,()=>{board([9,0,3,17,21]);g.phase='Nominations';call(1,'nom',0);assert(!a[1].alive);board([9,0,3,17,21]);g.phase='Nominations';g.poison=0;call(1,'nom',0);assert(a[1].alive&&a[0].virgin)})
 role(10,()=>{board([10,0,3,17,21]);g.phase='Nominations';call(1,'nom',3);pass();assert.equal(g.phase,'Vote');call(0,'shot',4);assert(!a[4].alive);board([10,0,3,17,21]);g.phase='Discussion';g.poison=0;call(0,'shot',4);g.poison=-1;call(0,'shot',4);assert(a[4].alive&&a[0].shot)})
 role(11,()=>{board([11,0,3,17,21],2);resolve({3:[1],4:[0]});assert(a[0].alive);board([11,0,3,17,21],2);resolve({3:[0],4:[0]});assert(!a[0].alive)})
@@ -33,7 +33,7 @@ role(14,()=>{board([14,9,3,19,21]);a[0].shown=10;assert.equal(call().me.role,10)
 role(15,()=>{board([10,15,6,19,21]);g.phase='Discussion';let random=crypto.getRandomValues;try{crypto.getRandomValues=x=>x.fill(0);call(0,'shot',1);assert(!a[1].alive);assert.equal(g.phase,'Discussion')}finally{crypto.getRandomValues=random}})
 role(16,()=>{for(const bad of [false,true]){board([16,1,3,17,21]);g.phase='Nominations';g.block=0;if(bad)g.poison=0;pass();assert.equal(g.phase,bad?'Nuit':'Épilogue')}})
 role(17,()=>{for(const target of [3,4]){board([4,0,3,17,21],2);resolve({3:[0],4:[target]});assert.equal(g.poison,-1)}board([4,0,3,17,21],2);resolve({3:[4],4:[0]});assert(a[0].alive)})
-role(18,()=>{board([18,9,13,3,21]);resolve({2:[3]});assert.match(msg(0),/P3 : Chef .maître./)})
+role(18,()=>{board([18,9,13,3,21]);resolve({2:[3]});assert.match(msg(0),/P3 : Relieur des âmes .maître./)})
 role(19,()=>{g=game(true);call(0,'join','Moi');call(0,'practice',19);call(0,'ready');assert.equal(g.players.filter(x=>x.role>=13&&x.role<=16).length,2)})
 role(20,()=>{for(const [size,poison,heir] of [[5,false,true],[4,false,false],[5,true,false]]){board([10,0,3,20,21]);if(size===4)a[1].alive=false;if(poison)g.poison=3;g.phase='Discussion';call(0,'shot',4);assert.equal(a[3].role===21,heir)}})
 role(21,()=>{board([0,1,3,19,21]);assert(!call(4).choices.length);board([0,1,3,19,21],2);a[1].alive=false;resolve({4:[1]});assert.equal(g.dead,-1);board([0,1,3,19,21],2);resolve({4:[4]});assert.equal(a[3].role,21)})
@@ -71,7 +71,7 @@ test('Démo : abstention et dernière voix',()=>{
  demoVote(true);a[0].ghost=false;assert(call(0,'ballot','yes').notice)
  assert.equal(call(0,'ballot','no').phase,'Nominations');assert(!a[0].hand)
 })
-test('Démo : le Majordome doit suivre son maître',()=>{
+test('Démo : le Porte-Clef doit suivre son maître',()=>{
  demoVote();a[0].role=a[0].shown=13;g.master=1;a[1].hand=false
  assert(call(0,'ballot','yes').notice);assert.equal(g.phase,'Vote')
  assert.equal(call(0,'ballot','no').phase,'Nominations')
@@ -109,16 +109,16 @@ test('Choix des éditions, répartition, rôles absents privés',()=>{
  }
  }
 })
-test('Bouffon, Dame du thé et Pacifiste',()=>{
+test('Miraculé, Gardien du cordon et Médaillon de grâce',()=>{
  board([22,23,2,19,21],2);g.mask=1;resolve({4:[0]})
  assert(a[0].alive&&!g.foolUsed)
  a[1].alive=false;g.phase='Nuit';g.late=false;resolve({4:[0]});assert(a[0].alive&&g.foolUsed)
  g.phase='Nuit';g.late=false;resolve({4:[0]});assert(!a[0].alive)
  board([24,2,3,19,21]);g.phase='Nominations';g.block=4;pass();assert(!a[4].alive)
 })
-test('Horloger, Rêveur, Oracle, Crieur public et Fleuriste',()=>{
+test('Pendule vivant, Lecteur de reflets, Compteur de tombes, Jeton témoin et Bâton des suffrages',()=>{
  board([25,26,27,28,29,19,21]);g.mask=2;assert(!call(1).choices.includes(1))
- resolve({1:[6]});assert(msg(0).endsWith('1'));assert(msg(1).includes('Diablotin'))
+ resolve({1:[6]});assert(msg(0).endsWith('1'));assert(msg(1).includes('Masque cornu'))
  g.phase='Nominations';call(5,'nom',5);pass();for(let i=0;i<7;i++)call(i,'hand')
  voteend();pass();resolve({6:[0]});call(1,'select',2)
  assert(msg(2).endsWith('1'));assert(msg(3).endsWith('Oui'));assert(msg(4).endsWith('Oui'))
@@ -128,7 +128,7 @@ test('Carte des votes de 5 à 15 places, étiquettes hors des jetons',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
  const {VoteMap}=require('../app/VoteMap.tsx')
  for(let n=5;n<=15;n++){
- const roster=Array.from({length:n},(_,i)=>({name:'Voyageur'+i}))
+ const roster=Array.from({length:n},(_,i)=>({name:'Passager'+i}))
  const html=renderToStaticMarkup(React.createElement(VoteMap,{roster,votes:[{day:1,target:0,voters:roster.map((_,j)=>j)}]}))
  const dots=[...html.matchAll(/<circle cx="([^"]+)" cy="([^"]+)"/g)]
  const boxes=[]
@@ -142,7 +142,7 @@ test('Carte des votes de 5 à 15 places, étiquettes hors des jetons',()=>{
  }
 })
 
-test('Annonce du matin publique, cible du Diablotin privée',()=>{
+test('Annonce du matin publique, cible du Masque cornu privée',()=>{
  for(const r of [0,11]){
  board([r,1,3,19,21],2)
  resolve({4:[0]})
@@ -272,69 +272,69 @@ function act(i,targets=[],option='',skip=false){
  assert(pr,roles[a[i].role]+' '+g.phase)
  call(i,'action',JSON.stringify({id:pr.id,targets,option,skip}))
 }
-test('Po : charge, trois victimes et protection du Soldat',()=>{
+test('Puits des trois soifs : charge, trois victimes et protection du Duelliste du seuil',()=>{
  setupMix([50,11,0,1,2,3,19]);pass();act(0,[],'',true);pass();pass();pass()
  assert.equal(call(0).actions[0].count,3);act(0,[1,2,3]);assert(a[1].alive&&!a[2].alive&&!a[3].alive)
  pass();assert(call().morning.includes('P2, P3'))
 })
-test('Pukka : poison puis mort différée',()=>{
+test('Créancier des morts : poison puis mort différée',()=>{
  setupMix([48,11,0,1,2,3,19]);pass();act(0,[1]);assert(a[1].alive)
  pass();pass();pass();act(0,[2]);assert(!a[1].alive&&a[2].alive)
 })
-test('Exorciste : le Démon ne joue pas et apprend la cible',()=>{
- setupMix([21,32,0,1,19]);pass();act(1,[0]);assert.equal(g.phase,'Réveil');assert(msg(0).includes('Exorciste'))
+test('Sceau du silence : le Geôlier ne joue pas et apprend la cible',()=>{
+ setupMix([21,32,0,1,19]);pass();act(1,[0]);assert.equal(g.phase,'Réveil');assert(msg(0).includes('Sceau du silence'))
  pass();pass();pass();assert(!call(1).actions[0].people.includes(0))
 })
-test('Fang Gu : saut sur un Étranger',()=>{
+test('Possesseur : saut sur un Profane',()=>{
  setupMix([69,16,0,1,19]);pass();act(0,[1]);assert(!a[0].alive&&a[1].alive&&a[1].role===69);assert(!call(1).me.good)
 })
-test('Zombuul : survit à la première exécution puis meurt à la seconde',()=>{
+test('Faux défunt : survit à la première exécution puis meurt à la seconde',()=>{
  setupMix([49,0,1,2,19]);g.block=0;pass();assert(!a[0].alive&&a[0].extra.hidden)
  pass();pass();g.block=0;pass();assert.equal(g.phase,'Épilogue')
 })
-test('Vortox et Stratège : victoires différées',()=>{
+test('Calice du mensonge et Dernier recours : victoires différées',()=>{
  setupMix([70,0,1,2,19]);pass();assert.equal(g.phase,'Épilogue')
  setupMix([21,0,1,2,47]);g.block=0;pass();assert.equal(g.phase,'Réveil');pass();pass();g.block=2;pass();assert.equal(g.phase,'Épilogue');assert(g.news.at(-1).includes('Mal'))
 })
-test('Grand-mère et Sage : conséquences de l’attaque du Démon',()=>{
+test('Frère de sang et Miroir brisé : conséquences de l’attaque du Geôlier',()=>{
  setupMix([21,31,59,1,19,3,4]);a[1].extra.child=2;pass();act(0,[2]);assert(!a[1].alive&&!a[2].alive);assert(msg(2).includes('P0'))
 })
-test('Assassin traverse une protection, Professeur ressuscite',()=>{
+test('Venin absolu traverse une protection, Rappelé ressuscite',()=>{
  setupMix([21,46,39,11,0,1,2]);pass();act(0,[3]);act(1,[3]);assert(!a[3].alive);act(2,[3]);assert(a[3].alive)
 })
-test('Sorcière et nomination',()=>{
+test('Jeteur de sorts et nomination',()=>{
  setupMix([21,65,11,0,1]);pass();act(1,[3]);act(0,[2]);pass();pass();call(3,'nom',4);assert(!a[3].alive)
 })
 
-test('Charmeur prend le rôle et le camp du Démon',()=>{
+test('Charmeur prend le rôle et le camp du Geôlier',()=>{
  setupMix([21,53,11,0,19]);pass();act(1,[0]);assert.equal(a[1].role,21);assert(!call(1).me.good&&call(0).me.good&&a[0].extra.permanent);act(1,[2])
 })
-test('Mégère : rôle absent seulement, camp conservé',()=>{
+test('Façonneur de visages : rôle absent seulement, camp conservé',()=>{
  setupMix([21,66,2,0,19]);pass();act(1,[2],roles[44]);assert.equal(a[2].role,44);assert(call(2).me.good)
 })
-test('Vigormortis garde un Sbire actif et empoisonne un voisin',()=>{
+test('Médaillon maudit garde un Adepte actif et empoisonne un voisin',()=>{
  setupMix([68,65,2,0,1]);pass();act(1,[3]);act(0,[1]);assert(!a[1].alive&&a[1].extra.kept);assert([2,4].includes(a[1].extra.source))
  pass();pass();pass();assert.equal(call(1).actions[0].id,'n65')
 })
-test('Lunatique croit être Démon, véritable Démon averti',()=>{
- setupMix([21,41,11,0,19]);a[1].shown=21;pass();act(1,[3]);assert(msg(0).includes('Lunatique'));assert(a[3].alive);act(0,[2])
+test('Faux revenant croit être Geôlier, véritable Geôlier averti',()=>{
+ setupMix([21,41,11,0,19]);a[1].shown=21;pass();act(1,[3]);assert(msg(0).includes('Faux revenant'));assert(a[3].alive);act(0,[2])
 })
-test('Homme de main : seule la première cible change son camp',()=>{
+test('Réceptacle : seule la première cible change son camp',()=>{
  setupMix([21,40,0,1,19]);pass();act(0,[1]);assert(!call(1).me.good&&a[1].alive)
 })
-test('Parieur et Femme de chambre : réveils, mort et deux choix distincts',()=>{
+test('Parieur des limbes et Guetteur des transes : réveils, mort et deux choix distincts',()=>{
  setupMix([21,34,33,11,19]);pass();act(1,[0],roles[11]);act(0,[3]);assert(!a[1].alive);assert(!call(2).actions[0].people.includes(1));act(2,[0,3]);assert(msg(2).includes('Réveils · 1'))
 })
-test('Avocat et Ménestrel à l’exécution',()=>{
+test('Avocat et Coupe du deuil à l’exécution',()=>{
  setupMix([21,44,38,11,19]);pass();act(1,[0]);act(0,[3]);pass();pass();g.block=0;pass();assert(a[0].alive);act(1,[3]);act(0,[3]);pass();pass();g.block=4;pass();assert.equal(a[0].extra.drunk,g.turn)
 })
-test('Barbier et Shabaloth : deux attaques puis échange',()=>{
+test('Permutateur et Dévoreur de liens : deux attaques puis échange',()=>{
  setupMix([51,61,3,11,19,0,1]);pass();act(0,[1,2]);assert.equal(call(0).actions[0].count,2);act(0,[5,6]);assert.equal(a[5].role,1);assert(!a[1].alive&&!a[2].alive)
 })
-test('Jumeau maléfique : victoire du Bien suspendue',()=>{
+test('Double hostile : victoire du Bien suspendue',()=>{
  setupMix([21,67,0,1,2]);a[1].extra.twin=2;g.block=0;pass();assert.equal(g.phase,'Réveil');pass();pass();g.block=2;pass();assert(g.news.at(-1).includes('Mal'))
 })
-test('Enfant de la lune et Maladroit : désignation après exécution',()=>{
+test('Calice funèbre et Vœu fatal : désignation après exécution',()=>{
  for(const r of [42,62]){
  setupMix([21,r,0,1,2,19]);g.block=1;pass();assert.equal(call(1).actions[0].id,'last');act(1,[r===42?2:0])
  if(r===42){act(0,[3]);assert(!a[2].alive)}else assert.equal(g.phase,'Épilogue')
@@ -355,7 +355,7 @@ test('Difficulté : 72 pouvoirs classés, 4 niveaux et tirages de 5 à 15',()=>{
  for(let i=0;i<n;i++)call(i,'ready')
  assert.equal(new Set(a.map(p=>p.role)).size,n)
  assert(a.every(p=>pool.includes(p.role)&&pool.includes(p.shown)))
- assert.equal(a.filter(p=>mixed.category(p.role)==='Démon').length,1)
+ assert.equal(a.filter(p=>mixed.category(p.role)==='Geôlier').length,1)
  if(index===1){
  assert.equal(pool.length,32)
  assert(a.some(p=>mixed.intermediate.includes(p.role)))
@@ -418,17 +418,17 @@ test('Test PC : 5 à 15 sièges humains indépendants et vote manuel',()=>{
  }
 })
 
-test('Les 72 pouvoirs proposent leur texte anglais et leur traduction',()=>{
+test('Les 72 pouvoirs proposent une identité unique dans le cercle',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
  const {Power}=require('../app/RoleGuide.tsx'),{powers}=require('../lib/script.ts')
  assert.equal(powers.length,72)
  assert.equal(new Set(powers.map(x=>x.name)).size,72)
- assert.equal(powers[2].en,'You start knowing that 1 of 2 players is a particular Minion.')
+
  for(const [i,p] of powers.entries()){
-  assert.equal(p.book,i<22?'TB':i<25||i>=30&&i<52?'BMR':'SV')
+
   const html=renderToStaticMarkup(React.createElement(Power,{i}))
-  assert(html.includes(p.fr)&&html.includes(p.en.replaceAll('&','&amp;')),roles[i])
-  assert.equal(html.includes('Sauf la première nuit.'),p.en.includes('*'))
+  assert(html.includes(p.fr),roles[i])
+
  }
 })
 
@@ -466,7 +466,7 @@ test('Salon : libération, concurrence, confirmations et taille de la table',()=
  move(1,'leave','');assert.equal(t.players.length,4)
 })
 
-test('Fiche des Voyageurs et jetons de vie publics',()=>{
+test('Fiche des Passagers et jetons de vie publics',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
  const {TravellerSheet,TownSquare}=require('../app/Seating.tsx')
  const expected=['3011','3111','5011','5111','5211','7021','7121','7221','9031','9131','9231']
@@ -481,15 +481,10 @@ test('Fiche des Voyageurs et jetons de vie publics',()=>{
  assert(!html.includes('secret'))
  assert(html.includes('P0 · Mort, plus de voix')&&html.includes('P1 · Mort, une voix')&&html.includes('P2 · Vivant'))
 })
-test('Six livrets et liens directs vers les pages des 72 pouvoirs',()=>{
+test('Chaque carte présente son propre texte sans lien externe',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
- const {Rulebooks}=require('../app/Rulebooks.tsx'),{Power}=require('../app/RoleGuide.tsx')
- const list=renderToStaticMarkup(React.createElement(Rulebooks))
- assert.equal((list.match(/\.pdf"/g)||[]).length,6)
- for(const [i,p] of mixed.powers.entries()){
-  assert(list.includes('/regles/'+p.book+'.pdf'))
-  assert(renderToStaticMarkup(React.createElement(Power,{i})).includes('/regles/'+p.book+'.pdf#page='+p.page))
- }
+ const {Power}=require('../app/RoleGuide.tsx')
+ for(let i=0;i<72;i++)assert.doesNotMatch(renderToStaticMarkup(React.createElement(Power,{i})),/href=|lang="en"/)
 })
 test('Guide de première partie : parcours, confidentialité et modes de vote',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
@@ -518,7 +513,7 @@ test('Guide de première partie : parcours, confidentialité et modes de vote',(
  assert(lesson('',s)[0].includes('Voir le résultat'))
  assert(renderToStaticMarkup(React.createElement(PrivateGuide,{state:s})).includes('Comment jouer ma carte'))
  const {Power}=require('../app/RoleGuide.tsx')
- assert(renderToStaticMarkup(React.createElement(Power,{i:s.me.role,privateCard:true})).includes('Empoisonneur'))
+ assert(renderToStaticMarkup(React.createElement(Power,{i:s.me.role,privateCard:true})).includes('Distillateur de brume'))
 })
 test('Les 72 exemples sont fictifs, accessibles dans les fiches et les cartes',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
