@@ -590,7 +590,7 @@ test('Simulateur : cinq tiroirs, départs, durées et rebonds distincts',()=>{
  const {drawerMotion}=require('../app/HoldCard.tsx')
  const timings=Array.from({length:5},(_,i)=>drawerMotion(i))
  for(const k of ['duration','delay','bounce'])assert.equal(new Set(timings.map(m=>m[k])).size,5)
- assert(timings.every(m=>m.delay+m.duration<800&&m.bounce<30))
+ assert(timings.every(m=>m.delay+m.duration<1250&&m.bounce<50))
 })
 test('Tiroir : rebond visible à l’ouverture comme au retour, position finale exacte',()=>{
  const {drawerFrames}=require('../app/HoldCard.tsx')

@@ -216,7 +216,7 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
 .cardSheet .sheetTools{display:flex;gap:8px;flex:none;padding-top:6px}
 .cardSheet .sheetTools button{margin:0;flex:1;font-size:15px;padding:8px 4px;min-height:44px}
 /* Le bas du tiroir reste plein quand il rebondit au-dessus de sa position. */
-.drawerMask.open .cardSheet{box-shadow:0 -4px 20px #0e05194d,0 32px 0 #211432}
+.drawerMask.open .cardSheet{box-shadow:0 -4px 20px #0e05194d,0 40px 0 16px #211432}
 
 /* Table réduite par défaut : toucher pour l'agrandir. */
 .stage .salon button.dialToggle{display:block;width:100%;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;min-height:0}

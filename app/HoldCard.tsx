@@ -40,22 +40,25 @@ export const drawerOpens=(position:number)=>position>0.5
 
 export function drawerMotion(seat:number){
  const i=seat%5
- return {duration:[640,700,610,670,650][i],delay:[0,24,51,72,100][i],bounce:[19,25,17,23,21][i]}
+ return {duration:[980,1050,930,1020,1000][i],delay:[0,95,45,180,130][i],bounce:[34,42,30,39,36][i],tilt:[.8,-1,.65,-.75,.9][i]}
 }
 
-// Positions in px from the open position. A drawer overshoots when it opens,
-// and hops on its rail when it falls shut. A longer travel gives a bigger hop.
-export function drawerFrames(from:number,to:number,bounce:number):Keyframe[]{
- const hop=bounce*Math.max(.55,Math.min(1,Math.abs(to-from)/300))
- const at=(y:number,offset:number,easing='ease-in-out',opacity=1)=>({transform:'translateY('+y.toFixed(1)+'px)',offset,easing,opacity})
+// Positions in px from the open position. The drawer is heavy and clumsy: slow to start,
+// carried past its stop by its own weight, then it sags and sways before it rests.
+// Falling shut, it lands with a thud and hops. A longer travel gives a bigger hop.
+export function drawerFrames(from:number,to:number,bounce:number,tilt=0):Keyframe[]{
+ const travel=Math.abs(to-from),force=Math.max(.65,Math.min(1,travel/300)),hop=bounce*force
+ const at=(y:number,offset:number,sway=0,easing='ease-in-out',opacity=1)=>({transform:'translateY('+y.toFixed(1)+'px) rotate('+(sway*tilt*force).toFixed(2)+'deg)',offset,easing,opacity})
+ const rise='cubic-bezier(.2,.6,.4,1)',fall='cubic-bezier(.6,0,.8,.4)'
  return to>from?[
-  at(from,0,'cubic-bezier(.5,0,.9,.6)'),
-  at(to,.4,'cubic-bezier(.2,.6,.4,1)'),at(to-hop,.56,'cubic-bezier(.6,0,.8,.4)'),
-  at(to,.72,'cubic-bezier(.2,.6,.4,1)'),at(to-hop*.35,.82,'cubic-bezier(.6,0,.8,.4)'),
-  at(to,.92),at(to,1,'linear',0)
+  at(from,0,0,'cubic-bezier(.6,0,.95,.6)'),
+  at(to,.42,0,rise),at(to-hop,.6,1,fall),
+  at(to,.77,-.3,rise),at(to-hop*.3,.86,-.5,fall),
+  at(to,.94),at(to,1,0,'linear',0)
  ]:[
-  at(from,0,'cubic-bezier(.22,.62,.25,1)'),
-  at(to-hop,.5),at(to+hop*.42,.7),at(to-hop*.15,.86),at(to,1)
+  // Let go by hand, it is already moving: no slow start.
+  at(from,0,0,travel>400?'cubic-bezier(.45,.05,.35,1)':'cubic-bezier(.25,.4,.35,1)'),
+  at(to-hop,.48,1),at(to+hop*.45,.68,-.6),at(to-hop*.15,.85,.25),at(to,1)
  ]
 }
 
@@ -92,7 +95,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   }else{
    setState('closing')
    // Safety net if the browser drops the animation.
-   timer.current=setTimeout(reset,1100)
+   timer.current=setTimeout(reset,1600)
   }
  }
  useEffect(()=>{
@@ -111,9 +114,9 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   if(state!=='open'&&state!=='closing')return
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(state==='closing')reset();return}
   const {from,group}=launch.current
-  const {duration,delay,bounce}=drawerMotion(group?seat:0)
+  const {duration,delay,bounce,tilt}=drawerMotion(group?seat:0)
   const height=el.clientHeight,open=state==='open'
-  const move=el.animate(drawerFrames(from??height,open?0:height-48,bounce),{duration:open?duration:duration*.9,delay:group?delay:0,fill:'backwards'})
+  const move=el.animate(drawerFrames(from??height,open?0:height-48,bounce,tilt),{duration:open?duration:duration*.9,delay:group?delay:0,fill:'backwards'})
   if(!open)move.onfinish=reset
   motion.current=move
   return ()=>move.cancel()
