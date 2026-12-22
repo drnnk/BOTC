@@ -206,7 +206,7 @@ function Player({panel}:{panel?:Panel}){
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} prêts{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
  const canAct=!!(s.choices.length||s.actions.length)
- const reveal=<><HoldCard key={s.step} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle">{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
+ const reveal=<><HoldCard key={s.step} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
  {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.map((z,i)=><p key={i}>{z}</p>)}
  <PrivateGuide state={s}/>

@@ -158,3 +158,7 @@ main.stage .phaseContent{align-self:center;min-width:0;margin:12px 0;padding:16p
 .lab .phoneGlass .secretScroll{width:100%}
 .lab .phoneGlass .holdHint{font-size:12px}
 .lab .phoneGlass .secretScroll aside h3{font-size:25px}
+.secretScroll aside:has(>.arcTitle[data-camp="mal"]){
+ background:linear-gradient(180deg,#72204470,#270f24 360px),url(/constellation.svg) center top/470px auto,#38132d
+}
+.secretScroll aside:has(>.arcTitle[data-camp="mal"]) .fiction{background:#311125;border-color:#a76570}
