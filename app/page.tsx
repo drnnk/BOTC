@@ -208,9 +208,9 @@ function Player({panel}:{panel?:Panel}){
  </div>}
  const dawn=s.phase==='Réveil'
  const nextLabel=dawn?'Prêt pour le jour':talking?'Prêt pour les nominations':def?'Prêt pour le vote':s.botNom?'Laisser un bot accuser quelqu’un':'Passer'
- const locked=dawn&&p.alive&&readStep!==s.step&&!p.pass
+ const unread=dawn&&p.alive&&readStep!==s.step&&!p.pass
  const pass=<div className="advance">
- <button className={p.pass?'dark':''} disabled={pending||locked} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'Prêt ✓ · Annuler':nextLabel}</button>
+ <button className={p.pass?'dark':''} disabled={pending} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'Prêt ✓ · Annuler':nextLabel}</button>
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} prêts{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':q.abstained?'Abstention':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
  const canAct=!!(s.choices.length||s.actions.length)
@@ -273,7 +273,7 @@ function Player({panel}:{panel?:Panel}){
  {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.includes(' est exécuté')).at(-1)}</p>}
  {n&&<p>Le cercle fait silence. Consulte ta carte en privé et vérifie si un esprit te répond.</p>}
  {!p.alive&&<p>Tu es mort. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
- {locked&&<p>Glisse au-delà du milieu et relâche. Lis tes messages, puis masque ta carte.</p>}
+ {unread&&<p>Tes indices de la nuit sont sur ta carte.</p>}
  {dawn&&pass}
  </>}
  {(def||nom||v)&&<>

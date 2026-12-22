@@ -26,7 +26,7 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  'Relâche au-delà de la moitié de l’écran pour laisser la carte ouverte. Sinon, elle redescend. Pour la fermer, tire sa poignée vers le bas ou touche « Masquer ». Si une action est disponible, touche « Faire mon choix » sur la carte. Au clavier, appuie sur Entrée pour ouvrir et Échap pour masquer.',
  'À la première nuit, certains personnages reçoivent uniquement un indice. Le Masque cornu n’attaque pas encore. Quand toutes les actions sont résolues, l’appli passe au réveil.',dead]
  case 'Réveil':return [p.pass?waiting:p.alive?'Lis tes indices en privé, puis confirme.':'Confirme quand tu es prêt pour le jour.',
- 'Si le bouton pour passer au jour est grisé, glisse vers le haut depuis la flèche en bas de l’écran, dépasse le milieu puis relâche et lis tes messages. Chaque joueur vivant doit avoir consulté sa carte à cette étape.',
+ 'Pour lire ta carte, glisse vers le haut depuis la flèche en bas de l’écran, dépasse le milieu puis relâche. Rien ne t’y oblige, mais tes indices de la nuit sont là.',
  'Ouvre ta carte et lis les informations de cette nuit. Un indice peut être faux, notamment si tu es ivre ou empoisonné. Si tu ne reçois rien, relis quand ton pouvoir agit.',
  'Touche « Masquer » avant de montrer ton écran. Appuie sur « Prêt pour le jour ». Attends que tout le monde ait confirmé avant de parler. Les morts de la nuit seront annoncées au début du jour.',dead]
  case 'Discussion':return [p.pass?waiting:'Discutez à voix haute ou en petits groupes.',
