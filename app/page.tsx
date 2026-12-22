@@ -261,7 +261,7 @@ function Player({panel}:{panel?:Panel}){
  {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.includes(' est exécuté')).at(-1)}</p>}
  {n&&<p>Le cercle fait silence. Consulte ta carte en privé et vérifie si un esprit te répond.</p>}
  {!p.alive&&<p>Tu es mort. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
- {locked&&<p>Glisse la flèche du bas vers le haut pour lire tes messages. Relâche, puis confirme.</p>}
+ {locked&&<p>Lis tes messages en privé, puis relâche pour pouvoir confirmer.</p>}
  {dawn&&pass}
  </>}
  {(def||nom||v)&&<>

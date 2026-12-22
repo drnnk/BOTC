@@ -181,10 +181,12 @@ main.stage .phaseContent{align-self:center;min-width:0;margin:12px 0;padding:16p
 }
 .stage .cardDock button.holdCard{
  pointer-events:auto;display:flex;align-items:center;justify-content:center;
- margin:0 auto;width:112px;height:48px;min-height:48px;padding:0;
+ margin:0 auto;flex-direction:column;width:min(100%,300px);height:48px;min-height:48px;padding:0;
  background:none;border:0;box-shadow:none;color:#f7d99d;cursor:grab;
  -webkit-tap-highlight-color:transparent
 }
+.cardDock .holdCard span{font:500 clamp(12px,3.5vw,14px)/1.3 var(--display);color:#ffe6b4}
+.lab .cardDock .holdCard span{font-size:12px}
 .cardDock svg{filter:drop-shadow(0 1px 5px #f2bf6644);transition:transform .14s ease}
 .cardDock .holdCard:active svg{transform:translateY(-6px);color:white}
 main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}

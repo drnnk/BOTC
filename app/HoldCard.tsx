@@ -99,7 +99,7 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
   }
  },[hold])
  return <>
- <button ref={trigger} className="holdCard" title="Glisse vers le haut pour voir ta carte" type="button" aria-label="Glisser vers le haut pour voir ma carte. Au clavier, maintenir Espace et appuyer sur la flèche haut." onContextMenu={e=>e.preventDefault()}
+ <button ref={trigger} className="holdCard" type="button" aria-label="Glisser vers le haut pour voir ma carte. Au clavier, maintenir Espace et appuyer sur la flèche haut." onContextMenu={e=>e.preventDefault()}
  onPointerDown={e=>{
   if(!e.isPrimary||e.button!==0)return
   e.currentTarget.setPointerCapture(e.pointerId)
@@ -133,6 +133,7 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)hold.start(e.code)}
  }}>
  <svg aria-hidden="true" viewBox="0 0 42 20" width="42" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 15L21 6L37 15"/></svg>
+ <span>Glisse vers le haut pour voir ta carte</span>
  </button>
  {visible&&createPortal(<div className="secretCurtain" onContextMenu={e=>e.preventDefault()}>
  <div className="secretScroll" ref={scroller}><aside>{children}</aside></div>

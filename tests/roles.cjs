@@ -563,6 +563,7 @@ test('Même bouton et même aide publique avec ou sans action secrète',()=>{
  const render=onChoose=>renderToStaticMarkup(React.createElement(HoldCard,{onChoose,onRead:()=>{}},'secret'))
  assert.equal(render(undefined),render(()=>{}))
  assert(!render(()=>{}).includes('secret'))
+ assert(render(()=>{}).includes('<span>Glisse vers le haut pour voir ta carte</span>'))
 })
 test('Salon : 72 lames distinctes dans un seul fichier, aucun rôle sur le plateau',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
