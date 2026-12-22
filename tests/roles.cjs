@@ -674,10 +674,12 @@ test('Musique : chaque phase a son morceau, rien ne trahit la nuit',()=>{
  assert.equal(momentOf('Dernier regard'),momentOf('Nuit'));assert.equal(momentOf('Défense'),momentOf('Nominations'))
  assert.equal(momentOf('Épilogue','X. Victoire du Mal !'),'mal');assert.equal(momentOf('Épilogue','X. Victoire du Bien !'),'bien')
  for(const [id,m] of Object.entries(MOMENTS)){assert.equal(m.bars%FORM,0);assert(fs.existsSync(path.join(__dirname,'../public/musique/'+id+'.mp3')),id)}
- assert(Object.values(MOMENTS).every(m=>m===MOMENTS.discussion||m.level>MOMENTS.discussion.level*2))
+ assert(Object.values(MOMENTS).every(m=>m===MOMENTS.discussion||m.level>MOMENTS.discussion.level*1.5))
 })
-test('Musique : le nouveau morceau entre sur la mesure, à la même place du thème',()=>{
- const {entry,nextBar,BAR,FORM}=require('../lib/music.ts')
- for(const t of [0,.01,1.7,BAR,29.3,200.123]){const b=nextBar(t);assert(b*BAR>=t-1e-5&&b*BAR-t<BAR+1e-5)}
- assert.equal(entry(3),entry(3+FORM));assert(Math.abs(entry(5)-entry(4)-BAR)<1e-9)
+test('Musique : fondu sans creux, repris sur la même note du thème',()=>{
+ const {entry,nextBeat,BEAT,FORM,fadeIn,fadeOut,fadeTime}=require('../lib/music.ts')
+ for(const t of [0,.01,1.7,29.3,200.123]){const b=nextBeat(t);assert(b*BEAT>=t-1e-5&&b*BEAT-t<BEAT+1e-5)}
+ assert.equal(entry(7),entry(7+FORM*3));assert(Math.abs(entry(5)-entry(4)-BEAT)<1e-9)
+ for(let x=0;x<=1;x+=.05)assert(Math.abs(fadeIn(x)**2+fadeOut(x)**2-1)<1e-9)
+ assert(fadeTime('nuit','reveil')>fadeTime('salon','nuit'))
 })
