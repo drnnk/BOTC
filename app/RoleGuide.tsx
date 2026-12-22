@@ -18,7 +18,7 @@ export function RoleGuide({mask,compact=false,hide}:{mask:number,compact?:boolea
  <input type="search" aria-label="Chercher un rôle ou un pouvoir" placeholder="Nom, pouvoir ou difficulté" autoComplete="off" value={query} onChange={e=>{search(e.target.value);ref.current?.scrollTo(0,0)}}/></div>
  <p>Tous les joueurs voient cette liste. Le tirage reste secret.</p>
  {!matches.length&&<p>Aucun rôle trouvé.</p>}
- {['Médium','Profane','Adepte','Geôlier'].map(group=>{
+ {['Médium','Profane','Adepte','Démon'].map(group=>{
  const groupIds=matches.filter(i=>category(i)===group)
  return groupIds.length>0&&<article key={group}><div className="orn">{group} · {isGood(groupIds[0])?'Bien':'Mal'}</div>
  {groupIds.map(i=><div key={i} className="bio"><Coin i={i}/><div><strong>{roles[i]}</strong><small>{cardName(i)}<br/>Joueur · {levelName(i)} — Table · {levels[impact[i]-1]}<br/>{editions.find(e=>e.ids.includes(i))?.name||'Le Grand Salon'}</small><Power i={i}/></div></div>)}</article>

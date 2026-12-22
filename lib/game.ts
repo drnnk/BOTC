@@ -21,7 +21,7 @@ const note=(g:G,x:P,t:string)=>x.notes.unshift('Nuit '+g.turn+' · '+t)
 function win(g:G,evil:boolean,why:string){phase(g,'Épilogue',0,why+' Victoire du '+(evil?'Mal':'Bien')+' !')}
 function check(g:G){
  if(g.ext)return result(g)
- if(!alive(g).some(x=>x.role===21))win(g,false,'Le Geôlier est mort.')
+ if(!alive(g).some(x=>x.role===21))win(g,false,'Le Démon est mort.')
  else if(alive(g).length<=2)win(g,true,'Il ne reste que deux survivants.')
  return g.phase==='Épilogue'
 }
@@ -51,7 +51,7 @@ function deal(g:G){
  g.red=a.indexOf(pick(a.filter(good)))
  if(a.length>=7){
  const imp=a.find(x=>x.role===21)!,ms=a.filter(sb)
- for(const x of ms)x.notes.push('Geôlier : '+imp.name+'. Autres Adeptes : '+(ms.filter(y=>y!==x).map(y=>y.name).join(', ')||'aucun')+'.')
+ for(const x of ms)x.notes.push('Démon : '+imp.name+'. Autres Adeptes : '+(ms.filter(y=>y!==x).map(y=>y.name).join(', ')||'aucun')+'.')
  imp.notes.push('Adeptes : '+ms.map(y=>y.name).join(', ')+'. Rôles absents de la partie : '+mix(available(g.mask).filter(isGood).filter(i=>!deck.includes(i)&&!a.some(z=>z.shown===i))).slice(0,3).map(i=>roles[i]).join(', ')+'.')
  }
  night(g)
@@ -154,13 +154,13 @@ function clues(g:G){
  if(r===4){const j=live.indexOf(x);tell('Voisins vivants maléfiques : '+(ok?[live[(j+1)%live.length],live[(j+live.length-1)%live.length]].filter(evil).length:rand(3)))}
  if(r===5){
  const yes=x.targets.some(j=>a[j].role===21||j===g.red||a[j].role===15&&masked(a[j]))
- tell(x.targets.map(j=>a[j].name).join(' et ')+' · Geôlier ? '+((ok?yes:rand(2))?'Oui':'Non'))
+ tell(x.targets.map(j=>a[j].name).join(' et ')+' · Démon ? '+((ok?yes:rand(2))?'Oui':'Non'))
  }
  if(r===6&&g.executed>=0)tell('Mort par exécution : '+roles[ok?perceived(a[g.executed]):pick(poolRoles)])
  if(r===25&&g.turn===1){
  const d=a.findIndex(p=>p.role===21)
  const gaps=a.map((p,j)=>sb(p)?Math.min(Math.abs(j-d),a.length-Math.abs(j-d)):Infinity)
- tell('Distance du Geôlier au Adepte le plus proche · '+(ok?Math.min(...gaps):1+rand(Math.floor(a.length/2))))
+ tell('Distance entre le Démon et l’Adepte le plus proche · '+(ok?Math.min(...gaps):1+rand(Math.floor(a.length/2))))
  }
  if(r===26){
  const y=a[x.targets[0]],known=ok?perceived(y):pick(poolRoles)
@@ -170,7 +170,7 @@ function clues(g:G){
  if(g.turn>1&&r===27){const dead=a.filter(p=>!p.alive);tell('Morts du Mal · '+(ok?dead.filter(evil).length:rand(dead.length+1)))}
  if(g.turn>1&&(r===28||r===29)){
  const answer=r===28?g.minionNom:g.demonVote
- tell((r===28?'Un Adepte a nommé quelqu’un ? ':'Un Geôlier a voté ? ')+((ok?answer:rand(2))?'Oui':'Non'))
+ tell((r===28?'Un Adepte a nommé quelqu’un ? ':'Un Démon a voté ? ')+((ok?answer:rand(2))?'Oui':'Non'))
  }
  if(r===13){g.master=x.targets[0];tell('Maître : '+a[g.master].name)}
  if(r===18){
@@ -390,7 +390,7 @@ function view(g:G,x:P,notice=''){
 
 type Extra={good?:boolean,ability?:number,used?:boolean,last?:number,drunk?:number,permanent?:boolean,kept?:boolean,hidden?:boolean,charged?:boolean,previous?:number[],child?:number,twin?:number,publicChoice?:number,acted?:number,guesses?:number,guessCount?:number,claim?:number,seen?:number,notice?:number,insane?:number,source?:number,curse?:number}
 type ExtraState={before:boolean[],queue:number[],law:number,curse:number,inn:number[],poison:number,ban:number,goon:boolean,fang:boolean,dayDeath:boolean,outDeath:boolean,final:number,barber:boolean,gossip:boolean,moon:number[],woke:number[],wrong:number[],nightDead:number[],saved:number[],delayed:boolean}
-const demon=(p:P)=>category(p.role)==='Geôlier'
+const demon=(p:P)=>category(p.role)==='Démon'
 const townie=(p:P)=>category(p.role)==='Médium'
 const outsider=(p:P)=>category(p.role)==='Profane'
 const power=(p:P)=>p.extra?.ability??p.role
@@ -410,7 +410,7 @@ function dealMix(g:G){
  const list=(c:string)=>mix(pool.filter(id=>category(id)===c)).sort((l,r)=>Number(r===wanted)-Number(l===wanted))
  let [t,o,m]=distribution(a.length)
  const level=presetIndex(g.mask),guided=level>=1&&wanted<0
- const demons=list('Geôlier'),minionPool=list('Adepte')
+ const demons=list('Démon'),minionPool=list('Adepte')
  if(guided&&a.length<7){
  // Keep three cerclers in the smallest groups and avoid losing the game in one attack.
  const safe=demons.filter(id=>![50,51,69].includes(id))
@@ -449,7 +449,7 @@ function dealMix(g:G){
  const boss=a.find(demon)!,helpers=a.filter(sb),lun=a.find(p=>p.role===41)
  const bluffs=()=>mix(pool.filter(id=>isGood(id)&&!a.some(p=>p.role===id||p.shown===id))).slice(0,3).map(i=>roles[i]).join(', ')
  if(a.length>=7){
- for(const p of helpers)p.notes.push('Geôlier · '+boss.name+'. Autres Adeptes · '+(helpers.filter(q=>q!==p).map(q=>q.name).join(', ')||'aucun'))
+ for(const p of helpers)p.notes.push('Démon · '+boss.name+'. Autres Adeptes · '+(helpers.filter(q=>q!==p).map(q=>q.name).join(', ')||'aucun'))
  boss.notes.push('Adeptes · '+helpers.map(q=>q.name).join(', ')+'. Rôles absents de la partie · '+bluffs())
  if(lun)lun.notes.push('Adeptes · '+mix(a.filter(q=>q!==lun)).slice(0,m).map(q=>q.name).join(', ')+'. Rôles absents de la partie · '+bluffs())
  }
@@ -461,7 +461,7 @@ function result(g:G){
  if(g.phase==='Épilogue')return true
  if(e.final)return false
  if(!a.some(p=>demon(p)&&lives(p))){
- if(!a.some(p=>works(g,p,67)&&a[p.extra.twin??-1]?.alive))win(g,false,'Le Geôlier est mort.')
+ if(!a.some(p=>works(g,p,67)&&a[p.extra.twin??-1]?.alive))win(g,false,'Le Démon est mort.')
  }else if(a.filter(lives).length<=2)win(g,true,'Il ne reste que deux survivants.')
  return g.phase==='Épilogue'
 }
@@ -543,12 +543,12 @@ function nightPrompt(g:G,p:P):Prompt|undefined{
  if(!lives(p)&&!p.extra.kept)return
  if(p.extra.used&&[36,39,46,55,56].includes(r))return
  if([7,32,34,35,39,45,46,66].includes(r)&&first)return
- if(category(r)==='Geôlier'){
+ if(category(r)==='Démon'){
  if(i===e.ban||first&&r!==48||r===49&&e.dayDeath)return
  return ask(r===50&&!p.extra.charged?'Attaquer ou préparer une triple attaque':r===48?'Empoisonner':'Choisir les victimes',r===51?2:r===50&&p.extra.charged?3:1,all,[],r===50&&!p.extra.charged)
  }
  switch(r){
- case 5:return ask('Chercher le Geôlier',2)
+ case 5:return ask('Chercher le Démon',2)
  case 7:return ask('Protéger',1,others)
  case 13:return ask('Choisir son maître',1,others)
  case 17:return ask('Empoisonner')
@@ -596,7 +596,7 @@ function strike(g:G,p:P,y:P,force=false){
  y.extra.kept=true
  const q=pick(neighbors(g,y));if(q)y.extra.source=a.indexOf(q)
  }
- if(sage)note(g,y,'Geôlier · '+mix([p.name,pick(a.filter(z=>z!==p&&z!==y)).name]).join(' ou '))
+ if(sage)note(g,y,'Démon · '+mix([p.name,pick(a.filter(z=>z!==p&&z!==y)).name]).join(' ou '))
  if(shownPower(y)===8){y.targets=[];e.queue.unshift(j)}
  for(const z of a)if(byDemon&&works(g,z,31)&&z.extra.child===j&&!survives(g,z))kill(g,z)
 }
@@ -709,14 +709,14 @@ function mixInfo(g:G){
  }
  if(first&&r===3)say('Paires maléfiques · '+num(a.filter((q,j)=>!good(q)&&!good(a[(j+1)%a.length])).length,a.length))
  if(r===4){const h=live.indexOf(p);say('Voisins maléfiques · '+num([live[(h+1)%live.length],live[(h+live.length-1)%live.length]].filter(q=>!good(q)).length,2))}
- if(r===5&&y&&z)say('Geôlier parmi tes cibles ? '+yes(p.targets.some(t=>demon(a[t])||t===g.red)))
+ if(r===5&&y&&z)say('Démon parmi tes cibles ? '+yes(p.targets.some(t=>demon(a[t])||t===g.red)))
  if(r===6&&g.executed>=0){const id=a[g.executed].role;say('Mort par exécution · '+roles[ok?id:pick(pool.filter(l=>l!==id))])}
  if(r===18)say('Registre · '+a.map(q=>q.name+' · '+roles[ok?q.role:pick(pool)]+(q.alive?'':' †')+(ok&&!healthy(g,q)?' (affaibli)':'')).join(' / '))
- if(r===25&&first&&boss){const d=a.indexOf(boss);say('Distance Geôlier / Adepte · '+num(Math.min(...a.map((q,t)=>sb(q)?Math.min(Math.abs(t-d),a.length-Math.abs(t-d)):a.length)),a.length))}
+ if(r===25&&first&&boss){const d=a.indexOf(boss);say('Distance Démon / Adepte · '+num(Math.min(...a.map((q,t)=>sb(q)?Math.min(Math.abs(t-d),a.length-Math.abs(t-d)):a.length)),a.length))}
  if(r===26&&y)say(y.name+' · '+mix([true,false].map(b=>roles[ok&&isGood(y.role)===b?y.role:pick(pool.filter(l=>isGood(l)===b&&l!==y.role))])).join(' ou '))
  if(!first&&r===27)say('Morts du Mal · '+num(a.filter(q=>!q.alive&&!good(q)).length,a.length-live.length))
  if(!first&&r===28)say('Un Adepte a nommé ? '+yes(g.minionNom))
- if(!first&&r===29)say('Un Geôlier a voté ? '+yes(g.demonVote))
+ if(!first&&r===29)say('Un Démon a voté ? '+yes(g.demonVote))
  if(r===31&&p.extra.child===undefined){
  const child=pick(others.filter(good))||pick(others);p.extra.child=a.indexOf(child)
  say('Petit-enfant · '+child.name+' · '+roles[ok?child.role:pick(pool.filter(l=>l!==child.role&&isGood(l)))])
@@ -743,7 +743,7 @@ function actions(g:G,p:P):Prompt[]{
  const a=g.players,r=shownPower(p),all=ids(a.length),out:Prompt[]=[]
  if(p.extra.publicChoice)return [prompt(g,p,'last','Désignation publique obligatoire',1,all.filter(j=>a[j].alive))]
  if(!p.alive||g.ext!.delayed)return []
- const facts=['est du Mal','est le Geôlier','est un Adepte','est un Profane','est un Médium']
+ const facts=['est du Mal','est le Démon','est un Adepte','est un Profane','est un Médium']
  if(r===54&&p.extra.seen!==g.turn)out.push(prompt(g,p,'savant','Consulter le Cercle'))
  if(r===58&&!p.extra.used)out.push(prompt(g,p,'artist','Question privée · cette personne…',1,all,facts))
  if(available(g.mask).includes(37)&&p.extra.acted!==g.turn)out.push(prompt(g,p,'gossip','Porte-Parole des morts · déclaration publique ou bluff',1,all,facts))

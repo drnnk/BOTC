@@ -281,7 +281,7 @@ test('Créancier des morts : poison puis mort différée',()=>{
  setupMix([48,11,0,1,2,3,19]);pass();act(0,[1]);assert(a[1].alive)
  pass();pass();pass();act(0,[2]);assert(!a[1].alive&&a[2].alive)
 })
-test('Sceau du silence : le Geôlier ne joue pas et apprend la cible',()=>{
+test('Sceau du silence : le Démon ne joue pas et apprend la cible',()=>{
  setupMix([21,32,0,1,19]);pass();act(1,[0]);assert.equal(g.phase,'Réveil');assert(msg(0).includes('Sceau du silence'))
  pass();pass();pass();assert(!call(1).actions[0].people.includes(0))
 })
@@ -296,7 +296,7 @@ test('Calice du mensonge et Dernier recours : victoires différées',()=>{
  setupMix([70,0,1,2,19]);pass();assert.equal(g.phase,'Épilogue')
  setupMix([21,0,1,2,47]);g.block=0;pass();assert.equal(g.phase,'Réveil');pass();pass();g.block=2;pass();assert.equal(g.phase,'Épilogue');assert(g.news.at(-1).includes('Mal'))
 })
-test('Frère de sang et Miroir brisé : conséquences de l’attaque du Geôlier',()=>{
+test('Frère de sang et Miroir brisé : conséquences de l’attaque du Démon',()=>{
  setupMix([21,31,59,1,19,3,4]);a[1].extra.child=2;pass();act(0,[2]);assert(!a[1].alive&&!a[2].alive);assert(msg(2).includes('P0'))
 })
 test('Venin absolu traverse une protection, Rappelé ressuscite',()=>{
@@ -306,7 +306,7 @@ test('Jeteur de sorts et nomination',()=>{
  setupMix([21,65,11,0,1]);pass();act(1,[3]);act(0,[2]);pass();pass();call(3,'nom',4);assert(!a[3].alive)
 })
 
-test('Charmeur prend le rôle et le camp du Geôlier',()=>{
+test('Charmeur prend le rôle et le camp du Démon',()=>{
  setupMix([21,53,11,0,19]);pass();act(1,[0]);assert.equal(a[1].role,21);assert(!call(1).me.good&&call(0).me.good&&a[0].extra.permanent);act(1,[2])
 })
 test('Façonneur de visages : rôle absent seulement, camp conservé',()=>{
@@ -316,7 +316,7 @@ test('Médaillon maudit garde un Adepte actif et empoisonne un voisin',()=>{
  setupMix([68,65,2,0,1]);pass();act(1,[3]);act(0,[1]);assert(!a[1].alive&&a[1].extra.kept);assert([2,4].includes(a[1].extra.source))
  pass();pass();pass();assert.equal(call(1).actions[0].id,'n65')
 })
-test('Faux revenant croit être Geôlier, véritable Geôlier averti',()=>{
+test('Faux revenant croit être Démon, véritable Démon averti',()=>{
  setupMix([21,41,11,0,19]);a[1].shown=21;pass();act(1,[3]);assert(msg(0).includes('Faux revenant'));assert(a[3].alive);act(0,[2])
 })
 test('Réceptacle : seule la première cible change son camp',()=>{
@@ -355,7 +355,7 @@ test('Difficulté : 72 pouvoirs classés, 4 niveaux et tirages de 5 à 15',()=>{
  for(let i=0;i<n;i++)call(i,'ready')
  assert.equal(new Set(a.map(p=>p.role)).size,n)
  assert(a.every(p=>pool.includes(p.role)&&pool.includes(p.shown)))
- assert.equal(a.filter(p=>mixed.category(p.role)==='Geôlier').length,1)
+ assert.equal(a.filter(p=>mixed.category(p.role)==='Démon').length,1)
  if(index===1){
  assert.equal(pool.length,32)
  assert(a.some(p=>mixed.intermediate.includes(p.role)))
