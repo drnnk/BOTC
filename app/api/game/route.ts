@@ -14,7 +14,9 @@ export async function POST(req:Request){
  return Response.json({...data,room:code})
  }
  if(!/^[A-F0-9]{7}$/.test(room))throw Error('Vérifie le code de la table.')
- for(let i=0;i<8;i++){
+ for(let i=0;i<30;i++){
+ // Quinze téléphones qui répondent ensemble : chacun retente après une courte pause décalée.
+ if(i)await new Promise(done=>setTimeout(done,Math.random()*Math.min(40*i,250)))
  const row=await db.prepare('SELECT * FROM rooms WHERE code=?').bind(room).first<{body:string,rev:number}>()
  if(!row||!row.body.includes("\"cursor\""))throw Error('Table introuvable.')
  const g=JSON.parse(row.body)

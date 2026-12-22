@@ -302,7 +302,7 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  if(!x&&op==='join'){
  const name=value.trim()
  if(g.phase!=='Salon'||a.length>=15||g.demo&&a.length)throw Error('Table complète ou partie commencée.')
- if(!/^[\p{L}\p{N} .’_-]{1,16}$/u.test(name)||a.some(y=>y.name.toLowerCase()===name.toLowerCase()))throw Error('Prénom invalide ou déjà pris.')
+ if(!/^[\p{L}\p{N} .’_-]{1,12}$/u.test(name)||a.some(y=>y.name.toLowerCase()===name.toLowerCase()))throw Error('Prénom invalide ou déjà pris.')
  x=seat(key,name);a.push(x)
  if(g.places){g.places=Math.max(g.places,a.length);for(const q of a)q.ready=false}
  if(g.demo)for(const n of ['Iris','Basile','Lou','Sacha','Éloi','Maud'])a.push(seat(crypto.randomUUID(),n,true))

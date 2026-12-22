@@ -731,3 +731,10 @@ test('QA · Scelleur de noms : trois nuits et trois jours',()=>{setupMix([36,3,0
 test('QA · Créancier des morts qui se vise lui-même : il en meurt, la partie avance',()=>{setupMix([48,3,0,1,2,17,4]);toNight();act(5,[1]);act(0,[0]);pass();pass();pass();act(5,[1]);act(0,[2]);assert(!a[0].alive);assert.equal(g.phase,'Épilogue')})
 test('QA · Dévoreur de liens ne ramène jamais un ancien Démon',()=>{for(let k=0;k<60;k++){setupMix([51,3,0,1,2,17,69,4,5]);a[6].alive=false;a[0].extra.previous=[6,6];toNight();act(5,[1]);act(0,[6,6].length?[2,3]:[]);assert(!a[6].alive)}})
 test('QA · Victoire en pleine nuit : la séance s’arrête tout de suite',()=>{setupMix([3,33,17,21,4]);a[4].alive=false;toNight();act(2,[1]);act(3,[3]);assert(['Nuit','Épilogue','Réveil'].includes(g.phase));setupMix([3,33,21,4,19]);a[3].alive=false;a[4].alive=false;toNight();act(2,[0]);assert.equal(g.phase,'Épilogue')})
+
+test('Prénom : douze lettres au plus, aucun symbole',()=>{
+ const g=game(false,4,5),id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0')
+ run(g,id(1),'join','Jean-Pierre',0)
+ for(const bad of ['Jean-Christophe','😀','','<b>x</b>','jean-pierre'])assert.throws(()=>run(g,id(2),'join',bad,0),/Prénom invalide/)
+ run(g,id(2),'join','Maximilienne',0);assert.equal(g.players.length,2)
+})

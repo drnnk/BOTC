@@ -17,7 +17,7 @@ function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:st
  const [targets,choose]=useState<number[]>([]),[option,setOption]=useState('')
  const submit=(skip=false)=>send('action',JSON.stringify({id:q.id,targets,option,skip}))
  return <div className="picker"><strong>{q.title}</strong>
- {q.count>0&&<><p>{targets.length} / {q.count} · {targets.map(i=>s.roster[i].name).join(', ')}</p>
+ {q.count>0&&<><p>{targets.length} / {q.count}{targets.length>0&&' · '+targets.map(i=>s.roster[i].name).join(', ')}</p>
  <div className="targets">{q.people.map(i=><button type="button" disabled={pending} key={i} aria-pressed={targets.includes(i)} onClick={()=>choose(targets.includes(i)?targets.filter(j=>j!==i):[...targets,i].slice(-q.count))}>{targets.includes(i)?'✓ ':''}{s.roster[i].name}{!s.roster[i].alive?' †':''}</button>)}</div></>}
  {!!q.options.length&&<select aria-label={q.title} value={option} onChange={ev=>setOption(ev.target.value)}><option value="">Choisir…</option>{q.options.map(o=><option key={o}>{o}</option>)}</select>}
  <button disabled={pending||targets.length!==q.count||!!q.options.length&&!option} onClick={()=>submit()}>Confirmer</button>
@@ -187,7 +187,7 @@ function Player({panel}:{panel?:Panel}){
  {!mounted?<p>Ouverture du salon…</p>:!mode?<><p className="sub">Séance de spiritisme · 5 à 15 joueurs</p>
  <button className="checkIn" onClick={()=>M('create')}>Ouvrir une séance</button><button className="dark" onClick={()=>M('join')}>Rejoindre une séance</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a><details className="tableRules"><summary>Personnaliser le tirage · {available(mask).length} rôles</summary><Extensions mask={mask} change={configure} busy={pending}/></details></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
  {mode==='create'&&<Extensions mask={mask} change={configure} busy={pending}/>}
- <input required placeholder="Ton prénom" aria-label="Ton prénom" maxLength={16} value={name} onChange={e=>N(e.target.value)}/>
+ <input required placeholder="Ton prénom" aria-label="Ton prénom" maxLength={12} value={name} onChange={e=>N(e.target.value)}/>
  {mode==='join'&&<input required aria-label="Code de la table" placeholder="Code de la table" maxLength={7} value={code} onChange={e=>C(e.target.value.trim().toUpperCase())}/>}
  <button>{mode==='join'?'Rejoindre la table':'Créer la table'}</button><button type="button" className="link" onClick={()=>{M('');E('')}}>Retour</button></form>}
  {err}<Install/><Rules mask={mask}/></div></main>
