@@ -9,3 +9,5 @@ Conteur automatique en français pour Blood on the Clocktower. Projet non offici
 - Le multijoueur nécessite une base Cloudflare D1 liée sous le nom DB et les migrations du dossier drizzle. Aucune base de production fournie.
 
 Les textes et illustrations du jeu appartiennent à leurs ayants droit respectifs (The Pandemonium Institute). Les traductions françaises sont non officielles.
+
+Musiques de `public/musique` générées avec Suno (offre gratuite, usage personnel et non commercial), sauf `mal.mp3`. La mélodie est originale.

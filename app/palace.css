@@ -250,3 +250,24 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
 .lab main.stage .topbar .salon{left:-2px;right:-2px}
 .stage .stagebar button.iconButton,.guideHead button.link.iconButton{display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;margin:0 -10px 0 0}
 .icon{display:block}
+
+/* Musique : seulement chez le créateur de la table. */
+.musicPanel{text-align:center;padding:4px 0 12px}
+.musicPanel small{display:block;color:#e5cfea;font-size:14px;line-height:1.45;margin:6px auto;max-width:44ch}
+.musicPanel label{display:block;margin:10px auto;max-width:420px;font-size:15px}
+.musicPanel input[type=range]{display:block;width:100%;margin-top:4px;padding:0;min-height:32px;accent-color:#e4b979;background:none;border:0;box-shadow:none}
+.musicMoments{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px}
+.musicMoments button{margin:0;padding:8px 6px;font-size:15px;line-height:1.25;min-height:52px}
+.musicPanel .musicMoments small{font-size:13px;margin:0;color:inherit;opacity:.8}
+.musicMoments button[aria-pressed=true]{background:linear-gradient(110deg,#c9945d,#ffe1a0 49%,#d19f68);color:#261335;font-weight:bold}
+.play .musicBox{margin:8px auto}
+.labMusic{background:#201433;border-bottom:1px solid #79502e;padding:4px 16px}
+.labMusic .musicPanel{max-width:1320px;margin:auto;padding-bottom:8px}
+.labMusic .musicPanel>button{width:auto;padding:9px 18px;font-size:16px;margin:2px auto}
+.labMusic .musicMoments button{min-height:44px;font-size:14px}
+.labMusic .musicPanel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px}
+.labMusic .musicPanel>button,.labMusic .musicPanel>small{margin:0}
+.labMusic .musicPanel label{display:flex;align-items:center;gap:10px;margin:0}
+.labMusic .musicPanel input[type=range]{width:180px;margin:0}
+.labMusic .musicMoments{flex:1 0 100%}
+.musicMoments+small,.musicPanel details+small{font-size:12px!important;opacity:.7}

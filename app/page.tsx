@@ -6,6 +6,8 @@ import {useEffect,useState,useRef} from 'react'
 import {Seating,TownSquare,TravellerSheet} from './Seating'
 import Install from './Install'
 import {VoteMap} from './VoteMap'
+import {MusicPanel,useMusic,duckMusic} from './Music'
+import {momentOf} from '../lib/music'
 import {Icon} from './Icon'
 import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
 import {testTable,localViews,localMove,run} from '../lib/game'
@@ -124,11 +126,14 @@ function Player({panel}:{panel?:Panel}){
   const saved=Number(localStorage.getItem('hotelRate'));if(saved>=.75&&saved<=1.25)setRate(saved)
   return ()=>{synth.removeEventListener('voiceschanged',refresh);synth.cancel()}
  },[!!panel])
+ // Seul le créateur de la table diffuse la musique.
+ const music=useMusic(!panel&&s?.host?momentOf(s.phase,s.news.at(-1)):null)
  const narrator=voices.find(v=>v.voiceURI===speaker)||voices[0]
  function speak(t:string,preview=false){
   if(!t||(!preview&&!talk.current)||!narrator)return
   const u=new SpeechSynthesisUtterance(t.replace(/Phase jour\. Jour/gi,'Jour').replace(/ · /g,', '))
   u.voice=narrator;u.lang=narrator.lang;u.rate=rate
+  u.onstart=()=>duckMusic(true);u.onend=u.onerror=()=>duckMusic(false)
   speechSynthesis.cancel();speechSynthesis.speak(u)
  }
  async function send(op='',value='',room=s?.room||'',demo=false){
@@ -224,9 +229,10 @@ function Player({panel}:{panel?:Panel}){
  const voiceOptions=<details className="voiceOptions"><summary>Voix du narrateur</summary>{narrator?<><label>Voix française<select value={narrator.voiceURI} onChange={e=>{speechSynthesis.cancel();setSpeaker(e.target.value);localStorage.setItem('hotelVoice',e.target.value)}}>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label>
  <label>Débit · {Math.round(rate*100)} %<input type="range" min=".75" max="1.25" step=".01" value={rate} onChange={e=>{setRate(+e.target.value);localStorage.setItem('hotelRate',e.target.value)}}/></label>
  <button className="dark" onClick={()=>speak('Minuit. Les portes du Mystique sont scellées. Esprits de cet hôtel, êtes-vous là ?',true)}>Écouter un extrait</button></>:<p>Aucune voix française disponible sur cet appareil.</p>}</details>
+ const musicBox=!panel&&s.host&&<details className="musicBox" open={lobby||music.on||undefined}><summary>Musique de la séance</summary><MusicPanel music={music}/></details>
  const circle=<><h3>Grand salon</h3>{s.roster.map(row)}</>
  const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?send('leave'):home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
- if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':hotel}</b>{!panel&&voiceButton}</header>{!panel&&voiceOptions}{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
+ if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':hotel}</b>{!panel&&voiceButton}</header>{!panel&&voiceOptions}{musicBox}{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
  <Guide state={s} pc={!!panel}/>
  {!panel&&<RoleGuide mask={s.mask}/>}
  {!panel&&<Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>}
@@ -253,7 +259,7 @@ function Player({panel}:{panel?:Panel}){
  <Guide state={s} pc={!!panel}/>
   {(def||talking||nom||v)&&p.alive&&!p.shot&&<details><summary>Tir du Briseur de sceaux</summary><p>Choisis une cible puis confirme. Le tir sera annoncé à tous. Exemple fictif : Iris tire sur Lou. Si Lou survit, Iris a pu bluffer ou simplement manquer le Démon. Seul le vrai Briseur de sceaux peut tuer, les autres peuvent bluffer. Même raté, le tir est dépensé.</p>{buttons('shot',()=>true)}</details>}
 
- {!panel&&voiceButton}{!panel&&voiceOptions}
+ {musicBox}{!panel&&voiceButton}{!panel&&voiceOptions}
  {s.votes?.length>0&&<details><summary>Historique des votes</summary><VoteMap votes={s.votes} roster={s.roster}/></details>}
  <details><summary>Journal de la séance</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
  <Rules mask={s.mask}/>{quit}</section>
@@ -316,6 +322,8 @@ function Simulator(){
  useEffect(()=>{try{sessionStorage.setItem(testKey,JSON.stringify({query:location.search,table}))}catch{}},[table])
  const [round,reset]=useState(0)
  const [config,settings]=useState(false)
+ const [player,showPlayer]=useState(false)
+ const music=useMusic(momentOf(table.phase,table.news.at(-1)))
  const [revealedStep,showRoles]=useState(-1)
  const views=localViews(table),first=views[0]
  const show=revealedStep===first.step
@@ -348,8 +356,10 @@ function Simulator(){
  <div className="labbar"><a href="/" onClick={()=>{try{sessionStorage.removeItem(testKey)}catch{}}}>‹ Accueil</a><strong>Test PC · {views.length} joueurs</strong>
  <button className="dark" onClick={()=>{resize(views.length);configure(table.mask);settings(!config)}}>{config?'Fermer':'Nouvelle partie'}</button>
  <button className="dark" aria-pressed={show} disabled={config||table.phase==='Salon'||table.phase==='Épilogue'} onClick={()=>showRoles(show?-1:first.step)}>{show?'Masquer les rôles':'Afficher les rôles'}</button>
+ <button className="dark" aria-expanded={player} onClick={()=>showPlayer(!player)}>♪ Musique</button>
  {ready&&<button disabled={table.phase==='Salon'&&table.players.some(p=>!p.place)||views.some(v=>v.actions.some(q=>q.id==='last'))} onClick={everyone}>{table.phase==='Nominations'?'Tous passent':'Tous prêts'}</button>}
  {table.phase==='Vote'&&<button onClick={()=>move(0,'countAll')}>Compter les voix</button>}</div>
+ {player&&<div className="labMusic"><MusicPanel music={music} wide/></div>}
  {config?<section className="labConfig"><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
  <Extensions mask={mask} change={configure} busy={false}/><button onClick={()=>start(true)}>Choisir les places</button><button className="dark" onClick={()=>start()}>Remplacer la partie et distribuer</button></section>:
  <><div className="labHelp">{table.phase==='Vote'?'Chaque joueur lève la main ou s’abstient. La dernière réponse clôt le vote. « Compter les voix » le clôt tout de suite.': 'Sans bots · Chaque téléphone défile séparément. « Nouvelle partie » redistribue les rôles.'}</div>

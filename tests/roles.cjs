@@ -667,3 +667,17 @@ test('Simulateur : personne ne change de siège, chacun voit sa propre carte',()
   }
  }
 })
+
+test('Musique : chaque phase a son morceau, rien ne trahit la nuit',()=>{
+ const {MOMENTS,momentOf,FORM}=require('../lib/music.ts'),fs=require('node:fs'),path=require('node:path')
+ for(const phase of ['Salon','Nuit','Réveil','Discussion','Nominations','Défense','Vote','Épilogue'])assert(MOMENTS[momentOf(phase)],phase)
+ assert.equal(momentOf('Dernier regard'),momentOf('Nuit'));assert.equal(momentOf('Défense'),momentOf('Nominations'))
+ assert.equal(momentOf('Épilogue','X. Victoire du Mal !'),'mal');assert.equal(momentOf('Épilogue','X. Victoire du Bien !'),'bien')
+ for(const [id,m] of Object.entries(MOMENTS)){assert.equal(m.bars%FORM,0);assert(fs.existsSync(path.join(__dirname,'../public/musique/'+id+'.mp3')),id)}
+ assert(Object.values(MOMENTS).every(m=>m===MOMENTS.discussion||m.level>MOMENTS.discussion.level*2))
+})
+test('Musique : le nouveau morceau entre sur la mesure, à la même place du thème',()=>{
+ const {entry,nextBar,BAR,FORM}=require('../lib/music.ts')
+ for(const t of [0,.01,1.7,BAR,29.3,200.123]){const b=nextBar(t);assert(b*BAR>=t-1e-5&&b*BAR-t<BAR+1e-5)}
+ assert.equal(entry(3),entry(3+FORM));assert(Math.abs(entry(5)-entry(4)-BAR)<1e-9)
+})
