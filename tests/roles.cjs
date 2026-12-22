@@ -586,3 +586,22 @@ test('Salon : 72 lames distinctes dans un seul fichier, aucun rôle sur le plate
   assert.equal((html.match(/<title>/g)||[]).length,n)
  }
 })
+
+test('Démo : les bots varient leurs cibles, même après rechargement',()=>{
+ for(let trial=0;trial<100;trial++){
+  g=game(true);call(0,'join','Moi')
+  g.players.forEach((p,i)=>p.role=p.shown=i===6?21:1)
+  const seen=[]
+  for(let turn=1;turn<=14;turn++){
+   g=JSON.parse(JSON.stringify(g));a=g.players
+   g.phase='Nominations';g.turn=turn;g.botNoms=0
+   a.forEach(p=>{p.pass=p.accused=p.nominated=false})
+   call(0,'pass','yes')
+   assert.equal(g.phase,'Défense')
+   assert(!a[g.nom].nominated)
+   if(turn===1)assert.notEqual(g.nom,0)
+   seen.push(g.nom)
+  }
+  for(let i=0;i<=7;i++)assert.equal(new Set(seen.slice(i,i+7)).size,7)
+ }
+})
