@@ -149,7 +149,7 @@ test('Annonce du matin publique, cible du Masque cornu privée',()=>{
  assert.equal(call().morning,'')
  assert(msg(4).includes('Cible : P0'))
  pass()
- for(let i=0;i<5;i++)assert.equal(call(i).morning,r?'Personne n’est mort cette nuit.':'P0 est mort cette nuit.')
+ for(let i=0;i<5;i++)assert.equal(call(i).morning,r?'La nuit n’a emporté personne.':'La nuit a emporté P0.')
  }
 })
 
@@ -275,7 +275,7 @@ function act(i,targets=[],option='',skip=false){
 test('Puits des trois soifs : charge, trois victimes et protection du Duelliste du seuil',()=>{
  setupMix([50,11,0,1,2,3,19]);pass();act(0,[],'',true);pass();pass();pass()
  assert.equal(call(0).actions[0].count,3);act(0,[1,2,3]);assert(a[1].alive&&!a[2].alive&&!a[3].alive)
- pass();assert(call().morning.includes('P2, P3'))
+ pass();assert(call().morning.includes('P2 et P3'))
 })
 test('Créancier des morts : poison puis mort différée',()=>{
  setupMix([48,11,0,1,2,3,19]);pass();act(0,[1]);assert(a[1].alive)
@@ -479,7 +479,7 @@ test('Fiche des Passagers et jetons de vie publics',()=>{
  const people=[0,1,2,3,4].map(i=>({name:'P'+i,alive:i>1,ghost:i!==0,role:'secret'}))
  const html=renderToStaticMarkup(React.createElement(TownSquare,{people,name:'P0'}))
  assert(!html.includes('secret'))
- assert(html.includes('P0 · Mort, plus de voix')&&html.includes('P1 · Mort, une voix')&&html.includes('P2 · Vivant'))
+ assert(html.includes('P0 · Parmi les morts, plus de voix')&&html.includes('P1 · Parmi les morts, une voix')&&html.includes('P2 · En vie'))
 })
 test('Chaque carte présente son propre texte sans lien externe',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
@@ -682,4 +682,23 @@ test('Musique : fondu sans creux, repris sur la même note du thème',()=>{
  assert.equal(entry(7),entry(7+FORM*3));assert(Math.abs(entry(5)-entry(4)-BEAT)<1e-9)
  for(let x=0;x<=1;x+=.05)assert(Math.abs(fadeIn(x)**2+fadeOut(x)**2-1)<1e-9)
  assert(fadeTime('nuit','reveil')>fadeTime('salon','nuit'))
+})
+test('Aucune phrase publique n’accorde un prénom',()=>{
+ const {testTable,localViews,localMove}=require('../lib/game.ts'),R=n=>Math.floor(Math.random()*n);let dead=0
+ for(let trial=0;trial<80;trial++){
+  const n=5+trial%6,t=testTable(n,[4,0,1,3][trial%4]),names=t.players.map(p=>p.name).join('|')
+  for(let k=0;k<200&&t.phase!=='Épilogue';k++){
+   const v=localViews(t),i=R(n),x=v[i],q=x.actions[0]
+   if(q)localMove(t,i,'action',JSON.stringify({id:q.id,targets:q.people.slice(0,q.count),option:q.options[0]||'',skip:false}))
+   else if(x.choices.length)localMove(t,i,'select',x.choices.slice(-x.needed).join(','))
+   else if(t.phase==='Vote')localMove(t,i,R(3)?'hand':'abstain')
+   else if(t.phase==='Nominations'&&R(2))localMove(t,i,'nom',String(R(n)))
+   else localMove(t,i,'pass','yes')
+  }
+  for(const s of [...t.news,...localViews(t).map(v=>v.morning)]){
+   assert(!new RegExp('('+names+') (est|sont|a été|ont été) ').test(s),s)
+   if(s.includes('emporté '))dead++
+  }
+ }
+ assert(dead>0)
 })

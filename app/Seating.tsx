@@ -22,7 +22,7 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
  <div className="oval" style={{aspectRatio:'320 / '+height}}>
  <div className="felt"><span>↻</span>
  <strong>{mine<0?'Ta place ?':'Place '+(mine+1)}</strong>
- <small>{count} / {size} placés</small>
+ <small>{count} / {size} places prises</small>
  {mine>=0&&<div className="adjacent">À ta gauche<b>{seats[(mine+1)%size]?.name||'Libre'}</b>À ta droite<b>{seats[(mine+size-1)%size]?.name||'Libre'}</b></div>}
  </div>
  {seats.map((p,i)=>{
@@ -35,7 +35,7 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
  })}
  </div>
  {mine>=0&&<button className="link" disabled={busy} onClick={()=>choose(0)}>Libérer ma place</button>}
- <div className="rosterPlaces">{seats.map((p,i)=><div key={i} className="seat"><span>{i+1} · {p?.name||'Libre'}{i===mine?' (toi)':''}</span><span>{p?.ready?'Prêt ✓':''}</span></div>)}</div>
+ <div className="rosterPlaces">{seats.map((p,i)=><div key={i} className="seat"><span>{i+1} · {p?.name||'Libre'}{i===mine?' (toi)':''}</span><span>{p?.ready?'OK ✓':''}</span></div>)}</div>
  {count<people.length&&<p>À placer · {people.filter(p=>!p.place).map(p=>p.name).join(', ')}</p>}
  <small>Si le placement change, chacun devra confirmer à nouveau.</small>
  </div>
@@ -66,7 +66,7 @@ export function TownSquare({people,name}:{people:{name:string,alive:boolean,ghos
  <div className="felt"><span>✦</span><strong>{alive} / {size}</strong><small>en vie</small><div className="adjacent">Voix des morts<b>{people.filter(p=>!p.alive&&p.ghost).length} restantes</b></div></div>
  {people.map((p,i)=>{
  const t=seatAngle(size,height,i)
- const status=p.alive?'Vivant':p.ghost?'Mort, une voix':'Mort, plus de voix'
+ const status=p.alive?'En vie':p.ghost?'Parmi les morts, une voix':'Parmi les morts, plus de voix'
  return <div key={i} className={'life '+(p.alive?'living':p.ghost?'voteLeft':'spent')} aria-label={p.name+' · '+status} style={{left:50+38*Math.sin(t)+'%',top:50-100*(height-58)/2/height*Math.cos(t)+'%'}}>
  <b>{i+1}</b><span>{p.name===name?'Toi':p.name}</span></div>
  })}

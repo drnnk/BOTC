@@ -181,17 +181,20 @@ function clues(g:G){
  g.minionNom=g.demonVote=false;g.executed=-1
  phase(g,'Réveil',0,'La séance touche à sa fin. Lisez vos messages en privé, puis confirmez.')
 }
+// Aucune phrase n'accorde un prénom : on ne sait pas qui est une femme ou un homme, et on n'a pas à le demander.
+const list=(names:string[])=>names.length>1?names.slice(0,-1).join(', ')+' et '+names.at(-1):names.join('')
+const nightNews=(names:string[])=>names.length?'La nuit a emporté '+list(names)+'.':'La nuit n’a emporté personne.'
 function day(g:G){
  if(g.ext){phase(g,'Discussion',0,'Phase jour. Jour '+g.turn+'. '+morning(g));return}
- phase(g,'Discussion',0,'Phase jour. Jour '+g.turn+'. '+(g.dead<0?'Personne n’est mort cette nuit.':g.players[g.dead].name+' est mort cette nuit.')+' Vous pouvez parler.')
+ phase(g,'Discussion',0,'Phase jour. Jour '+g.turn+'. '+nightNews(g.dead<0?[]:[g.players[g.dead].name])+' Vous pouvez parler.')
 }
 function noms(g:G){phase(g,'Nominations',g.demo?20:55,'Les nominations sont ouvertes.')}
 function finishDay(g:G,v?:P){
  if(g.ext)return endMix(g,v)
  if(v){
  const saved=v.alive&&survives(g,v,true)
- if(saved)g.news.push(v.name+' est exécuté mais survit.')
- else g.news.push(v.name+' est exécuté'+(v.alive?'.':' mais était déjà mort.'))
+ if(saved)g.news.push('On exécute '+v.name+', sans effet.')
+ else g.news.push('On exécute '+v.name+(v.alive?'.':', déjà parmi les morts.'))
  if(works(g,v,16)){kill(g,v);win(g,true,'Le Maître des deux clefs est mort par exécution.');return}
  if(v.alive&&!saved){g.executed=g.players.indexOf(v);kill(g,v)}
  if(check(g))return
@@ -381,7 +384,7 @@ function view(g:G,x:P,notice=''){
  const a=g.players
  const end=g.phase==='Épilogue',v=g.phase==='Vote',nighttime=['Nuit','Dernier regard'].includes(g.phase)
  const visible=(p:P)=>nighttime&&g.ext?g.ext.before[a.indexOf(p)]:p.alive||nighttime&&a[g.dead]===p
- return {places:g.places||0,layout:g.places&&g.phase==='Salon'?layout(g):'',actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?(g.dead>=0?a[g.dead].name+' est mort cette nuit.':'Personne n’est mort cette nuit.'):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&botTargets(g).length>0,readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:!g.ext&&nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,
+ return {places:g.places||0,layout:g.places&&g.phase==='Salon'?layout(g):'',actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?nightNews(g.dead>=0?[a[g.dead].name]:[]):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&botTargets(g).length>0,readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:!g.ext&&nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,
  roster:a.map(q=>({place:q.place||0,name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,abstained:v&&!g.demo&&q.pass,counted:v&&q.counted})),
  me:{name:x.name,role:end?x.role:x.shown,good:x.extra?.good??isGood(x.shown),alive:visible(x),notes:x.notes,ready:x.ready,pass:x.pass,hand:x.hand,ghost:x.ghost,counted:x.counted,nominated:x.nominated,shot:x.shot,targets:nighttime?x.targets.map(j=>a[j].name):[]},
  choices:choices(g,x),total:a.filter(visible).length,block:a[g.block]?.name||'',high:g.high,extended:g.extended,
@@ -497,7 +500,7 @@ function endMix(g:G,v?:P){
  if(e.final){win(g,!!v&&good(v),'Dernier jour du Dernier recours.');return}
  if(v){
  const saved=lives(v)&&survives(g,v,true)
- g.news.push(v.name+(saved?' survit à son exécution.':v.alive?' est exécuté.':' est exécuté mais était déjà mort.'))
+ g.news.push('On exécute '+v.name+(saved?', sans effet.':v.alive?'.':', déjà parmi les morts.'))
  if(a.some(q=>works(g,q,67)&&q.extra.twin===a.indexOf(v))){win(g,true,'Le bon jumeau est exécuté.');return}
  if(lives(v)&&!saved){
  const saint=works(g,v,16),was=v.alive
@@ -518,8 +521,8 @@ function endMix(g:G,v?:P){
 }
 function morning(g:G){
  const e=g.ext!,a=g.players
- const names=(life:boolean)=>a.filter((q,j)=>e.before[j]!==life&&q.alive===life).map(q=>q.name).join(', ')
- return (names(false)?'Décès cette nuit · '+names(false)+'.':'Personne n’est mort cette nuit.')+(names(true)?' Retour en vie · '+names(true)+'.':'')
+ const names=(life:boolean)=>a.filter((q,j)=>e.before[j]!==life&&q.alive===life).map(q=>q.name)
+ return nightNews(names(false))+(names(true).length?' De retour parmi les vivants · '+list(names(true))+'.':'')
 }
 function startMix(g:G){
  const e=g.ext!,a=g.players

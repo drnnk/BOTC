@@ -9,7 +9,7 @@ export const examples:Record<string,string>={
 'Masque mortuaire':'Lou est exécutée et meurt le jour. Iris est tuée la nuit. Ton indice porte sur Lou. Une exécution sans décès ne te donne pas de personnage.',
 'Veilleur à la lanterne':'Tu protèges Iris et le Démon l’attaque. Elle survit. Si personne ne meurt, tu ne sais pas pour autant qui le Démon avait visé.',
 'Dernier Témoin':'Tu meurs cette nuit. Avant le jour, l’appli te propose un dernier choix. Tu choisis Lou et apprends son personnage, même si Lou ne t’a pas tué.',
-'Diadème scellé':'Iris te nomme pour la première fois. Si elle est Médiumse, c’est elle qui est exécutée immédiatement. Si rien ne se passe, ton pouvoir a quand même eu sa première occasion.',
+'Diadème scellé':'Iris te nomme pour la première fois. Si elle est Médium, c’est elle qui est exécutée immédiatement. Si rien ne se passe, ton pouvoir a quand même eu sa première occasion.',
 'Briseur de sceaux':'Tu annonces « Je tire sur Lou », puis tu confirmes dans le menu ☰ → Tir du Briseur de sceaux. Si Lou est le Démon et que ton pouvoir fonctionne, elle meurt. Sinon, tu as quand même dépensé ton tir.',
 'Duelliste du seuil':'Le Démon te vise pendant la nuit. Tu survis sans apprendre que tu étais sa cible. Une exécution de jour peut toujours te tuer.',
 'Régent du cercle':'Vous êtes trois en vie, dont toi. Si vous terminez les nominations sans exécution et que ton pouvoir fonctionne, ton équipe gagne. Une égalité en tête peut suffire.',
@@ -22,7 +22,7 @@ export const examples:Record<string,string>={
 'Globe noir':'À sept joueurs, la composition de base ne contient aucun Profane. Avec toi, deux Médiums sont remplacés par deux Profanes. Tu n’as rien à activer la nuit.',
 'Régent de la roue':'Vous êtes cinq vivants juste avant la mort du Démon. Si ton pouvoir fonctionne, tu deviens le nouveau Démon. À quatre vivants avant sa mort, tu ne prends plus le relais.',
 'Masque cornu':'À la deuxième nuit, tu peux viser Lou pour la tuer. Si tu te vises et que ton attaque te tue, un Adepte vivant prend la relève. Sans successeur, le Mal risque de perdre.',
-'Miraculé':'Tu es exécuté et tu survis grâce à ton pouvoir. La prochaine attaque peut te tuer. Le cercle a quand même fait son exécution du jour.',
+'Miraculé':'On t’exécute et tu survis grâce à ton pouvoir. La prochaine attaque peut te tuer. Le cercle a quand même fait son exécution du jour.',
 'Gardien du cordon':'Iris et Lou sont tes deux voisines vivantes. Si toutes deux sont du Bien, les deux sont protégées. Si une seule est du Mal, aucune des deux ne profite de ta protection.',
 'Médaillon de grâce':'Iris est du Bien et le cercle l’exécute. Elle peut survivre sans que tu aies à agir. Si elle meurt, cela ne prouve pas qu’elle était du Mal.',
 'Pendule vivant':'Ton indice vaut 2. Depuis le Démon, il faut avancer de deux places pour trouver l’Adepte le plus proche. Il y a donc une personne entre eux, mais tu ne connais ni leurs noms ni le sens.',
@@ -39,7 +39,7 @@ export const examples:Record<string,string>={
 'Scelleur de noms':'Tu choisis le rôle Veilleur à la lanterne. Si quelqu’un est Veilleur à la lanterne, il devient ivre pour trois nuits et trois jours. Tu ne sais pas si ce rôle est en jeu et ton unique choix est consommé.',
 'Porte-Parole des morts':'Tu déclares publiquement que Lou est du Mal. Si c’est vrai et que ton pouvoir fonctionne, une personne meurt cette nuit. La victime peut être quelqu’un d’autre que Lou.',
 'Coupe du deuil':'Le cercle exécute un Adepte qui meurt. Même le Démon peut alors être ivre et rater son attaque. Tu ne reçois pas de confirmation du rôle exécuté.',
-'Rappelé':'Tu choisis Iris, morte. Si elle est Médiumse, elle revient en vie. Un Profane reste mort malgré son appartenance au Bien. Tu n’as qu’un essai.',
+'Rappelé':'Tu choisis Iris, morte. Si elle est Médium, elle revient en vie. Un Profane reste mort malgré son appartenance au Bien. Tu n’as qu’un essai.',
 'Réceptacle':'Le Veilleur à la lanterne est le premier à te choisir cette nuit. Il devient ivre et tu rejoins son camp. Si le Démon te choisit ensuite la même nuit, tu ne changes pas à nouveau.',
 'Faux revenant':'Ta carte te fait croire que tu es le Démon. Tu vises Lou. Le vrai Démon connaît ton choix et peut viser Lou lui aussi. Sa mort ne prouve pas que tu l’as tuée.',
 'Calice funèbre':'Quand tu apprends ta mort, tu choisis publiquement Iris. Si elle est du Bien, elle meurt cette nuit. Sa survie ne suffit pas à prouver son camp, car elle peut être protégée.',
@@ -71,5 +71,5 @@ export const examples:Record<string,string>={
 'Médaillon maudit':'Tu tues ton propre Adepte. Il conserve son pouvoir malgré sa mort et un Médium voisin est empoisonné. Son absence parmi les vivants ne garantit donc pas que son pouvoir a disparu.',
 'Possesseur':'Tu attaques pour la première fois un Profane qui devrait en mourir. Tu meurs à sa place et il devient le nouveau Possesseur du Mal. Ce transfert ne peut arriver qu’une fois.',
 'Calice du mensonge':'Le cercle passe sans exécuter personne. Le Mal gagne. Tant que ton pouvoir fonctionne, les informations données par les pouvoirs des Médiums doivent être fausses.',
-'Linceul vivant':'À ta gauche se trouvent un Adepte puis Iris, Médiumse. C’est Iris qui est empoisonnée de ce côté. L’appli cherche également le Médium le plus proche de l’autre côté.'
+'Linceul vivant':'À ta gauche se trouvent un Adepte puis Iris, Médium. C’est Iris qui est empoisonnée de ce côté. L’appli cherche également le Médium le plus proche de l’autre côté.'
 }
