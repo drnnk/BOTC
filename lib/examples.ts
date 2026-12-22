@@ -10,7 +10,7 @@ export const examples:Record<string,string>={
 'Veilleur à la lanterne':'Tu protèges Iris et le Démon l’attaque. Elle survit. Si personne ne meurt, tu ne sais pas pour autant qui le Démon avait visé.',
 'Dernier Témoin':'Tu meurs cette nuit. Avant le jour, l’appli te propose un dernier choix. Tu choisis Lou et apprends son personnage, même si Lou ne t’a pas tué.',
 'Diadème scellé':'Iris te nomme pour la première fois. Si elle est Médiumse, c’est elle qui est exécutée immédiatement. Si rien ne se passe, ton pouvoir a quand même eu sa première occasion.',
-'Briseur de sceaux':'Tu annonces « Je tire sur Lou », puis tu confirmes dans Menu → Tir du Briseur de sceaux. Si Lou est le Démon et que ton pouvoir fonctionne, elle meurt. Sinon, tu as quand même dépensé ton tir.',
+'Briseur de sceaux':'Tu annonces « Je tire sur Lou », puis tu confirmes dans le menu ☰ → Tir du Briseur de sceaux. Si Lou est le Démon et que ton pouvoir fonctionne, elle meurt. Sinon, tu as quand même dépensé ton tir.',
 'Duelliste du seuil':'Le Démon te vise pendant la nuit. Tu survis sans apprendre que tu étais sa cible. Une exécution de jour peut toujours te tuer.',
 'Régent du cercle':'Vous êtes trois en vie, dont toi. Si vous terminez les nominations sans exécution et que ton pouvoir fonctionne, ton équipe gagne. Une égalité en tête peut suffire.',
 'Porte-Clef':'Tu choisis Iris cette nuit. Demain, si Iris s’abstient, tu dois aussi t’abstenir. Si elle vote, tu peux voter ou garder la main baissée.',
