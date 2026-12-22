@@ -64,12 +64,14 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
  const [step,display]=useState(-1)
  const trigger=useRef<HTMLButtonElement>(null)
  const scroller=useRef<HTMLDivElement>(null)
+ const dragStart=useRef(0)
  const last=useRef(0)
  const x=useRef(0),origin=useRef(0)
  const [armed,setArmed]=useState(false)
  const choose=useRef(onChoose)
  useEffect(()=>{choose.current=onChoose},[onChoose])
  const [hold]=useState(()=>makeHold(n=>{
+  if(n<=0)trigger.current?.style.removeProperty('--lift')
   if(n===0)origin.current=x.current
   setArmed(false)
   display(n)
@@ -102,6 +104,7 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
  <button ref={trigger} className="holdCard" type="button" aria-label="Glisser vers le haut pour voir ma carte. Au clavier, maintenir Espace et appuyer sur la flèche haut." onContextMenu={e=>e.preventDefault()}
  onPointerDown={e=>{
   if(!e.isPrimary||e.button!==0)return
+  dragStart.current=e.clientY
   e.currentTarget.setPointerCapture(e.pointerId)
   x.current=e.clientX
   last.current=e.clientY
@@ -111,7 +114,11 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
   if(!e.currentTarget.hasPointerCapture(e.pointerId))return
   if(e.pointerType==='mouse'&&!(e.buttons&1)){hold.stop('p'+e.pointerId);return}
   x.current=e.clientX
-  if(!visible)hold.slide('p'+e.pointerId,e.clientX,e.clientY)
+  if(!visible){
+   const lift=Math.max(0,Math.min(48,dragStart.current-e.clientY))
+   e.currentTarget.style.setProperty('--lift',-lift+'px')
+   hold.slide('p'+e.pointerId,e.clientX,e.clientY)
+  }
   if(visible&&onChoose)setArmed(hold.arm('p'+e.pointerId,Math.abs(x.current-origin.current)>=56))
   if(scroller.current)scroller.current.scrollTop+=last.current-e.clientY
   last.current=e.clientY

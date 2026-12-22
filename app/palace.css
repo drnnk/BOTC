@@ -197,3 +197,11 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
 .lab .screen .cardDock{position:static;flex:none;padding:0;background:#160e2b}
 .lab .screen .cardDock button.holdCard{height:44px;min-height:44px}
 .lab .screen .cardDock svg{width:34px}
+@media(prefers-reduced-motion:no-preference){
+ .cardDock .holdCard{transform:translateY(var(--lift,0px));transition:transform 170ms ease-out}
+ .cardDock .holdCard:active{transition:none}
+ .cardDock .holdCard:active svg{transform:none}
+ .cardDock .holdCard:active{background:linear-gradient(180deg,#291636,#160e2b);border-radius:20px 20px 0 0;box-shadow:0 45px #160e2b}
+ .secretCurtain{animation:raiseCard 280ms cubic-bezier(.19,.8,.25,1) both}
+ @keyframes raiseCard{from{transform:translateY(calc(100% - 48px))}to{transform:translateY(0)}}
+}
