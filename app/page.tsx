@@ -354,13 +354,13 @@ function Simulator(){
  }
  return <div className="lab">
  <div className="labbar"><a href="/" onClick={()=>{try{sessionStorage.removeItem(testKey)}catch{}}}>‹ Accueil</a><strong>Test PC · {views.length} joueurs</strong>
- <button className="dark" onClick={()=>{resize(views.length);configure(table.mask);settings(!config)}}>{config?'Fermer':'Nouvelle partie'}</button>
+ <button className="dark" onClick={()=>{resize(views.length);configure(table.mask);settings(!config)}}>{config?'‹ Retour':'Nouvelle partie'}</button>
  <button className="dark" aria-pressed={show} disabled={config||table.phase==='Salon'||table.phase==='Épilogue'} onClick={()=>showRoles(show?-1:first.step)}>{show?'Masquer les rôles':'Afficher les rôles'}</button>
  <button className="dark" aria-expanded={player} onClick={()=>showPlayer(!player)}>♪ Musique</button>
  {ready&&<button disabled={table.phase==='Salon'&&table.players.some(p=>!p.place)||views.some(v=>v.actions.some(q=>q.id==='last'))} onClick={everyone}>{table.phase==='Nominations'?'Tous passent':'Tous prêts'}</button>}
  {table.phase==='Vote'&&<button onClick={()=>move(0,'countAll')}>Compter les voix</button>}</div>
  {player&&<div className="labMusic"><MusicPanel music={music} wide/></div>}
- {config?<section className="labConfig"><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
+ {config?<section className="labConfig"><button type="button" className="link backLink" onClick={()=>settings(false)}>‹ Retour à la partie</button><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
  <Extensions mask={mask} change={configure} busy={false}/><button onClick={()=>start(true)}>Choisir les places</button><button className="dark" onClick={()=>start()}>Remplacer la partie et distribuer</button></section>:
  <><div className="labHelp">{table.phase==='Vote'?'Chaque joueur lève la main ou s’abstient. La dernière réponse clôt le vote. « Compter les voix » le clôt tout de suite.': 'Sans bots · Chaque téléphone défile séparément. « Nouvelle partie » redistribue les rôles.'}</div>
  <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{

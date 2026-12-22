@@ -271,3 +271,9 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
 .labMusic .musicPanel input[type=range]{width:180px;margin:0}
 .labMusic .musicMoments{flex:1 0 100%}
 .musicMoments+small,.musicPanel details+small{font-size:12px!important;opacity:.7}
+/* Accueil : la question d'abord, le lien détaché dessous. */
+.front>.coach>button:first-child b:before{display:inline-block;width:100%;margin-bottom:10px;font-size:17px;text-decoration:none}
+.extensions .levels button[aria-pressed=true] small{color:#4a2b3f}
+/* Nouvelle partie : marges fixes, car un pourcentage écrase le panneau sur un grand écran. */
+.lab .labConfig{padding:10px 28px 20px;background:#1d1233;border:1px solid #cb996777;border-radius:8px;scrollbar-width:thin;scrollbar-color:#986d48 transparent}
+.labConfig .backLink{display:block;width:auto;margin:0;padding:8px 0;font-size:17px;color:#ebc88e}
