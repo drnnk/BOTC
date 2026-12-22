@@ -43,7 +43,9 @@ fs.writeFileSync('public/palace.svg',hotel)
 const emblem=svg(180,180,defs+circle(90,90,89,ink,gold,2)+circle(90,90,83,'none',gold,1)+rays(64,58,18,90,90)+g('translate(90 90)',path('M0 -69L44 0L0 69L-44 0Z',ink)+path('M0 -60L38 0L0 60L-38 0Z')+eye+star(0,-32,7)+star(0,32,7)))
 fs.writeFileSync('public/favicon.svg',emblem)
 for(const n of [180,192,512])sharp(Buffer.from(emblem),{density:360}).resize(n,n).png().toFile('public/arcane-'+n+'.png')
-fs.writeFileSync('public/constellation.svg',svg(520,680,stars(520,680,145)+path('M12 128L82 155L148 85L160 179L82 155M385 486L419 416L499 465L468 531L385 486L408 588','none','#887091',.5)+[[12,128],[82,155],[148,85],[160,179],[385,486],[419,416],[499,465],[468,531],[408,588]].map(([x,y])=>star(x,y,5)).join('')))
+// Backdrop: tiny quiet stars only, so that nothing competes with the table.
+const dust=(w,h,n)=>seq(n,()=>circle(rand()*w,rand()*h,.3+rand()*.6,cream,'none'))
+fs.writeFileSync('public/constellation.svg',svg(520,680,'<g opacity=".7">'+dust(520,680,145)+'</g>'))
 
 const sword=path('M0 -29L4 -16L2 12H-2L-4 -16Z','url(#foil)')+path('M-14 8Q0 17 14 8M0 13V25','none',gold,3)+star(0,26,4)
 const chalice=path('M-16 -18Q-16 2 0 7Q16 2 16 -18Z M0 7V20L-12 24H12L0 20','url(#foil)')+path('M-10 -15Q-10 -2 0 2M0 1V-15M10 -15Q10 -2 1 2','none',ink)+star(0,-24,5)

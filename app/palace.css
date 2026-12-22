@@ -1,7 +1,6 @@
 :root{--ink:#160e2b;--brass:#cca474;--cream:#fff0c8;--lavender:#d8bfff;--line:#e4ba8245;--wine:#462464;--display:Georgia,"Times New Roman",serif;color-scheme:dark}
 body{background:#0e0920;color:#f6ebde;font:16px/1.48 var(--display)}
 body:before{background:radial-gradient(ellipse at 50% 35%,#48286780,transparent 74%),url(/constellation.svg) repeat center/490px auto;opacity:.65;filter:none}
-body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:repeating-radial-gradient(circle at center,transparent 0 180px,#c3896521 181px,transparent 182px 190px,#c389651c 191px,transparent 192px 310px)}
 main.cover,main.play,main.stage,main.stage.sun,.lab .stage,.guide,.lab .play{background:linear-gradient(180deg,#29184166,#160e2bec 67%),url(/constellation.svg) center top/510px auto,#160e2b;color:#f8eddf;box-shadow:0 0 0 1px #b084584f,0 0 64px #080413aa}
 main.cover{width:min(100%,520px);max-width:520px;display:block}
 .cover:before,.stage:before{display:none}
@@ -215,8 +214,6 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
 .cardSheet .secretScroll{flex:1;margin:0;width:100%;touch-action:pan-y;user-select:none}
 .cardSheet .sheetTools{display:flex;gap:8px;flex:none;padding-top:6px}
 .cardSheet .sheetTools button{margin:0;flex:1;font-size:15px;padding:8px 4px;min-height:44px}
-/* Le bas du tiroir reste plein quand il rebondit au-dessus de sa position. */
-.drawerMask.open .cardSheet{box-shadow:0 -4px 20px #0e05194d,0 40px 0 16px #211432}
 
 /* Table réduite par défaut : toucher pour l'agrandir. */
 .stage .salon button.dialToggle{display:block;width:100%;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;min-height:0}

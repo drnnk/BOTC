@@ -38,28 +38,49 @@ export function drawerPosition(start:number,delta:number,travel:number){
 }
 export const drawerOpens=(position:number)=>position>0.5
 
+// Each phone gets its own pace, start and hop, so that the table never moves as one block.
 export function drawerMotion(seat:number){
  const i=seat%5
- return {duration:[980,1050,930,1020,1000][i],delay:[0,95,45,180,130][i],bounce:[34,42,30,39,36][i],tilt:[.8,-1,.65,-.75,.9][i]}
+ return {pace:[1,1.07,.95,1.04,.98][i],delay:[0,95,45,180,130][i],bounce:[46,54,42,50,48][i]}
 }
 
-// Positions in px from the open position. The drawer is heavy and clumsy: slow to start,
-// carried past its stop by its own weight, then it sags and sways before it rests.
-// Falling shut, it lands with a thud and hops. A longer travel gives a bigger hop.
-export function drawerFrames(from:number,to:number,bounce:number,tilt=0):Keyframe[]{
- const travel=Math.abs(to-from),force=Math.max(.65,Math.min(1,travel/300)),hop=bounce*force
- const at=(y:number,offset:number,sway=0,easing='ease-in-out',opacity=1)=>({transform:'translateY('+y.toFixed(1)+'px) rotate('+(sway*tilt*force).toFixed(2)+'deg)',offset,easing,opacity})
- const rise='cubic-bezier(.2,.6,.4,1)',fall='cubic-bezier(.6,0,.8,.4)'
- return to>from?[
-  at(from,0,0,'cubic-bezier(.6,0,.95,.6)'),
-  at(to,.42,0,rise),at(to-hop,.6,1,fall),
-  at(to,.77,-.3,rise),at(to-hop*.3,.86,-.5,fall),
-  at(to,.94),at(to,1,0,'linear',0)
- ]:[
-  // Let go by hand, it is already moving: no slow start.
-  at(from,0,0,travel>400?'cubic-bezier(.45,.05,.35,1)':'cubic-bezier(.25,.4,.35,1)'),
-  at(to-hop,.48,1),at(to+hop*.45,.68,-.6),at(to-hop*.15,.85,.25),at(to,1)
- ]
+type Step=[y:number,ms:number,easing?:string,opacity?:number]
+// Each step says where to go, in how long, and how. Positions in px below the open position.
+function timeline(from:number,steps:Step[]){
+ const duration=steps.reduce((t,s)=>t+s[1],0)
+ let elapsed=0,y=from,opacity=1
+ const frames:Keyframe[]=[]
+ for(const [to,ms,easing='linear',fade=1] of steps){
+  frames.push({transform:'translateY('+y.toFixed(1)+'px)',opacity,offset:elapsed/duration,easing})
+  elapsed+=ms;y=to;opacity=fade
+ }
+ frames.push({transform:'translateY('+y.toFixed(1)+'px)',opacity,offset:1})
+ return {frames,duration}
+}
+
+// These two curves are exact parabolas: constant gravity, straight along the fall.
+const falling='cubic-bezier(.3333,0,.6667,.3333)',rising='cubic-bezier(.3333,.6667,.6667,1)'
+const gravity=.0063 // px per ms²
+export const hops=[1,.5,.17]
+export function drawerFall(from:number,to:number,bounce:number,pace=1){
+ const time=(px:number)=>pace*Math.sqrt(2*Math.max(0,px)/gravity)
+ const high=bounce*Math.max(.6,Math.min(1,(to-from)/300))
+ return timeline(from,[
+  [to,Math.max(1,time(to-from)),falling],
+  ...hops.flatMap((k):Step[]=>[[to-high*k,time(high*k),rising],[to,time(high*k),falling]]),
+  [to,90,'linear',0]
+ ])
+}
+
+// Opening: a heavy push up to the latch, then a dry click. No bounce.
+export function drawerRise(from:number,pace=1){
+ const latch=Math.min(from,14),travel=from-latch
+ return timeline(from,[
+  [latch,Math.max(1,pace*Math.min(520,140+travel*.75)),travel>400?'cubic-bezier(.5,.05,.4,.96)':'cubic-bezier(.25,.4,.4,.96)'],
+  [0,55,'cubic-bezier(.7,0,1,.7)'],
+  [3.5,35,'ease-out'],
+  [0,60,'ease-in-out']
+ ])
 }
 
 export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boolean,seat?:number,children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
@@ -95,7 +116,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   }else{
    setState('closing')
    // Safety net if the browser drops the animation.
-   timer.current=setTimeout(reset,1600)
+   timer.current=setTimeout(reset,2000)
   }
  }
  useEffect(()=>{
@@ -114,9 +135,10 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   if(state!=='open'&&state!=='closing')return
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(state==='closing')reset();return}
   const {from,group}=launch.current
-  const {duration,delay,bounce,tilt}=drawerMotion(group?seat:0)
+  const {pace,delay,bounce}=drawerMotion(group?seat:0)
   const height=el.clientHeight,open=state==='open'
-  const move=el.animate(drawerFrames(from??height,open?0:height-48,bounce,tilt),{duration:open?duration:duration*.9,delay:group?delay:0,fill:'backwards'})
+  const {frames,duration}=open?drawerRise(from??height,pace):drawerFall(from??0,height-48,bounce,pace)
+  const move=el.animate(frames,{duration,delay:group?delay:0,fill:'backwards'})
   if(!open)move.onfinish=reset
   motion.current=move
   return ()=>move.cancel()

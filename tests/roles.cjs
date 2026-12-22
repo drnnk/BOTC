@@ -586,21 +586,31 @@ test('Démo : les bots varient leurs cibles, même après rechargement',()=>{
  }
 })
 
-test('Simulateur : cinq tiroirs, départs, durées et rebonds distincts',()=>{
+test('Simulateur : cinq tiroirs, départs, vitesses et rebonds distincts',()=>{
  const {drawerMotion}=require('../app/HoldCard.tsx')
  const timings=Array.from({length:5},(_,i)=>drawerMotion(i))
- for(const k of ['duration','delay','bounce'])assert.equal(new Set(timings.map(m=>m[k])).size,5)
- assert(timings.every(m=>m.delay+m.duration<1250&&m.bounce<50))
+ for(const k of ['pace','delay','bounce'])assert.equal(new Set(timings.map(m=>m[k])).size,5)
+ assert(timings.every(m=>m.delay<250&&m.bounce<60))
 })
-test('Tiroir : rebond visible à l’ouverture comme au retour, position finale exacte',()=>{
- const {drawerFrames}=require('../app/HoldCard.tsx')
- const ys=(...a)=>drawerFrames(...a).map(k=>Number(k.transform.match(/-?[\d.]+/)[0]))
- for(const from of [600,150,40]){const y=ys(from,0,20);assert.equal(y[0],from);assert.equal(y.at(-1),0);assert(Math.min(...y)<=-10)}
- for(const from of [0,400,520]){
-  const y=ys(from,552,20);assert.equal(y[0],from);assert.equal(y.at(-1),552)
-  assert(Math.max(...y)<=552);assert(y.slice(2).some(v=>v<=542))
+test('Tiroir : chute balistique droite, trois rebonds décroissants',()=>{
+ const {drawerFall}=require('../app/HoldCard.tsx')
+ for(const from of [0,400,520,552]){
+  const {frames,duration}=drawerFall(from,552,46),y=frames.map(k=>Number(k.transform.match(/-?[\d.]+/)[0]))
+  assert(frames.every(k=>/^translateY\([^)]*\)$/.test(k.transform)))
+  assert.equal(y[0],from);assert.equal(y.at(-1),552);assert(Math.max(...y)<=552);assert(duration<1300)
+  const h=[2,4,6].map(i=>552-y[i])
+  assert(h[0]>=25&&Math.abs(h[1]/h[0]-.5)<.01&&h[2]>3&&h[2]<h[1]/2)
+  // Same gravity for every hop: height / time² is constant.
+  const g=[2,4,6].map((i,j)=>h[j]/((frames[i].offset-frames[i-1].offset)*duration)**2)
+  assert(Math.max(...g)/Math.min(...g)<1.05)
  }
- for(const args of [[600,0,20],[0,552,20]]){const o=drawerFrames(...args).map(k=>k.offset);assert.deepEqual(o,[...o].sort((a,b)=>a-b));assert.equal(o.at(-1),1)}
+})
+test('Tiroir : clic net en haut, sans dépassement',()=>{
+ const {drawerRise}=require('../app/HoldCard.tsx')
+ for(const from of [600,150,40,5,0]){
+  const {frames,duration}=drawerRise(from),y=frames.map(k=>Number(k.transform.match(/-?[\d.]+/)[0]))
+  assert.equal(y[0],from);assert.equal(y.at(-1),0);assert(Math.min(...y)>=0);assert(y.at(-2)<=5);assert(duration<700)
+ }
 })
 
 test('Abstention : le vote local se clôt à la dernière réponse',()=>{
