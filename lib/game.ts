@@ -239,7 +239,7 @@ function vote(g:G){
 }
 function syncButler(g:G){
  const b=g.players.find(x=>works(g,x,13))
- if(b&&!b.counted&&!g.players[g.master]?.hand)b.hand=false
+ if(b&&b.hand&&!b.counted&&!g.players[g.master]?.hand)b.hand=b.pass=false
 }
 function count(g:G){
  syncButler(g)
@@ -363,8 +363,9 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  }
  if(op==='hand'&&!g.demo&&g.phase==='Vote'&&!x.counted&&(x.alive||x.ghost)){
  if(!x.hand&&works(g,x,13)&&!a[g.master]?.hand)return view(g,x,'Ton maître doit d’abord lever la main.')
- x.hand=!x.hand;syncButler(g)
+ x.hand=!x.hand;x.pass=false;syncButler(g)
  }
+ if(op==='abstain'&&!g.demo&&g.phase==='Vote'&&!x.counted&&(x.alive||x.ghost)){x.hand=false;x.pass=true;syncButler(g)}
  }
  tick(g)
  // Resolve any automatic night steps in the same response, stopping for real choices.
@@ -381,7 +382,7 @@ function view(g:G,x:P,notice=''){
  const end=g.phase==='Épilogue',v=g.phase==='Vote',nighttime=['Nuit','Dernier regard'].includes(g.phase)
  const visible=(p:P)=>nighttime&&g.ext?g.ext.before[a.indexOf(p)]:p.alive||nighttime&&a[g.dead]===p
  return {places:g.places||0,layout:g.places&&g.phase==='Salon'?layout(g):'',actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?(g.dead>=0?a[g.dead].name+' est mort cette nuit.':'Personne n’est mort cette nuit.'):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&botTargets(g).length>0,readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:!g.ext&&nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,
- roster:a.map(q=>({place:q.place||0,name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,counted:v&&q.counted})),
+ roster:a.map(q=>({place:q.place||0,name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,abstained:v&&!g.demo&&q.pass,counted:v&&q.counted})),
  me:{name:x.name,role:end?x.role:x.shown,good:x.extra?.good??isGood(x.shown),alive:visible(x),notes:x.notes,ready:x.ready,pass:x.pass,hand:x.hand,ghost:x.ghost,counted:x.counted,nominated:x.nominated,shot:x.shot,targets:nighttime?x.targets.map(j=>a[j].name):[]},
  choices:choices(g,x),total:a.filter(visible).length,block:a[g.block]?.name||'',high:g.high,extended:g.extended,
  next:v?a[(g.nom+1+g.cursor)%a.length].name:'',delay:v?g.next-Date.now():0,nom:a[g.nom]?.name||''}
@@ -802,6 +803,8 @@ export function localMove(g:G,i:number,op:string,value='',step=g.step){
  }
  }
  const response=run(g,g.players[i].key,op,value,step)
+ // No timer here: the last answer closes the vote.
+ if(g.phase==='Vote'&&(op==='hand'||op==='abstain')&&g.players.every(p=>p.hand||p.pass||!p.alive&&!p.ghost)){g.next=0;count(g)}
  if(g.phase==='Vote')g.next=Number.MAX_SAFE_INTEGER
  return 'notice' in response?response.notice:''
 }

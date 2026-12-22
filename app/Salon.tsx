@@ -1,4 +1,4 @@
-import {useId} from 'react'
+import {useId,useState} from 'react'
 export const hotel='Le Mystique'
 const majors=['Le Mat','Le Bateleur','La Papesse','L’Impératrice','L’Empereur','Le Pape','L’Amoureux','Le Chariot','La Force','L’Hermite','La Roue de Fortune','La Justice','Le Pendu','L’Arcane sans nom','Tempérance','Le Diable','La Maison Dieu','L’Étoile','La Lune','Le Soleil','Le Seuil','Le Monde']
 const binding=[17,2,11,6,19,18,13,9,20,3,7,8,4,12,0,16,5,14,1,21,10,15]
@@ -20,11 +20,13 @@ export function Palace({compact}:{compact:boolean}){
 }
 type Seat={name:string,alive:boolean,ghost:boolean,hand:boolean,counted:boolean}
 export function Salon({people,name,title,nom,vote,day}:{people:Seat[],name:string,title:string,nom:string,vote:boolean,day:boolean}){
+ const [big,enlarge]=useState(false)
  const id='foil'+useId().replace(/:/g,'')
  const n=people.length,alive=people.filter(p=>p.alive).length
  const dense=n>10, h=dense?446:n>7?378:324,cy=h/2
  const radius=128,ry=cy-34
- return <div className="salon">
+ return <div className={'salon'+(big?'':' mini')}>
+ <button type="button" className="dialToggle" aria-expanded={big} aria-label={(big?'Réduire':'Agrandir')+' la table · '+title+' · '+alive+' en vie sur '+n} onClick={()=>enlarge(!big)}>
  <svg className="dial" viewBox={'0 0 360 '+h} role="img" aria-label={'Grand salon · '+title+' · '+alive+' en vie sur '+n}>
  <defs>
  <linearGradient id={id} x2="1" y2="1"><stop stopColor="#b47e57"/><stop offset=".34" stopColor="#ffedba"/><stop offset=".69" stopColor="#b78357"/><stop offset="1" stopColor="#ffe7b0"/></linearGradient>
@@ -46,8 +48,8 @@ export function Salon({people,name,title,nom,vote,day}:{people:Seat[],name:strin
  <g transform="translate(0 -58)" fill="#ffdfa4" stroke="none">
  {day?<><circle r="9"/>{Array.from({length:12},(_,i)=><path key={i} transform={'rotate('+30*i+')'} d="M-1 -11L0 -18L1 -11Z"/>)}</>:<path d="M4 -15A15 15 0 1 0 15 7A14 14 0 0 1 4 -15M9 -10L10 -6L14 -5L10 -4L9 0L8 -4L4 -5L8 -6Z"/>}
  </g></g>
- <text x="180" y={cy-1} fill="#ffedbe" textAnchor="middle" fontSize={title.length>9?19:26} letterSpacing="1.2">{title.toUpperCase()}</text>
- <text x="180" y={cy+20} fill="#f3d9bd" textAnchor="middle" fontSize="12" letterSpacing="1.6">{alive} / {n} EN VIE</text>
+ <text className="dialText" x="180" y={cy-1} fill="#ffedbe" textAnchor="middle" fontSize={title.length>9?19:26} letterSpacing="1.2">{title.toUpperCase()}</text>
+ <text className="dialText" x="180" y={cy+20} fill="#f3d9bd" textAnchor="middle" fontSize="12" letterSpacing="1.6">{alive} / {n} EN VIE</text>
  {people.map((p,i)=>{
  const t=2*Math.PI*i/n, x=180+radius*Math.sin(t),y=cy-ry*Math.cos(t)
  const self=p.name===name, candidate=p.name===nom, hand=vote&&p.hand
@@ -56,14 +58,18 @@ export function Salon({people,name,title,nom,vote,day}:{people:Seat[],name:strin
  const w=Math.min(dense?55:82,Math.max(34,label.length*7+14))
  return <g key={i} transform={'translate('+x.toFixed(2)+' '+y.toFixed(2)+')'}>
  <title>{p.name} · {p.alive?'En vie':p.ghost?'Mort, une voix':'Mort, plus de voix'}</title>
+ <g className="node">
  {(self||candidate)&&<path d="M0 -25L23 -4L0 17L-23 -4Z" fill={candidate?'#bf526d':'#ac85ef'} stroke="#ffedbc"/>}
  <circle cy="-4" r="17" stroke={hand?'#88efd4':'#d5a774'} strokeWidth={hand?4:1} fill="#170e2a"/>
  <circle cy="-4" r="14" fill={color}/>
  <text x="0" y="1" textAnchor="middle" fontSize="16" fontWeight="bold" fill={p.alive||p.ghost?'#291536':'#d2badf'}>{i+1}</text>
- <rect x={-w/2} y="14" width={w} height="18" rx="4" fill="#170e2a"/>
- <text y="27" textAnchor="middle" fill={self?'#ffde98':'#fff1df'} fontSize="13">{label.length>(dense?6:9)?label.slice(0,dense?5:8)+'…':label}</text>
+ </g>
+ <rect className="seatName" x={-w/2} y="14" width={w} height="18" rx="4" fill="#170e2a"/>
+ <text className="seatName" y="27" textAnchor="middle" fill={self?'#ffde98':'#fff1df'} fontSize="13">{label.length>(dense?6:9)?label.slice(0,dense?5:8)+'…':label}</text>
  </g>})}
  </svg>
+ <span className="miniInfo"><strong>{title}</strong><span>{alive} / {n} en vie</span>{vote&&<span>{people.filter(p=>p.hand).length} voix pour</span>}<small>⤢ Voir la table</small></span>
+ </button>
  <div className="dialKey"><span>En vie</span><span>Mort · 1 voix</span><span>Mort · 0 voix</span></div>
  </div>
 }

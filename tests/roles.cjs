@@ -592,3 +592,36 @@ test('Simulateur : cinq tiroirs, départs, durées et rebonds distincts',()=>{
  for(const k of ['duration','delay','bounce'])assert.equal(new Set(timings.map(m=>m[k])).size,5)
  assert(timings.every(m=>m.delay+m.duration<650&&m.bounce<20))
 })
+
+test('Abstention : le vote local se clôt à la dernière réponse',()=>{
+ const {testTable,localMove,localViews}=require('../lib/game.ts')
+ const open=()=>{const t=testTable(5,0);t.phase='Nominations';for(const p of t.players)p.role=p.shown=3;t.players[4].role=t.players[4].shown=21
+  localMove(t,0,'nom','1');for(let i=0;i<5;i++)localMove(t,i,'pass','yes');assert.equal(t.phase,'Vote');return t}
+ let t=open()
+ for(let i=0;i<4;i++)localMove(t,i,'abstain')
+ assert.equal(t.phase,'Vote');assert(localViews(t)[0].me.pass);assert(localViews(t)[4].roster[0].abstained)
+ localMove(t,4,'abstain')
+ assert.equal(t.phase,'Nominations');assert.deepEqual(t.votes.at(-1).voters,[])
+ t=open()
+ localMove(t,0,'abstain');localMove(t,0,'hand');assert(t.players[0].hand&&!t.players[0].pass)
+ localMove(t,0,'hand');assert(!t.players[0].hand&&!t.players[0].pass)
+ t.players[3].alive=t.players[3].ghost=false
+ for(const i of [0,1,2])localMove(t,i,'hand')
+ assert.equal(t.phase,'Vote');localMove(t,4,'abstain')
+ assert.equal(t.phase,'Nominations');assert.deepEqual(t.votes.at(-1).voters,[0,1,2])
+})
+test('Abstention : baisser la main du maître redemande une réponse au serviteur',()=>{
+ const {testTable,localMove}=require('../lib/game.ts')
+ const t=testTable(5,0);for(const p of t.players)p.role=p.shown=3
+ t.players[4].role=t.players[4].shown=21;t.players[0].role=t.players[0].shown=13;t.master=1;t.phase='Nominations'
+ localMove(t,2,'nom','3');for(let i=0;i<5;i++)localMove(t,i,'pass','yes')
+ localMove(t,1,'hand');localMove(t,0,'hand');assert(t.players[0].hand)
+ localMove(t,1,'abstain');assert(!t.players[0].hand&&!t.players[0].pass)
+ for(const i of [2,3,4])localMove(t,i,'abstain');assert.equal(t.phase,'Vote')
+ localMove(t,0,'abstain');assert.equal(t.phase,'Nominations')
+})
+test('Table réduite par défaut, agrandissable',()=>{
+ const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{Salon}=require('../app/Salon.tsx')
+ const html=renderToStaticMarkup(React.createElement(Salon,{people:[{name:'A',alive:true,ghost:true,hand:false,counted:false}],name:'A',title:'Nuit 1',nom:'',vote:false,day:false}))
+ assert(html.includes('salon mini')&&html.includes('aria-expanded="false"'))
+})

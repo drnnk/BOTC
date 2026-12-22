@@ -204,7 +204,7 @@ function Player({panel}:{panel?:Panel}){
  const pass=<div className="advance">
  <button className={p.pass?'dark':''} disabled={pending||locked} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'Prêt ✓ · Annuler':nextLabel}</button>
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} prêts{p.pass?' · En attente du groupe':''}</div></div>
- const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
+ const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'Prêt ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':q.abstained?'Abstention':'—')+(q.counted?' ✓':''):q.alive?'Vivant':q.ghost?'1 voix':'0 voix'}</span></div>
  const canAct=!!(s.choices.length||s.actions.length)
  const reveal=<><HoldCard key={s.step} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
  {!p.alive&&<p>Tu es mort. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
@@ -276,6 +276,7 @@ function Player({panel}:{panel?:Panel}){
  <p>Seuil · {Math.ceil(s.total/2)} voix</p>{s.roster.map(row)}</>}
  {v&&!s.demo&&<>{!panel&&<p>Prochaine voix · {s.next} · {Math.max(0,Math.ceil((s.delay+until.current-s.remaining-now)/1000))} s</p>}
  <button disabled={pending||p.counted||!p.alive&&!p.ghost} onClick={()=>send('hand')}>{p.counted?(p.hand?'Voix comptée':'Abstention'):!p.alive&&!p.ghost?'Voix épuisée':p.hand?'Baisser la main':p.alive?'Lever la main':'Utiliser mon dernier vote'}</button>
+ {!p.counted&&(p.alive||p.ghost)&&<button className="dark" aria-pressed={p.pass} disabled={pending||p.pass} onClick={()=>send('abstain')}>{p.pass?'Abstention ✓':'M’abstenir'}</button>}
  <p>{s.roster.filter(q=>q.counted&&q.hand).length} voix comptées · seuil {Math.ceil(s.total/2)}</p>{s.roster.map(row)}</>}
  {nom&&<><p>Seuil · {Math.ceil(s.total/2)} voix. {s.high?s.block?s.block+' en tête avec '+s.high+' voix.':'Égalité à '+s.high+' voix.':'Aucune exécution prévue.'}</p>
  {!p.alive&&<p>Tu es mort. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta dernière voix.'}</p>}
@@ -334,12 +335,12 @@ function Simulator(){
  {table.phase==='Vote'&&<button onClick={()=>move(0,'countAll')}>Compter les voix</button>}</div>
  {config?<section className="labConfig"><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
  <Extensions mask={mask} change={configure} busy={false}/><button onClick={()=>start(true)}>Choisir les places</button><button className="dark" onClick={()=>start()}>Remplacer la partie et distribuer</button></section>:
- <><div className="labHelp">{table.phase==='Vote'?'Lève les mains de ton choix, puis clique sur « Compter les voix ».': 'Sans bots · Chaque téléphone défile séparément. Actualiser relance le test.'}</div>
+ <><div className="labHelp">{table.phase==='Vote'?'Chaque joueur lève la main ou s’abstient. La dernière réponse clôt le vote. « Compter les voix » le clôt tout de suite.': 'Sans bots · Chaque téléphone défile séparément. Actualiser relance le test.'}</div>
  <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{
  const active=show&&(v.choices.length>0||v.actions.some(q=>q.id==='last'||v.phase==='Nuit'))
  return <div className={'board'+(active?' active':'')} key={i}>
  <div className="phoneShell"><div className="phoneGlass"><div className="phoneNotch" aria-hidden="true"><i/></div><div className="seatTitle"><strong>{table.phase==='Salon'?(v.roster[i].place||'—'):i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
- <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':'—':v.phase!=='Nuit'&&v.me.pass?'✓ Prêt':''}</span>
+ <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':v.me.pass?'✓ Abstention':'—':v.phase!=='Nuit'&&v.me.pass?'✓ Prêt':''}</span>
  </div>
  <div className="screen"><Player panel={{seat:i,show,view:v,move:(op,value)=>move(i,op,value)}}/></div><div className="phoneHome" aria-hidden="true"/></div></div></div>
  })}</div></>}
