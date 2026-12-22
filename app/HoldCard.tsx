@@ -26,7 +26,7 @@ export function PrivateChoices({children,close}:{children:ReactNode,close:()=>vo
 }
 
 export function makeHold(show:(step:number)=>void){
- let owner='',revealed=false,armed=false,timer:ReturnType<typeof setTimeout>|undefined
+ let owner='',revealed=false,armed=false,startY=0,startX=0
  function arm(key:string,value:boolean){
   if(!revealed||key!==owner)return false
   armed=value
@@ -41,21 +41,23 @@ export function makeHold(show:(step:number)=>void){
   if(!owner||key!==undefined&&key!==owner)return
   owner=''
   revealed=armed=false
-  clearTimeout(timer)
   show(-1)
  }
- function start(key:string){
+ function start(key:string,x=0,y=0){
   if(owner)return
   owner=key
-  function tick(n:number){
-   if(owner!==key)return
-   revealed=n===0
-   show(n)
-   if(n)timer=setTimeout(()=>tick(n-1),500)
-  }
-  tick(3)
+  startX=x
+  startY=y
+  show(1)
  }
- return {start,stop,arm,finish}
+ function slide(key:string,x:number,y:number){
+  if(!owner||owner!==key||revealed)return
+  const up=startY-y
+  if(up<48||up<Math.abs(x-startX))return
+  revealed=true
+  show(0)
+ }
+ return {start,slide,stop,arm,finish}
 }
 
 export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
@@ -97,18 +99,19 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
   }
  },[hold])
  return <>
- <button ref={trigger} className="dark holdCard" type="button" aria-label="Maintenir une seconde et demie pour voir ma carte" onContextMenu={e=>e.preventDefault()}
+ <button ref={trigger} className="dark holdCard" type="button" aria-label="Glisser vers le haut pour voir ma carte. Au clavier, maintenir Espace et appuyer sur la flèche haut." onContextMenu={e=>e.preventDefault()}
  onPointerDown={e=>{
   if(!e.isPrimary||e.button!==0)return
   e.currentTarget.setPointerCapture(e.pointerId)
   x.current=e.clientX
   last.current=e.clientY
-  hold.start('p'+e.pointerId)
+  hold.start('p'+e.pointerId,e.clientX,e.clientY)
  }}
  onPointerMove={e=>{
   if(!e.currentTarget.hasPointerCapture(e.pointerId))return
   if(e.pointerType==='mouse'&&!(e.buttons&1)){hold.stop('p'+e.pointerId);return}
   x.current=e.clientX
+  if(!visible)hold.slide('p'+e.pointerId,e.clientX,e.clientY)
   if(visible&&onChoose)setArmed(hold.arm('p'+e.pointerId,Math.abs(x.current-origin.current)>=56))
   if(scroller.current)scroller.current.scrollTop+=last.current-e.clientY
   last.current=e.clientY
@@ -117,6 +120,11 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
  onBlur={()=>hold.stop()}
  onKeyDown={e=>{
   if(e.code==='Escape')hold.stop()
+  if(e.code==='ArrowUp'&&step>0){
+   e.preventDefault()
+   hold.slide('Space',0,-48)
+   hold.slide('Enter',0,-48)
+  }
   if(visible&&onChoose&&['ArrowRight','ArrowLeft'].includes(e.code)){
    e.preventDefault()
    const yes=e.code==='ArrowRight'
@@ -124,8 +132,8 @@ export function HoldCard({children,onRead,onChoose}:{children:ReactNode,onRead:(
   }
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)hold.start(e.code)}
  }}>
- <span aria-live="polite">{step<0?'Maintenir pour voir ma carte':step?(step/2).toLocaleString('fr-FR')+' s':'Relâche pour masquer'}</span>
- <small>{step<0?'1,5 s · Relâche pour masquer':'Garde le bouton enfoncé'}</small>
+ <span aria-live="polite">{step<0?'↑ Glisse vers le haut pour voir ta carte':step?'↑ Glisse vers le haut':'Relâche pour masquer'}</span>
+ <small>{step>0?'Au clavier · Espace + ↑':'Relâche pour masquer'}</small>
  </button>
  {visible&&createPortal(<div className="secretCurtain" onContextMenu={e=>e.preventDefault()}>
  <div className="secretScroll" ref={scroller}><aside>{children}</aside></div>

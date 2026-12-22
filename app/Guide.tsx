@@ -22,11 +22,11 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  'Compare les noms à gauche et à droite avec tes voisins réels. Certains pouvoirs en dépendent. En cas d’erreur, touche une place libre ou « Libérer ma place ». Un changement annule les confirmations.',
  'Quand toutes les places sont occupées et que vous êtes au moins cinq, chacun appuie sur « Je suis prêt ». La dernière confirmation lance la partie.']
  case 'Nuit':return ['Garde le silence et consulte ta carte en privé.',
- 'Cache ton écran. Maintiens le bouton pendant 1,5 seconde pour voir ton personnage, ton camp et ton pouvoir. Ne dis pas si tu as une action. Les réveils se font dans un ordre précis.',
- 'Pour masquer la carte, relâche simplement. Si elle propose une action, glisse sur le côté sans lever le doigt, puis relâche pour ouvrir les choix. Au clavier, maintiens Espace et appuie sur la flèche droite. Vérifie à nouveau ta carte si la nuit continue.',
+ 'Cache ton écran. Glisse vers le haut depuis le bouton sans relâcher pour voir ton personnage, ton camp et ton pouvoir. Ne dis pas si tu as une action. Les réveils se font dans un ordre précis.',
+ 'Pour masquer la carte, relâche simplement. Si elle propose une action, glisse sur le côté sans lever le doigt, puis relâche pour ouvrir les choix. Au clavier, maintiens Espace, puis appuie sur ↑ pour lire et sur → pour ouvrir les choix en relâchant. Vérifie à nouveau ta carte si la nuit continue.',
  'À la première nuit, certains personnages reçoivent uniquement un indice. Le Masque cornu n’attaque pas encore. Quand toutes les actions sont résolues, l’appli passe au réveil.',dead]
  case 'Réveil':return [p.pass?waiting:p.alive?'Lis tes indices en privé, puis confirme.':'Confirme quand tu es prêt pour le jour.',
- 'Si le bouton pour passer au jour manque, maintiens « Maintenir pour voir ma carte » pendant 1,5 seconde. Chaque joueur vivant doit avoir consulté sa carte à cette étape.',
+ 'Si le bouton pour passer au jour est grisé, glisse vers le haut depuis le bouton de la carte, lis tes messages puis relâche. Chaque joueur vivant doit avoir consulté sa carte à cette étape.',
  'Ouvre ta carte et lis les informations de cette nuit. Un indice peut être faux, notamment si tu es ivre ou empoisonné. Si tu ne reçois rien, relis quand ton pouvoir agit.',
  'Relâche le bouton pour cacher ta carte avant de montrer ton écran. Appuie sur « Prêt pour le jour ». Attends que tout le monde ait confirmé avant de parler. Les morts de la nuit seront annoncées au début du jour.',dead]
  case 'Discussion':return [p.pass?waiting:'Discutez à voix haute ou en petits groupes.',
