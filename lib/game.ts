@@ -147,7 +147,7 @@ function clues(g:G){
  const z=pick(a.filter(b=>b!==y&&b!==x))
  const role=ok&&y!==disguise?y.role:[rand(13),13+rand(4),17+rand(4)][r]
  g.marks.push(roles[r]+' · indice : '+y.name+' · alternative : '+z.name)
- tell(mix([y.name,z.name]).join(' ou ')+' : '+roles[role]+'.')
+ tell(mix([y.name,z.name]).join(' ou ')+' : l’un des deux est '+roles[role]+'.')
  }
  }
  if(g.turn===1&&r===3){const e=a.map(evil);tell('Paires maléfiques voisines : '+(ok?e.filter((v,j)=>v&&e[(j+1)%e.length]).length:rand(3)))}
@@ -704,7 +704,7 @@ function mixInfo(g:G){
  else{
  const q=pick(group)||pick(others),t=pick(others.filter(x=>x!==q))
  const id=ok?q.role:pick(pool.filter(l=>category(l)===cat&&l!==q.role&&l!==t.role))
- say(mix([q.name,t.name]).join(' ou ')+' · '+roles[id])
+ say(mix([q.name,t.name]).join(' ou ')+' : l’un des deux est '+roles[id]+'.')
  }
  }
  if(first&&r===3)say('Paires maléfiques · '+num(a.filter((q,j)=>!good(q)&&!good(a[(j+1)%a.length])).length,a.length))

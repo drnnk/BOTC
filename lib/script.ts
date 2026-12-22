@@ -73,9 +73,9 @@ export const roles=[
  "Linceul vivant"
 ]
 export const powers=[
- "Au premier tirage, tu reçois deux noms et un rôle de Médium. Un des deux porte ce rôle. À toi de trouver lequel.",
- "Le registre révèle deux noms et le rôle de Profane de l’un des deux. Si le cercle ne compte aucun Profane, tu apprends cette absence.",
- "Le premier message désigne deux suspects et le rôle précis d’un Adepte caché parmi eux.",
+ "La première nuit, l’appli te donne deux joueurs et un rôle de Médium. L’un des deux a ce rôle, l’autre non. À toi de trouver lequel.",
+ "La première nuit, l’appli te donne deux joueurs et un rôle de Profane. L’un des deux a ce rôle, l’autre non. S’il n’y a aucun Profane dans la partie, elle te le dit.",
+ "La première nuit, l’appli te donne deux joueurs et un rôle d’Adepte, un allié du Démon. L’un des deux a ce rôle, l’autre non. À toi de trouver lequel.",
  "À l’ouverture de la séance, compte les liens entre voisins du Mal. Trois personnes du Mal côte à côte forment deux liens.",
  "La nuit, regarde à gauche et à droite en sautant les morts. Ton indice indique combien de ces deux voisins servent le Mal.",
  "Sonde deux personnes par nuit. Oui signifie qu’au moins une ressemble à un Démon. Attention, une personne du Bien donne aussi ce signal pendant toute la partie.",

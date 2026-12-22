@@ -652,3 +652,18 @@ test('Table : pastille dans la barre, plan complet replié par défaut',()=>{
   assert(html(React.createElement(Salon,{...props,title:'Vote',open:false})).includes('salon tucked'))
  }
 })
+
+test('Simulateur : personne ne change de siège, chacun voit sa propre carte',()=>{
+ const {testTable,localViews,localMove}=require('../lib/game.ts'),R=n=>Math.floor(Math.random()*n)
+ for(let trial=0;trial<60;trial++){
+  const n=5+trial%6,t=testTable(n,[4,0,1,3][trial%4]),keys=t.players.map(p=>p.key).join()
+  for(let k=0;k<150&&t.phase!=='Épilogue';k++){
+   const v=localViews(t),i=R(n),x=v[i],q=x.actions[0]
+   v.forEach((w,j)=>{assert.equal(w.me.name,t.players[j].name);assert.equal(w.me.role,t.phase==='Épilogue'?t.players[j].role:t.players[j].shown)})
+   if(q)localMove(t,i,'action',JSON.stringify({id:q.id,targets:q.people.slice(0,q.count),option:q.options[0]||'',skip:false}))
+   else if(x.choices.length)localMove(t,i,'select',x.choices.slice(0,x.needed).join(','))
+   else localMove(t,i,t.phase==='Vote'?(R(2)?'hand':'abstain'):'pass','yes')
+   assert.equal(t.players.map(p=>p.key).join(),keys)
+  }
+ }
+})

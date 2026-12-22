@@ -298,11 +298,22 @@ function Player({panel}:{panel?:Panel}){
  </main>
 }
 
+// Le test survit à un rechargement de la page : sans ça, les rôles sont redistribués sans prévenir.
+const testKey='mystiqueTest'
+const shape=(t:ReturnType<typeof testTable>)=>Object.keys(t).join()+Object.keys(t.players[0]).join()
+function savedTest(){
+ try{
+  const s=JSON.parse(sessionStorage.getItem(testKey)||'')
+  if(s.query===location.search&&shape(s.table)===shape(testTable(5,0)))return s.table as ReturnType<typeof testTable>
+ }catch{}
+}
 function Simulator(){
+ const [saved]=useState(savedTest)
  const url=new URLSearchParams(location.search)
- const [size,resize]=useState(()=>Math.max(5,Math.min(15,Math.trunc(Number(url.get('test'))||5))))
- const [mask,configure]=useState(()=>Number(url.get('mask')??4))
- const [table,update]=useState(()=>testTable(size,mask,url.has('places')))
+ const [size,resize]=useState(()=>saved?.players.length??Math.max(5,Math.min(15,Math.trunc(Number(url.get('test'))||5))))
+ const [mask,configure]=useState(()=>saved?.mask??Number(url.get('mask')??4))
+ const [table,update]=useState(()=>saved??testTable(size,mask,url.has('places')))
+ useEffect(()=>{try{sessionStorage.setItem(testKey,JSON.stringify({query:location.search,table}))}catch{}},[table])
  const [round,reset]=useState(0)
  const [config,settings]=useState(false)
  const [revealedStep,showRoles]=useState(-1)
@@ -334,14 +345,14 @@ function Simulator(){
  update(copy)
  }
  return <div className="lab">
- <div className="labbar"><a href="/">‹ Accueil</a><strong>Test PC · {views.length} joueurs</strong>
+ <div className="labbar"><a href="/" onClick={()=>{try{sessionStorage.removeItem(testKey)}catch{}}}>‹ Accueil</a><strong>Test PC · {views.length} joueurs</strong>
  <button className="dark" onClick={()=>{resize(views.length);configure(table.mask);settings(!config)}}>{config?'Fermer':'Nouvelle partie'}</button>
  <button className="dark" aria-pressed={show} disabled={config||table.phase==='Salon'||table.phase==='Épilogue'} onClick={()=>showRoles(show?-1:first.step)}>{show?'Masquer les rôles':'Afficher les rôles'}</button>
  {ready&&<button disabled={table.phase==='Salon'&&table.players.some(p=>!p.place)||views.some(v=>v.actions.some(q=>q.id==='last'))} onClick={everyone}>{table.phase==='Nominations'?'Tous passent':'Tous prêts'}</button>}
  {table.phase==='Vote'&&<button onClick={()=>move(0,'countAll')}>Compter les voix</button>}</div>
  {config?<section className="labConfig"><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
  <Extensions mask={mask} change={configure} busy={false}/><button onClick={()=>start(true)}>Choisir les places</button><button className="dark" onClick={()=>start()}>Remplacer la partie et distribuer</button></section>:
- <><div className="labHelp">{table.phase==='Vote'?'Chaque joueur lève la main ou s’abstient. La dernière réponse clôt le vote. « Compter les voix » le clôt tout de suite.': 'Sans bots · Chaque téléphone défile séparément. Actualiser relance le test.'}</div>
+ <><div className="labHelp">{table.phase==='Vote'?'Chaque joueur lève la main ou s’abstient. La dernière réponse clôt le vote. « Compter les voix » le clôt tout de suite.': 'Sans bots · Chaque téléphone défile séparément. « Nouvelle partie » redistribue les rôles.'}</div>
  <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{
  const active=show&&(v.choices.length>0||v.actions.some(q=>q.id==='last'||v.phase==='Nuit'))
  return <div className={'board'+(active?' active':'')} key={i}>
