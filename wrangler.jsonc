@@ -1,0 +1,10 @@
+{
+  // Hébergement Cloudflare branché sur GitHub : chaque envoi sur la branche choisie met le site à jour.
+  // La base DB est créée automatiquement au premier déploiement, sa table à la première partie.
+  "name": "le-mystique",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [{ "binding": "DB", "database_name": "le-mystique" }],
+  "observability": { "enabled": true }
+}

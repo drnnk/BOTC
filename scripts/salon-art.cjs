@@ -41,8 +41,6 @@ const hotel=svg(640,444,defs+'<path fill="url(#sky)" d="M0 0H640V444H0Z"/>'+star
  '<path fill="url(#fade)" d="M0 365H640V444H0Z"/>')
 fs.writeFileSync('public/palace.svg',hotel)
 const emblem=svg(180,180,defs+circle(90,90,89,ink,gold,2)+circle(90,90,83,'none',gold,1)+rays(64,58,18,90,90)+g('translate(90 90)',path('M0 -69L44 0L0 69L-44 0Z',ink)+path('M0 -60L38 0L0 60L-38 0Z')+eye+star(0,-32,7)+star(0,32,7)))
-fs.writeFileSync('public/favicon.svg',emblem)
-for(const n of [180,192,512])sharp(Buffer.from(emblem),{density:360}).resize(n,n).png().toFile('public/arcane-'+n+'.png')
 // Backdrop: tiny quiet stars only, so that nothing competes with the table.
 const dust=(w,h,n)=>seq(n,()=>circle(rand()*w,rand()*h,.3+rand()*.6,cream,'none'))
 fs.writeFileSync('public/constellation.svg',svg(520,680,'<g opacity=".7">'+dust(520,680,145)+'</g>'))

@@ -1,4 +1,4 @@
-# BOTC
+# Le Mystique
 
 Conteur automatique en français pour Blood on the Clocktower. Projet non officiel.
 
@@ -6,7 +6,18 @@ Conteur automatique en français pour Blood on the Clocktower. Projet non offici
 - Simulation PC de 5 à 15 joueurs dans un onglet via `/?test=5`
 - Node.js 22.13+ et npm. Installation avec `npm ci`, lancement avec `npm run dev`.
 - Tests avec `npx tsx --test tests/roles.cjs`. Compilation avec `npm run build`.
-- Le multijoueur nécessite une base Cloudflare D1 liée sous le nom DB et les migrations du dossier drizzle. Aucune base de production fournie.
+- Logo : `node scripts/logo.cjs` régénère `public/favicon.svg` et les icônes de téléphone.
+
+## Mise en ligne
+
+Le site s'héberge sur Cloudflare Workers, branché sur ce dépôt : chaque envoi sur la branche de production le met à jour, que le code vienne de Claude, de ChatGPT ou d'une personne.
+
+- Nom du projet : `le-mystique` (doit rester identique à `name` dans `wrangler.jsonc`)
+- Construction : `npm run build`. Déploiement : `npx wrangler deploy`.
+- Base D1 liée sous le nom `DB`. La table se crée toute seule à la première partie.
+- Offre gratuite : 100 000 requêtes par jour, soit environ 5 h 30 de jeu à 10 téléphones.
+
+L'ancien hébergement ChatGPT reste compatible : si `.openai/hosting.json` est présent, ses réglages remplacent ceux de `wrangler.jsonc`.
 
 Les textes et illustrations du jeu appartiennent à leurs ayants droit respectifs (The Pandemonium Institute). Les traductions françaises sont non officielles.
 

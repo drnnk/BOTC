@@ -175,7 +175,7 @@ function Player({panel}:{panel?:Panel}){
  if(localStorage.botcRoom&&(!c||c===localStorage.botcRoom))send('','',localStorage.botcRoom)
  const hide=()=>{if(document.hidden){O(false);D(false);clear()}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide)},[])
  useEffect(()=>{if(panel||!s||s.phase==='Épilogue')return;const resume=()=>{if(!document.hidden)send()}
- let timer=setInterval(()=>send(),s.phase==="Vote"?550:950)
+ let timer=setInterval(()=>send(),s.phase==="Vote"?900:2000)
  document.addEventListener('visibilitychange',resume)
  return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',resume)}},[s])
  useEffect(()=>{if(panel)return;let t=setInterval(()=>T(Date.now()),500);return()=>clearInterval(t)},[])

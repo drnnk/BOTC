@@ -6,6 +6,8 @@ export async function POST(req:Request){
  if(!/^[a-f0-9-]{36}$/.test(key)||typeof key!=='string'||typeof value!=='string')throw Error('Session invalide.')
  const db=env.DB!
  if(!room&&op==='join'){
+ // Base neuve : la première table ouverte crée son rangement.
+ await db.prepare('CREATE TABLE IF NOT EXISTS rooms (code text PRIMARY KEY NOT NULL, body text NOT NULL, rev integer NOT NULL, expires integer NOT NULL)').run()
  await db.prepare("DELETE FROM rooms WHERE expires < ? AND json_valid(body) AND (json_extract(body,'$.phase')='Épilogue' OR json_array_length(body,'$.players')=0)").bind(Date.now()).run()
  const code=crypto.randomUUID().slice(0,7).toUpperCase()
  const g=game(demo===true,mask,demo===true?0:5)
