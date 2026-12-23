@@ -127,7 +127,7 @@
   margin: auto;
   width: min(100%, 560px);
   padding-top: 16px;
-  background: linear-gradient(transparent, #160e2b 16px);
+  background: linear-gradient(transparent, var(--floor) 16px);
   pointer-events: none;
 }
 /* Au repos, le toit de la cabine dépasse en bas : c'est lui qu'on tire. Le tiroir reprend exactement au même endroit. */
@@ -460,11 +460,34 @@ main.stage:has(> .cardDock) {
   stroke-width: 7;
   stroke-linecap: round;
 }
-.drawerMask.open .fold {
-  transform: scaleX(var(--fold, 0.06));
+/* Le pli (--pli) et le treillis (--mesh) sont des nombres animés : le navigateur redessine donc chaque barreau à chaque image.
+   En animant « transform » lui-même, il étirait une photo de la grille, et les barreaux bavaient pendant tout le mouvement. */
+.liftGate {
+  --pli: 1;
+  --mesh: 1;
 }
-.drawerMask.open .mesh {
-  opacity: 0;
+.fold {
+  transform: scaleX(var(--pli));
+}
+.mesh {
+  opacity: var(--mesh);
+}
+.drawerMask.open .liftGate {
+  --pli: var(--fold, 0.06);
+  --mesh: 0;
+}
+.drawerMask.open .edge {
+  stroke-width: 2;
+}
+@property --pli {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --mesh {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
 }
 .drawerMask.open .shine {
   stroke: #c99a5e;
@@ -762,12 +785,6 @@ main.stage:has(> .cardDock) {
 }
 .sun .clueLabel {
   color: #efe6ff;
-}
-.sun .cardDock {
-  background: linear-gradient(transparent, #2f2168 16px);
-}
-.dawn .cardDock {
-  background: linear-gradient(transparent, #2a1c5b 16px);
 }
 .clueLabel {
   text-wrap: balance;

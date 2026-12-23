@@ -102,10 +102,10 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
         p.pass
           ? waiting
           : s.demo
-            ? 'En vraie partie, vous parleriez à deux ou à trois.\nIci, passe aux nominations.'
+            ? 'En vraie partie, vous parleriez en groupes de 2 ou 3.\nIci, passe aux nominations.'
             : s.call >= 0
               ? 'Revenez vous asseoir, les nominations arrivent.'
-              : 'Levez-vous, allez parler à deux ou à trois.',
+              : 'Levez-vous, parlez en groupes de 2 ou 3.',
         'On a le droit de quitter sa chaise, de chuchoter ou de s’isoler. Qui parle avec qui, c’est déjà un indice. À partir de sept joueurs, le Mal se connaît et peut en profiter. À cinq ou six, il doit se trouver.',
         'Lisez le bilan de la nuit. Une mort ne révèle pas le personnage. Si la nuit n’a emporté personne, une protection est une explication possible.',
         'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',

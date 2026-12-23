@@ -76,9 +76,9 @@ test('Le moteur ne dépend d’aucun écran, et le téléphone ne télécharge p
         assert.ok(type || de.endsWith('engine/settings'), f + ' importe ' + de)
 })
 
-test('Le fond étoilé est là de jour comme de nuit', () => {
-  // Il avait disparu en silence le jour où le ciel est devenu bleu.
-  const css = ['stage.css', 'lab.css'].map(f => fs.readFileSync(path.join(racine, 'app/styles', f), 'utf8')).join('\n')
-  for (const [, ciel, regles] of css.matchAll(/(main\.stage(?:\.sun)?(?:\.dawn)?) \{([^}]*)\}/g))
-    if (/background:/.test(regles)) assert.match(regles, /constellation\.svg/, ciel)
+test('Le ciel : étoiles la nuit, bleu sans étoile le jour', () => {
+  const css = fs.readFileSync(path.join(racine, 'app/styles/stage.css'), 'utf8')
+  const ciel = nom => css.match(new RegExp('\\n\\.' + nom.replace('.', '\\.') + ' \\{[^}]*--sky:([^;]*);'))[1]
+  assert.match(ciel('stage'), /constellation/)
+  for (const jour of ['stage.sun', 'stage.dawn']) assert.doesNotMatch(ciel(jour), /constellation/)
 })

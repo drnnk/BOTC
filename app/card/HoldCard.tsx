@@ -48,19 +48,15 @@ export function HoldCard({
     if (!box) return
     const narrow = ((2 * panels * bar) / Math.max(1, box.clientWidth)).toFixed(4)
     box.style.setProperty('--fold', narrow)
-    const shut = 'scaleX(1)',
-      fold = 'scaleX(' + narrow + ')'
     const timing = {duration: open ? 440 : 160, delay, fill: 'backwards', easing: open ? 'cubic-bezier(.45,.05,.25,1)' : 'ease-in'} as const
-    for (const side of box.querySelectorAll('.fold'))
-      side.animate([{transform: open ? shut : fold}, {transform: open ? fold : shut}], timing)
+    box.animate([{'--pli': open ? 1 : narrow}, {'--pli': open ? narrow : 1}], timing)
     // The lattice slips behind the bars at the very end, so that only clean lines remain.
-    for (const mesh of box.querySelectorAll('.mesh'))
-      mesh.animate(
-        open
-          ? [{opacity: 1}, {opacity: 1, offset: 0.45}, {opacity: 0, offset: 0.8}, {opacity: 0}]
-          : [{opacity: 0}, {opacity: 1, offset: 0.3}, {opacity: 1}],
-        {...timing, easing: 'linear'}
-      )
+    box.animate(
+      open
+        ? [{'--mesh': 1}, {'--mesh': 1, offset: 0.45}, {'--mesh': 0, offset: 0.8}, {'--mesh': 0}]
+        : [{'--mesh': 0}, {'--mesh': 1, offset: 0.3}, {'--mesh': 1}],
+      {...timing, easing: 'linear'}
+    )
     if (open)
       sheet.current
         ?.querySelector('.lamp')

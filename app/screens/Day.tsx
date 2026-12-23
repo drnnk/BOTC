@@ -10,7 +10,7 @@ import {useSession} from '../session'
 import {VoteMap} from '../table/VoteMap'
 import {CANDLES} from '../../lib/engine/settings'
 
-// La discussion : on se lève, on parle à deux ou à trois, et on revient quand la moitié de la table est prête.
+// La discussion : on se lève, on parle en groupes de 2 ou 3, et on revient quand la moitié de la table est prête.
 export function Discussion() {
   const {s, send} = useSession(),
     news = s.news.at(-1) || ''

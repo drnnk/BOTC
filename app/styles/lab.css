@@ -99,7 +99,6 @@
 .lab .play h2 {
   font-size: 24px;
 }
-.lab .stage,
 .lab .play {
   background:
     linear-gradient(180deg, #29184166, #160e2bec 67%),
@@ -350,7 +349,7 @@
   width: auto;
   margin: 0 -8px;
   padding-top: 0;
-  background: #160e2b;
+  background: var(--floor);
 }
 .lab .stage .cardDock button.holdCard {
   padding: 4px 0 0;
@@ -562,23 +561,6 @@
 .lab .headline .skull {
   width: 32px;
   height: 32px;
-}
-.lab .screen > main.stage.sun {
-  background:
-    url(/constellation.svg) center top/510px auto,
-    linear-gradient(180deg, #416fb6 0, #4a56a6 34%, #3d2f80 72%, #2f2168);
-  box-shadow:
-    0 0 0 1px #b8d4ff40,
-    0 0 64px #16245a99;
-}
-.lab .screen > main.stage.sun.dawn {
-  background:
-    url(/constellation.svg) center top/510px auto,
-    linear-gradient(180deg, #8a5a86 0, #5e4489 36%, #34256c 76%, #2a1c5b);
-}
-.lab .sun .topbar {
-  background: none;
-  box-shadow: none;
 }
 .lab .departed .topbar {
   background: #2b2f3b;

@@ -74,11 +74,6 @@
   overflow-wrap: anywhere;
 }
 main.stage {
-  background:
-    url(/constellation.svg) center top/510px auto,
-    linear-gradient(180deg, #29184166, #160e2bec 67%),
-    #160e2b;
-  color: #f8eddf;
   box-shadow:
     0 0 0 1px #b084584f,
     0 0 64px #080413aa;
@@ -210,8 +205,8 @@ main.stage {
   z-index: 4;
   margin-inline: calc(-1 * var(--edge));
   padding-inline: var(--edge);
-  background: #1f1439;
-  box-shadow: 0 6px 10px #1a1030;
+  background: var(--bar);
+  box-shadow: 0 6px 10px #0a041466;
 }
 @container gameView (min-width:1000px) {
   .stage:not(.lab *) .topbar {
@@ -795,50 +790,51 @@ main.stage {
   color: #ff97a8;
 }
 
-/* Le ciel suit la partie : nuit violette et sombre, aube rose, jour violet et bleu ciel. Les étoiles du fond restent, de jour comme de nuit. */
-main.stage.sun {
-  background:
-    url(/constellation.svg) center top/510px auto,
-    linear-gradient(180deg, #416fb6 0, #4a56a6 34%, #3d2f80 72%, #2f2168);
-  box-shadow:
-    0 0 0 1px #b8d4ff40,
-    0 0 64px #16245a99;
+/* Le ciel suit la partie. La nuit : violet pourpre sombre, avec les étoiles. Au réveil : rose. Le jour : bleu, sans une étoile.
+   --sky : le fond. --bar : la barre du haut. --floor : le bas de l'écran, sous la carte. */
+.stage {
+  --sky: url(/constellation.svg) center top/510px auto, linear-gradient(180deg, #43185c, #2b0f43 45%, #1b0a30);
+  --bar: #351149;
+  --floor: #1b0a30;
 }
-main.stage.sun.dawn {
-  background:
-    url(/constellation.svg) center top/510px auto,
-    linear-gradient(180deg, #8a5a86 0, #5e4489 36%, #34256c 76%, #2a1c5b);
+.stage.sun {
+  --sky: linear-gradient(180deg, #3b78be, #3369ae 30%, #285793 65%, #1d4379);
+  --bar: #336cae;
+  --floor: #1d4379;
+}
+.stage.dawn {
+  --sky: linear-gradient(180deg, #8a5a86, #5e4489 36%, #34256c 76%, #2a1c5b);
+  --bar: #7d527f;
+  --floor: #2a1c5b;
+}
+main.stage {
+  background: var(--sky);
+  color: #f8eddf;
+}
+body:has(.stage) {
+  background: #1b0a30;
 }
 body:has(.stage.sun) {
-  background: #2a3f80;
+  background: #1d4379;
 }
 body:has(.stage.sun):before {
-  background:
-    radial-gradient(ellipse at 50% 20%, #7fb2ee66, transparent 70%),
-    url(/constellation.svg) repeat center/490px auto;
+  background: radial-gradient(ellipse at 50% 20%, #7fb2ee66, transparent 70%);
   opacity: 1;
 }
 body:has(.stage.dawn) {
   background: #3b2a63;
 }
 body:has(.stage.dawn):before {
-  background:
-    radial-gradient(ellipse at 50% 20%, #d58a9a55, transparent 70%),
-    url(/constellation.svg) repeat center/490px auto;
+  background: radial-gradient(ellipse at 50% 20%, #d58a9a55, transparent 70%);
+}
+.phoneGlass:has(.stage) {
+  background: linear-gradient(#351149, #1b0a30);
 }
 .phoneGlass:has(.stage.sun) {
-  background: linear-gradient(#3a64a8, #2f2168);
+  background: linear-gradient(#336cae, #1d4379);
 }
 .phoneGlass:has(.stage.dawn) {
   background: linear-gradient(#7d527f, #2a1c5b);
-}
-.sun .topbar {
-  background: #3a64a8;
-  box-shadow: 0 6px 10px #2a3f8066;
-}
-.dawn .topbar {
-  background: #7d527f;
-  box-shadow: 0 6px 10px #3b2a6366;
 }
 .departed .topbar {
   background: #2b2f3b;
