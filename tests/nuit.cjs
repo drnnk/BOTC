@@ -76,3 +76,12 @@ test('Discussion : à la moitié prête, une minute, puis les nominations s’ou
  assert.equal(g.phase,'Nominations');assert.match(g.news.at(-1),/Max est louche/);assert.equal(g.call,0)
  for(let i=0;i<5;i++)assert(!JSON.stringify(view(i)).includes('whisper'))
 })
+test('Rappel : à 5 ou 6 le Mal ne se connaît pas, à partir de 7 il se connaît, comme dans le moteur',()=>{
+ const {alliesRule}=require('../app/Allies.tsx'),{presets}=require('../lib/script.ts')
+ for(let n=5;n<=15;n++)for(const {mask} of presets){
+  const t=game(false,mask,0);t.masked=true
+  for(let i=0;i<n;i++)run(t,'k'+i,'join','P'+i,t.step);for(let i=0;i<n;i++)run(t,'k'+i,'ready','',t.step)
+  const demons=t.players.filter(p=>p.role===21||p.role>=48&&p.role<52||p.role>=68&&p.role<72),told=demons.some(p=>p.notes.some(z=>/^Adeptes/.test(z)))
+  assert.equal(told,n>=7,n+' joueurs');assert.equal(/ne se connaissent pas/.test(alliesRule(n)),!told)
+ }
+})

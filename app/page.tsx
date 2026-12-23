@@ -12,6 +12,7 @@ import {Icon,Dead,Skull} from './Icon'
 import {Gazette,Prizes,openBook} from './Gazette'
 import {NightPick} from './NightPick'
 import {Clues} from './Clue'
+import {Allies,LoneEvil,alliesRule} from './Allies'
 import {Headline} from './Headline'
 import {Story} from './Story'
 import {Candles} from './Candle'
@@ -288,6 +289,7 @@ function Player({panel}:{panel?:Panel}){
  const card=<><HoldCard key={scene} fresh={(n||dawn)&&s.turn===1&&(panel?panel.first:opening.current===scene)} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}} extra={s.masked&&<SmileyBar send={i=>send('smiley',String(i))}/>}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b>
  {!p.alive&&<p className="gone"><Skull/>{p.undead?'Le cercle te croit parmi les morts, mais tu es toujours en jeu.':'Tu as rejoint les morts.'} {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  <Clues notes={p.notes} people={s.roster.map(q=>q.name)} turn={s.turn} phase={s.phase} alive={p.alive}/>
+ {!p.good&&!end&&<LoneEvil n={s.roster.length} role={p.role}/>}
  <Power i={p.role} privateCard/>
  {s.paper&&dawn&&<Gazette pages={p.pages} busy={pending} right={page} done={p.paged} more={false}/>}
  <PrivateGuide state={s}/>
@@ -377,7 +379,7 @@ function Player({panel}:{panel?:Panel}){
  <h2 className="screenTitle">{title}</h2>
  {!p.alive&&!end&&<div className="ghostBanner" role="status"><Skull/><div><strong>Tu as rejoint les morts</strong><p>Tu peux parler et gagner avec ton équipe. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p></div></div>}
  <Guide state={s} pc={!!panel}/>
- {talking?<><Headline text={s.morning||dayNote}/>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.plea>=0&&(s.call>=0?<Gather key={'retour'+s.step} left={s.call} end={()=>void send()}/>:<Candles key={s.step} elapsed={s.plea} count={Math.max(1,s.total-2)} text={'Une bougie par minute, '+(s.total>3?s.total-2+' conseillées':'une seule conseillée')+' à '+s.total+' vivants. Juste pour se repérer.'}/>)}{pass}{s.masked&&<p className="hint">Des smileys t’attendent sous ta carte.</p>}</>:
+ {talking?<><Headline text={s.morning||dayNote}/>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.plea>=0&&(s.call>=0?<Gather key={'retour'+s.step} left={s.call} end={()=>void send()}/>:<Candles key={s.step} elapsed={s.plea} count={Math.max(1,s.total-2)} text={'Une bougie par minute, '+(s.total>3?s.total-2+' conseillées':'une seule conseillée')+' à '+s.total+' vivants. Juste pour se repérer.'}/>)}{pass}{s.turn===1?<p className="alliesLine">{alliesRule(s.roster.length)}</p>:s.masked&&<p className="hint">Des smileys t’attendent sous ta carte.</p>}</>:
  end?<><Headline text={dayNote}/>{circle}{s.masked&&<Story people={s.roster} votes={s.votes||[]}/>}{s.masked&&<Prizes people={s.roster} paper={s.paper}/>}{quit}</>:
  <>
  {(n||dawn)&&<>
@@ -386,6 +388,7 @@ function Player({panel}:{panel?:Panel}){
  {n&&s.masked&&<>
  {p.rode?s.paper?<Gazette pages={p.pages} busy={pending} right={page} done={p.paged}/>:<p>Ton choix est fait. Garde le silence, le jour se lève quand tout le monde a choisi.</p>:<p>Fais monter la cabine, lis ta carte et touche « Faire mon choix ». Tout le monde touche {s.slots===3?'trois':'deux'} noms, puis valide en même temps.</p>}
  <div className="progress" aria-live="polite">{s.aboard} / {s.roster.length} sont prêts pour le réveil.{p.rode&&(p.paged||!s.paper)?' Garde un œil sur ta carte.':''}</div>
+ {s.turn===1&&<Allies n={s.roster.length}/>}
  </>}
  {s.paper&&dawn?!p.paged&&<p>Ouvre ta carte. Tes indices et une page de la gazette t’y attendent.</p>:unread&&<p>Tes indices de la nuit sont sur ta carte.</p>}
  {dawn&&pass}
