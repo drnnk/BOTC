@@ -7,141 +7,126 @@ export const examples: Record<string, string> = {
   'Juge des ombres':
     'Tu lis « Lou ou Basile : l’un des deux est Distillateur de brume ». Donc Lou ou Basile aide le Démon, mais tu ne sais pas lequel. Fais-les parler tous les deux et cherche qui ment. Si quelqu’un t’a empoisonné, l’indice peut être faux.',
   'Relieur des âmes':
-    'Imagine trois joueurs du Mal assis à la suite. Celui du milieu touche les deux autres, donc cela fait deux paires. Un résultat de 2 peut aussi venir de deux paires séparées.',
+    'Trois joueurs du Mal sont assis à la suite. Le premier touche le deuxième, le deuxième touche le troisième : tu reçois 2. Attention, deux paires séparées donnent aussi 2.',
   Radiesthésiste:
-    'Tes voisins vivants sont Iris et Lou. Tu reçois 1. L’un des deux apparaît du Mal. Si Iris meurt, le prochain voisin vivant la remplace. Compare le nouveau chiffre au précédent.',
+    'Tes voisins sont Iris et Lou, et tu reçois 1 : l’une des deux est du Mal. Lou meurt. Basile, assis juste après elle, devient ton voisin. Compare le nouveau chiffre à l’ancien.',
   Sélénite:
-    'Au début de la partie, l’appli choisit en secret un joueur du Bien comme leurre. C’est toujours la même personne, et ça peut être toi. Tu testes Iris et Lou. Un « oui » signifie qu’au moins l’une apparaît comme un Démon. Tu ignores laquelle et si c’est le vrai Démon ou le leurre. Un « non » écarte les deux si ton information est fiable.',
-  'Masque mortuaire':
-    'Lou est exécutée et meurt le jour. Iris est tuée la nuit. Ton indice porte sur Lou. Une exécution sans décès ne te donne pas de personnage.',
+    'Tu choisis Iris et Lou, et l’appli répond « oui ». L’une des deux est le Démon, ou bien c’est le joueur du Bien qui déclenche un faux « oui ». Ça peut même être toi. Si elle répond « non », aucune des deux n’est le Démon, sauf si quelqu’un a faussé ton pouvoir.',
+  'Masque mortuaire': 'Lou est exécutée le jour. Iris est tuée la nuit. Tu apprends le rôle de Lou, pas celui d’Iris.',
   'Veilleur à la lanterne':
-    'Tu protèges Iris et le Démon l’attaque. Elle survit. Si personne ne meurt, tu ne sais pas pour autant qui le Démon avait visé.',
+    'Tu choisis Iris. Si le Démon l’attaque cette nuit, elle survit. Si personne n’est mort au matin, le Démon visait peut-être Iris, mais tu ne peux pas en être sûr.',
   'Dernier Témoin':
-    'Tu meurs cette nuit. Avant le jour, l’appli te propose un dernier choix. Tu choisis Lou et apprends son personnage, même si Lou ne t’a pas tué.',
+    'L’appli te demande chaque nuit de qui tu voudrais voir le rôle. Tu réponds Lou. Si tu meurs cette nuit-là, tu apprends le rôle de Lou, même si ce n’est pas elle qui t’a tué.',
   'Diadème scellé':
-    'Iris te nomme pour la première fois. Si elle est Médium, c’est elle qui est exécutée immédiatement. Si rien ne se passe, ton pouvoir a quand même eu sa première occasion.',
+    'Iris te nomme, et c’est la première fois qu’on te nomme. Si elle est Médium, elle est exécutée tout de suite. Si rien ne se passe, elle n’est sans doute pas Médium, et ton pouvoir est usé.',
   'Briseur de sceaux':
-    'Tu annonces « Je tire sur Lou », puis tu confirmes dans le menu ☰ → Tir du Briseur de sceaux. Si Lou est le Démon et que ton pouvoir fonctionne, elle meurt. Sinon, tu as quand même dépensé ton tir.',
-  'Duelliste du seuil':
-    'Le Démon te vise pendant la nuit. Tu survis sans apprendre que tu étais sa cible. Une exécution de jour peut toujours te tuer.',
+    'Tu annonces « Je tire sur Lou ». Puis tu confirmes dans le menu ☰ → Tir du Briseur de sceaux. Si Lou est le Démon, elle meurt. Sinon, ton tir est perdu.',
+  'Duelliste du seuil': 'Le Démon t’attaque pendant la nuit. Tu survis, mais l’appli ne te dit pas qu’il t’a visé.',
   'Régent du cercle':
-    'Vous êtes trois en vie, dont toi. Si vous terminez les nominations sans exécution et que ton pouvoir fonctionne, ton équipe gagne. Une égalité en tête peut suffire.',
+    'Vous êtes trois en vie, dont toi. Si personne n’est exécuté ce jour-là, ton camp gagne. Une égalité entre deux joueurs suffit, car alors personne n’est exécuté.',
   'Porte-Clef':
-    'Tu choisis Iris cette nuit. Demain, si Iris s’abstient, tu dois aussi t’abstenir. Si elle vote, tu peux voter ou garder la main baissée.',
+    'Tu choisis Iris cette nuit. Demain, si Iris ne vote pas, tu ne peux pas voter non plus. Si elle vote, tu fais ce que tu veux.',
   Égaré:
-    'Tu vois une carte d’Radiesthésiste et reçois 1. En réalité, tu n’as pas son pouvoir. Le chiffre peut être vrai par hasard. Ta carte ne te prévient pas.',
+    'Tu vois la carte du Radiesthésiste et tu reçois 1. En réalité, tu n’as pas ce pouvoir. Le chiffre est peut-être juste, peut-être faux.',
   'Résident de la tour':
-    'Le Sélénite te teste avec Iris et obtient « oui ». Tu as pu apparaître comme un Démon tout en restant du Bien. Le résultat ne condamne donc pas Iris.',
+    'Le Sélénite te choisit avec Iris et reçoit « oui ». C’est peut-être seulement à cause de toi. Ce « oui » ne prouve donc rien contre Iris.',
   'Maître des deux clefs':
-    'Le cercle t’exécute et tu meurs. Le Bien perd immédiatement si ton pouvoir fonctionne. Si le Démon te tue la nuit, cette défaite ne se déclenche pas.',
-  'Distillateur de brume':
-    'Tu choisis Lou, qui est Sélénite. Son résultat de cette nuit peut être faux. Tu ne choisis pas sa réponse et elle ne reçoit pas d’avertissement.',
+    'Le vote t’exécute : le Bien perd tout de suite. Si c’est le Démon qui te tue la nuit, la partie continue normalement.',
+  'Distillateur de brume': 'Tu choisis Lou, qui est Sélénite. Son indice de cette nuit peut être faux, et l’appli ne la prévient pas.',
   Prestidigitateur:
-    'Tu vois dans le Registre qu’Iris est le Veilleur à la lanterne. Tu peux utiliser ce renseignement pour bluffer. Un pouvoir qui te vérifie peut même te percevoir comme un personnage du Bien.',
-  'Globe noir':
-    'À sept joueurs, la composition de base ne contient aucun Profane. Avec toi, deux Médiums sont remplacés par deux Profanes. Tu n’as rien à activer la nuit.',
+    'Tu vois qu’Iris est le Veilleur à la lanterne. Tu peux donc mentir sans te faire prendre. Et si un joueur teste ton camp, il peut voir « Bien ».',
+  'Globe noir': 'À sept joueurs, il n’y a normalement aucun Profane. Avec toi, il y en a deux, à la place de deux Médiums.',
   'Régent de la roue':
-    'Vous êtes cinq vivants juste avant la mort du Démon. Si ton pouvoir fonctionne, tu deviens le nouveau Démon. À quatre vivants avant sa mort, tu ne prends plus le relais.',
+    'Le Démon est exécuté alors que vous étiez cinq en vie : tu deviens le Démon et la partie continue. Si vous n’étiez que quatre, tu ne le remplaces pas.',
   'Masque cornu':
-    'À la deuxième nuit, tu peux viser Lou pour la tuer. Si tu te vises et que ton attaque te tue, un Adepte vivant prend la relève. Sans successeur, le Mal risque de perdre.',
-  Miraculé:
-    'On t’exécute et tu survis grâce à ton pouvoir. La prochaine attaque peut te tuer. Le cercle a quand même fait son exécution du jour.',
+    'À la deuxième nuit, tu peux viser Lou pour la tuer. Si tu te vises toi-même, tu meurs et un Adepte vivant devient le Démon. S’il n’y a plus d’Adepte vivant, le Mal perd.',
+  Miraculé: 'Le vote t’exécute et tu survis. L’exécution du jour a quand même eu lieu. La prochaine fois, tu meurs.',
   'Gardien du cordon':
-    'Iris et Lou sont tes deux voisines vivantes. Si toutes deux sont du Bien, les deux sont protégées. Si une seule est du Mal, aucune des deux ne profite de ta protection.',
-  'Médaillon de grâce':
-    'Iris est du Bien et le cercle l’exécute. Elle peut survivre sans que tu aies à agir. Si elle meurt, cela ne prouve pas qu’elle était du Mal.',
+    'Tes voisines vivantes sont Iris et Lou. Si elles sont toutes les deux du Bien, ni l’une ni l’autre ne peut mourir. Si Lou est du Mal, Iris n’est pas protégée non plus.',
+  'Médaillon de grâce': 'Le vote exécute Iris, qui est du Bien. Elle peut survivre. Si elle meurt, ça ne prouve pas qu’elle était du Mal.',
   'Pendule vivant':
-    'Ton indice vaut 2. Depuis le Démon, il faut avancer de deux places pour trouver l’Adepte le plus proche. Il y a donc une personne entre eux, mais tu ne connais ni leurs noms ni le sens.',
+    'Tu reçois 2. Il y a donc une personne entre le Démon et l’Adepte le plus proche. Tu ne sais ni qui ils sont, ni où ils sont assis.',
   'Lecteur de reflets':
-    'Tu choisis Iris. L’appli indique Veilleur à la lanterne et Distillateur de brume. L’un des deux rôles est le bon si ton indice est fiable. Tu ne reçois pas directement son camp.',
-  'Compteur de tombes':
-    'Deux personnes sont mortes. Ton indice vaut 1. Une seule des deux apparaît du Mal. Tu ne sais pas laquelle, ni comment elle est morte.',
+    'Tu choisis Iris. L’appli répond « Veilleur à la lanterne ou Distillateur de brume ». Iris a l’un de ces deux rôles, mais tu ne sais pas lequel.',
+  'Compteur de tombes': 'Deux joueurs sont morts et tu reçois 1. L’un des deux était du Mal, mais tu ne sais pas lequel.',
   'Jeton témoin':
-    'Lou nomme Iris. Basile se contente de voter. Un « oui » signale qu’au moins un Adepte a lancé une nomination. Le vote de Basile ne compte pas pour cet indice.',
-  'Bâton des suffrages':
-    'Iris, Lou et Basile ont levé la main lors des votes. Tu reçois « oui ». Un Démon a voté au moins une fois, même si personne n’a été exécuté.',
+    'Dans la journée, seule Lou a nommé quelqu’un. Tu reçois « oui » : Lou est donc sans doute un Adepte. Les votes ne comptent pas, seulement les nominations.',
+  'Bâton des suffrages': 'Iris, Lou et Basile ont voté dans la journée. Tu reçois « oui » : le Démon est sans doute l’un des trois.',
   'Buveur de brume':
-    'Tu bois avec Iris. L’appli rend l’un de vous ivre. Si c’est toi, tu peux mourir. Si c’est Iris, son pouvoir cesse de fonctionner. Tu ignores qui a bu de trop.',
+    'Tu bois avec Iris. Si c’est elle qui devient ivre, son pouvoir ne marche plus et toi tu ne peux pas mourir. Si c’est toi, tu peux mourir. L’appli ne te dit pas lequel de vous deux est ivre.',
   'Frère de sang':
-    'Tu apprends que Lou est le Veilleur à la lanterne. Si le Démon tue Lou, tu meurs aussi. Une exécution de Lou ne produit pas cet effet.',
+    'Tu apprends que Lou est le Veilleur à la lanterne. Si le Démon tue Lou, tu meurs avec elle. Si c’est le vote qui la tue, tu restes en vie.',
   'Sceau du silence':
-    'Tu choisis Iris. Si elle est le Démon, elle apprend qui tu es et ne se réveille pas pour agir. Tu ne reçois aucune confirmation. Choisis quelqu’un d’autre demain soir.',
+    'Tu choisis Iris. Si elle est le Démon, elle ne tue personne cette nuit, et elle apprend ton nom. L’appli ne te dit pas si tu as vu juste. Demain, tu devras choisir quelqu’un d’autre.',
   'Guetteur des transes':
-    'Tu observes Lou et Iris et reçois 1. Une seule s’est réveillée pour son propre pouvoir. Être réveillée uniquement par le pouvoir d’un autre ne compte pas.',
+    'Tu choisis Lou et Iris, et tu reçois 1. L’une des deux a utilisé son pouvoir ou reçu un indice cette nuit, l’autre non. Compare avec le rôle que chacune annonce.',
   'Parieur des limbes':
-    'Tu choisis Basile et annonces Veilleur à la lanterne. Si tu te trompes, tu meurs. Une mort cette nuit peut aussi avoir une autre cause.',
+    'Tu choisis Basile et tu dis qu’il est le Veilleur à la lanterne. Si c’est faux, tu meurs. Si tu es encore en vie au matin, c’était sans doute vrai.',
   'Traceur de cercle':
-    'Tu choisis Iris et Lou. Toutes deux sont protégées de la mort cette nuit, mais l’une est ivre et peut recevoir un mauvais indice. Tu ignores laquelle.',
+    'Tu choisis Iris et Lou. Aucune des deux ne peut mourir cette nuit. L’une des deux peut recevoir un faux indice, et tu ne sais pas laquelle.',
   'Scelleur de noms':
-    'Tu choisis le rôle Veilleur à la lanterne. Si quelqu’un est Veilleur à la lanterne, il devient ivre pour trois nuits et trois jours. Tu ne sais pas si ce rôle est en jeu et ton unique choix est consommé.',
+    'Tu choisis le rôle Veilleur à la lanterne. Si un joueur a ce rôle, son pouvoir ne marche plus pendant trois jours. L’appli ne te dit pas si quelqu’un l’avait.',
   'Porte-Parole des morts':
-    'Tu déclares publiquement que Lou est du Mal. Si c’est vrai et que ton pouvoir fonctionne, une personne meurt cette nuit. La victime peut être quelqu’un d’autre que Lou.',
-  'Coupe du deuil':
-    'Le cercle exécute un Adepte qui meurt. Même le Démon peut alors être ivre et rater son attaque. Tu ne reçois pas de confirmation du rôle exécuté.',
+    'Tu dis devant tout le monde « Lou est du Mal ». Si c’est vrai, un joueur meurt cette nuit, et pas forcément Lou. Si personne ne meurt, c’était peut-être faux.',
+  'Coupe du deuil': 'Le vote tue un Adepte. Cette nuit, même le pouvoir du Démon ne marche plus : son attaque échoue.',
   Rappelé:
-    'Tu choisis Iris, morte. Si elle est Médium, elle revient en vie. Un Profane reste mort malgré son appartenance au Bien. Tu n’as qu’un essai.',
+    'Tu choisis Iris, qui est morte. Si elle est Médium, elle revient en vie. Si elle est Profane, elle reste morte et ton pouvoir est perdu.',
   Réceptacle:
-    'Le Veilleur à la lanterne est le premier à te choisir cette nuit. Il devient ivre et tu rejoins son camp. Si le Démon te choisit ensuite la même nuit, tu ne changes pas à nouveau.',
+    'Le Veilleur à la lanterne est le premier à te choisir cette nuit. Son pouvoir ne marche plus, et tu es du Bien comme lui. Si le Démon te choisit après lui, tu ne changes plus de camp.',
   'Faux revenant':
-    'Ta carte te fait croire que tu es le Démon. Tu vises Lou. Le vrai Démon connaît ton choix et peut viser Lou lui aussi. Sa mort ne prouve pas que tu l’as tuée.',
+    'Tu crois être le Démon et tu choisis Lou. Le vrai Démon le voit et peut tuer Lou lui aussi, pour que tu continues à y croire.',
   'Calice funèbre':
-    'Quand tu apprends ta mort, tu choisis publiquement Iris. Si elle est du Bien, elle meurt cette nuit. Sa survie ne suffit pas à prouver son camp, car elle peut être protégée.',
-  'Fil brisé':
-    'Tu peux mourir alors que le Démon avait choisi quelqu’un d’autre. Personne n’a besoin de t’avoir ciblé. Ta mort seule ne désigne donc aucun coupable.',
+    'Ta mort est annoncée et tu désignes Iris. Si elle est du Bien, elle meurt cette nuit. Si elle est du Mal, il ne se passe rien.',
+  'Fil brisé': 'Le Démon attaque Lou, mais toi aussi tu meurs cette nuit. Personne ne t’a visé : c’est ton rôle qui veut ça.',
   'Notaire des âmes':
-    'Tu protèges Lou la nuit. Si elle est exécutée demain, elle survit. L’exécution a quand même lieu. La nuit suivante, choisis quelqu’un d’autre.',
+    'Tu choisis Lou cette nuit. Demain, si le vote l’exécute, elle survit. La nuit suivante, tu dois choisir quelqu’un d’autre.',
   'Prince des oubliés':
-    'Tu sais que le Maître des deux clefs est en jeu. Si un Profane meurt le jour, tu peux avoir une victime à choisir cette nuit. Tu ne connais pas d’avance le nom du Maître des deux clefs.',
+    'Tu apprends que le Maître des deux clefs est dans la partie, mais pas qui c’est. Le vote exécute un Profane. La nuit suivante, tu choisis un joueur à tuer.',
   'Venin absolu':
-    'Tu attaques Lou, pourtant protégée de la mort. Si ton pouvoir fonctionne, elle meurt quand même. Tu peux attendre une autre nuit avant de dépenser cette attaque.',
+    'Lou est protégée cette nuit, mais tu la choisis : elle meurt quand même. Tu ne peux le faire qu’une fois, alors attends le bon moment.',
   'Dernier recours':
-    'Le Démon meurt par exécution. La partie continue une journée. Si le cercle exécute alors Iris, son équipe perd. Si personne n’est exécuté, le Bien gagne normalement.',
+    'Le Démon est exécuté, mais la partie continue un jour. Si le vote exécute alors Iris, qui est du Bien, le Bien perd. Si personne n’est exécuté, le Bien gagne.',
   'Créancier des morts':
-    'La première nuit, tu empoisonnes Lou. La nuit suivante, tu choisis Iris. C’est Lou qui doit mourir à ce moment-là. Iris reste empoisonnée à son tour.',
+    'La première nuit, tu empoisonnes Lou. La deuxième nuit, tu choisis Iris : Lou meurt, et c’est Iris qui est empoisonnée.',
   'Faux défunt':
-    'Le cercle t’exécute une première fois. Les autres te voient mort, mais tu restes en jeu. Si quelqu’un est mort aujourd’hui, tu ne fais pas d’attaque cette nuit.',
+    'Le vote t’exécute. Tout le monde te croit mort, mais tu tues encore la nuit. Attention, si quelqu’un est mort dans la journée, tu ne peux tuer personne cette nuit.',
   'Puits des trois soifs':
-    'Tu renonces à attaquer cette nuit. Au prochain choix, tu dois désigner trois victimes. Choisir un mort au lieu de passer ne prépare pas la triple attaque.',
-  'Dévoreur de liens':
-    'Cette nuit, tu choisis Iris et Lou. La nuit suivante, l’une de ces victimes peut revenir à la vie. Tu ne décides pas qui revient.',
+    'Cette nuit, tu ne choisis personne. La nuit suivante, tu dois choisir trois joueurs, et ils meurent tous les trois.',
+  'Dévoreur de liens': 'Cette nuit, tu tues Iris et Lou. La nuit suivante, l’une des deux peut revenir à la vie. C’est l’appli qui décide.',
   Numérologue:
-    'Iris reçoit un faux résultat à cause de le Distillateur de brume. Cela peut ajouter 1 à ton total. Tu apprends combien de pouvoirs ont mal fonctionné, sans connaître leurs noms.',
+    'Le Distillateur de brume a empoisonné Iris, et elle a reçu un faux indice. Tu reçois 1 : un pouvoir a été faussé. Tu ne sais pas lequel.',
   'Voleur de corps':
-    'Tu choisis Lou, qui est le Démon. Tu deviens le Démon et passes au Mal. Lou récupère ton ancien rôle et ton ancien camp, puis elle est empoisonnée.',
-  'Double Verre':
-    'L’appli te donne deux affirmations. Si tu arrives à démontrer que la première est fausse, la seconde doit être vraie, à condition que ton pouvoir fonctionne normalement.',
+    'Tu choisis Lou, qui est le Démon. Tu deviens le Démon, dans le camp du Mal. Lou prend ton ancien rôle, dans le camp du Bien, mais son pouvoir ne marche plus.',
+  'Double Verre': 'Tu lis deux informations. Si tu prouves que la première est fausse, alors la deuxième est vraie.',
   'Voleur de dons':
-    'Tu prends le pouvoir de le Sélénite. Si une vraie Sélénite est en jeu, elle devient ivre. Tu n’apprends pas qui elle est.',
-  'Miroir des alliances':
-    'Tu compares Iris et Lou. Un « oui » indique le même camp. Elles peuvent toutes les deux être du Bien ou toutes les deux du Mal. Tu n’as qu’une comparaison.',
+    'Tu choisis le Sélénite : tu as maintenant son pouvoir. Si un joueur est vraiment le Sélénite, son pouvoir ne marche plus. L’appli ne te dit pas qui c’est.',
+  'Miroir des alliances': 'Tu compares Iris et Lou, et tu reçois « oui ». Elles sont toutes les deux du Bien, ou toutes les deux du Mal.',
   'Devineur de noms':
-    'Le premier jour, tu annonces Iris comme Veilleur à la lanterne et Lou comme Miroir brisé. La nuit, tu obtiens 1. Une prédiction est juste, mais tu ignores laquelle.',
+    'Le premier jour, tu dis qu’Iris est le Veilleur à la lanterne et que Lou est le Miroir brisé. La nuit, tu reçois 1. Tu as raison pour l’une des deux, mais tu ne sais pas laquelle.',
   'Puits des réponses':
-    'Tu demandes en privé si Basile est du Mal. L’appli répond oui ou non. Tu n’as qu’une question pour toute la partie. Utilise les choix proposés dans l’appli.',
+    'Tu demandes en secret si Basile est du Mal. L’appli répond oui ou non. Tu choisis ta question dans une liste, et tu n’en as qu’une pour toute la partie.',
   'Miroir brisé':
-    'Le Démon te tue. L’appli te montre Iris et Lou. L’une est indiquée comme Démon. Si tu meurs par exécution, tu ne reçois pas cet indice.',
+    'Le Démon te tue. L’appli te montre Iris et Lou : l’une des deux est le Démon. Si c’est le vote qui te tue, tu n’apprends rien.',
   'Secret vivant':
-    'Dire sérieusement « Je suis le Secret vivant » revient à essayer de convaincre les autres que tu es un Profane. Tu risques alors une exécution. Tu peux plutôt prétendre être Médium.',
+    'On te demande ton rôle. Si tu réponds « Je suis le Secret vivant », tu risques l’exécution, car c’est un rôle de Profane. Invente plutôt un rôle de Médium.',
   Permutateur:
-    'Tu meurs. Le Démon peut échanger les personnages d’Iris et de Lou. Leurs camps ne sont pas échangés. Un ancien indice sur leurs personnages peut donc être périmé.',
+    'Tu meurs. Le Démon échange les rôles d’Iris et de Lou. Elles gardent chacune leur camp, mais les anciens indices sur leurs rôles sont maintenant faux.',
   'Vœu fatal':
-    'À l’annonce de ta mort, tu désignes publiquement Basile. Si Basile est du Mal, ton équipe perd. Choisis la personne dont le camp te paraît le plus sûr.',
-  'Chagrin sans fin':
-    'Tu meurs et l’appli rend Lou ivre. Ses prochains indices peuvent être faux. Tu ne choisis pas la personne et tu n’apprends pas son nom.',
+    'Ta mort est annoncée et tu désignes Basile. S’il est du Mal, ton camp perd. Choisis le joueur en qui tu as le plus confiance.',
+  'Chagrin sans fin': 'Tu meurs et Lou devient ivre. Ses prochains indices peuvent être faux. L’appli ne dit à personne qui est touché.',
   'Souffleur de mensonges':
-    'Tu imposes à Iris de faire croire demain qu’elle est le Veilleur à la lanterne. Elle garde son véritable pouvoir, mais si elle ne joue pas le jeu, elle risque l’exécution.',
-  'Jeteur de sorts':
-    'Tu maudis Lou. Demain, si elle nomme Iris, Lou meurt. Voter sans nommer ne déclenche pas la malédiction. À trois vivants, tu perds ce pouvoir.',
+    'Tu choisis Iris et le Veilleur à la lanterne. Demain, Iris doit faire croire qu’elle a ce rôle. L’appli la prévient. Elle garde son vrai pouvoir.',
+  'Jeteur de sorts': 'Tu choisis Lou. Demain, si elle nomme Iris, Lou meurt. Elle peut voter sans danger.',
   'Façonneur de visages':
-    'Tu choisis Iris et le rôle Miroir brisé. Si ce rôle est déjà en jeu, rien ne change. Sinon Iris devient Miroir brisé, sans changer automatiquement de camp.',
+    'Tu choisis Iris et le rôle Miroir brisé. Si personne n’a ce rôle, Iris le prend et perd le sien. Elle reste dans le même camp.',
   'Double hostile':
-    'Lou est ton double du Bien. Si le cercle exécute Lou, le Mal gagne. Tant que vous vivez tous les deux, tuer le Démon ne suffit pas au Bien.',
+    'Lou est ton double du Bien. Si le vote exécute Lou, le Mal gagne. Même si le Démon meurt, le Bien ne gagne pas tant que vous êtes tous les deux en vie.',
   'Médaillon maudit':
-    'Tu tues ton propre Adepte. Il conserve son pouvoir malgré sa mort et un Médium voisin est empoisonné. Son absence parmi les vivants ne garantit donc pas que son pouvoir a disparu.',
+    'Tu tues un de tes Adeptes. Mort, il continue d’utiliser son pouvoir. En plus, un Médium assis près de lui n’a plus le sien.',
   Possesseur:
-    'Tu attaques pour la première fois un Profane qui devrait en mourir. Tu meurs à sa place et il devient le nouveau Possesseur du Mal. Ce transfert ne peut arriver qu’une fois.',
+    'Tu attaques Iris, qui est Profane. C’est toi qui meurs, et Iris devient le Démon à ta place. Ça ne peut arriver qu’une fois.',
   'Calice du mensonge':
-    'Le cercle passe sans exécuter personne. Le Mal gagne. Tant que ton pouvoir fonctionne, les informations données par les pouvoirs des Médiums doivent être fausses.',
+    'Le Radiesthésiste reçoit 2. C’est forcément faux, puisque tu es dans la partie. Si le vote n’exécute personne aujourd’hui, le Mal gagne.',
   'Linceul vivant':
-    'À ta gauche se trouvent un Adepte puis Iris, Médium. C’est Iris qui est empoisonnée de ce côté. L’appli cherche également le Médium le plus proche de l’autre côté.'
+    'À ta gauche, il y a un Adepte, puis Iris, qui est Médium. C’est Iris qui est empoisonnée de ce côté. À ta droite, c’est aussi le premier Médium que l’on croise.'
 }

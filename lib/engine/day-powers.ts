@@ -23,23 +23,21 @@ export function actions(g: Game, p: Player): Prompt[] {
         g,
         p,
         'last',
-        'Désignation publique obligatoire',
+        'Désigne un joueur vivant devant tout le monde',
         1,
         all.filter(j => a[j].alive)
       )
     ]
   if (!p.alive || g.ext!.delayed) return []
   const facts = ['est du Mal', 'est le Démon', 'est un Adepte', 'est un Profane', 'est un Médium']
-  if (r === ROLE.doubleVerre && p.extra.seen !== g.turn) out.push(prompt(g, p, 'savant', 'Consulter le Cercle'))
-  if (r === ROLE.puitsDesReponses && !p.extra.used) out.push(prompt(g, p, 'artist', 'Question privée · cette personne…', 1, all, facts))
+  if (r === ROLE.doubleVerre && p.extra.seen !== g.turn) out.push(prompt(g, p, 'savant', 'Lire mes deux informations du jour'))
+  if (r === ROLE.puitsDesReponses && !p.extra.used) out.push(prompt(g, p, 'artist', 'Ma question secrète : ce joueur…', 1, all, facts))
   if (available(g.mask).includes(ROLE.porteParoleDesMorts) && p.extra.acted !== g.turn)
-    out.push(prompt(g, p, 'gossip', 'Porte-Parole des morts · déclaration publique ou bluff', 1, all, facts))
+    out.push(prompt(g, p, 'gossip', 'Porte-Parole des morts · affirme quelque chose devant tout le monde, ou bluffe', 1, all, facts))
   if (available(g.mask).includes(ROLE.devineurDeNoms) && g.turn === 1 && (p.extra.guessCount || 0) < 5)
-    out.push(prompt(g, p, 'guess', 'Devineur de noms · prédiction publique ou bluff', 1, all, roleNames(g)))
+    out.push(prompt(g, p, 'guess', 'Devineur de noms · devine un rôle devant tout le monde, ou bluffe', 1, all, roleNames(g)))
   if ((r === ROLE.secretVivant || p.extra.insane !== undefined) && p.extra.notice !== g.turn)
-    out.push(
-      prompt(g, p, 'mad', r === ROLE.secretVivant ? 'Signaler avoir prétendu être Profane' : 'Signaler le non-respect du rôle imposé')
-    )
+    out.push(prompt(g, p, 'mad', r === ROLE.secretVivant ? 'J’ai fait croire que j’étais Profane' : 'Je n’ai pas joué le rôle imposé'))
   return out
 }
 

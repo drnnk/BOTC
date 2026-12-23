@@ -371,7 +371,7 @@ export function actNight(g: Game, p: Player, pr: Prompt, targets: number[], opti
       break
     case ROLE.souffleurDeMensonges:
       y.extra.insane = id
-      note(g, y, 'Demain, convaincs le groupe que tu es ' + roles[id] + ' ou risque l’exécution.')
+      note(g, y, 'Demain, fais croire que tu es ' + roles[id] + '. Sinon, tu risques l’exécution.')
       break
     case ROLE.jeteurDeSorts:
       e.curse = j
