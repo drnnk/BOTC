@@ -75,3 +75,10 @@ test('Le moteur ne dépend d’aucun écran, et le téléphone ne télécharge p
       for (const [, type, de] of fs.readFileSync(f, 'utf8').matchAll(/^import (type )?.* from '(.*lib\/(?:game|engine)[^']*)'/gm))
         assert.ok(type || de.endsWith('engine/settings'), f + ' importe ' + de)
 })
+
+test('Le fond étoilé est là de jour comme de nuit', () => {
+  // Il avait disparu en silence le jour où le ciel est devenu bleu.
+  const css = ['stage.css', 'lab.css'].map(f => fs.readFileSync(path.join(racine, 'app/styles', f), 'utf8')).join('\n')
+  for (const [, ciel, regles] of css.matchAll(/(main\.stage(?:\.sun)?(?:\.dawn)?) \{([^}]*)\}/g))
+    if (/background:/.test(regles)) assert.match(regles, /constellation\.svg/, ciel)
+})

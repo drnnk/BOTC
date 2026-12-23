@@ -73,11 +73,10 @@
 .rosterPlaces .seat {
   overflow-wrap: anywhere;
 }
-main.stage,
-main.stage.sun {
+main.stage {
   background:
-    linear-gradient(180deg, #29184166, #160e2bec 67%),
     url(/constellation.svg) center top/510px auto,
+    linear-gradient(180deg, #29184166, #160e2bec 67%),
     #160e2b;
   color: #f8eddf;
   box-shadow:
@@ -796,28 +795,36 @@ main.stage {
   color: #ff97a8;
 }
 
-/* Le ciel suit la partie : nuit violette et sombre, aube rose, jour violet et bleu ciel. */
+/* Le ciel suit la partie : nuit violette et sombre, aube rose, jour violet et bleu ciel. Les étoiles du fond restent, de jour comme de nuit. */
 main.stage.sun {
-  background: linear-gradient(180deg, #416fb6 0, #4a56a6 34%, #3d2f80 72%, #2f2168);
+  background:
+    url(/constellation.svg) center top/510px auto,
+    linear-gradient(180deg, #416fb6 0, #4a56a6 34%, #3d2f80 72%, #2f2168);
   box-shadow:
     0 0 0 1px #b8d4ff40,
     0 0 64px #16245a99;
 }
 main.stage.sun.dawn {
-  background: linear-gradient(180deg, #8a5a86 0, #5e4489 36%, #34256c 76%, #2a1c5b);
+  background:
+    url(/constellation.svg) center top/510px auto,
+    linear-gradient(180deg, #8a5a86 0, #5e4489 36%, #34256c 76%, #2a1c5b);
 }
 body:has(.stage.sun) {
   background: #2a3f80;
 }
 body:has(.stage.sun):before {
-  background: radial-gradient(ellipse at 50% 20%, #7fb2ee66, transparent 70%);
+  background:
+    radial-gradient(ellipse at 50% 20%, #7fb2ee66, transparent 70%),
+    url(/constellation.svg) repeat center/490px auto;
   opacity: 1;
 }
 body:has(.stage.dawn) {
   background: #3b2a63;
 }
 body:has(.stage.dawn):before {
-  background: radial-gradient(ellipse at 50% 20%, #d58a9a55, transparent 70%);
+  background:
+    radial-gradient(ellipse at 50% 20%, #d58a9a55, transparent 70%),
+    url(/constellation.svg) repeat center/490px auto;
 }
 .phoneGlass:has(.stage.sun) {
   background: linear-gradient(#3a64a8, #2f2168);
