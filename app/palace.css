@@ -446,3 +446,6 @@ button.go:disabled{background:#2a1a44;color:#b7a2c9;box-shadow:inset 0 0 0 3px #
 .senders{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
 .senders li{white-space:pre-wrap}
 .choiceBox .submit:not(:disabled){color:#261335}
+.lab .phoneGlass .smileySky{position:absolute;z-index:10000}
+.lab .phoneGlass .smileySky b{font-size:32px;animation-name:smileyLab}
+@keyframes smileyLab{0%{transform:translate(0,16px) scale(.4);opacity:0}12%{transform:translate(4px,-60px) scale(1.1);opacity:1}45%{transform:translate(-8px,-260px)}75%{opacity:1}100%{transform:translate(8px,-540px);opacity:0}}

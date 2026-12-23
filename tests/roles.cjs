@@ -394,10 +394,11 @@ test('Test PC : 5 à 15 sièges humains indépendants et vote manuel',()=>{
  assert.equal(new Set(each().map(v=>v.me.name)).size,n)
  assert(each().every(v=>v.roster.every(p=>p.role===-1)))
  for(let j=0;j<20&&t.phase==='Nuit';j++){
- const i=each().findIndex(v=>v.choices.length)
+ // Tout le monde a le même panneau : une cible pour certains, un soupçon pour les autres.
+ const i=each().findIndex(v=>!v.me.rode)
  assert(i>=0)
  const v=each()[i]
- localMove(t,i,'select',v.choices.slice(0,v.needed).join(','))
+ if(v.choices.length)localMove(t,i,'select',v.choices.slice(0,v.needed).join(','));else localMove(t,i,'suspect',v.turn+':'+(i+1)%n)
  }
  const advance=()=>{const step=t.step;for(let i=0;i<n;i++)localMove(t,i,'pass','yes',step)}
  assert.equal(t.phase,'Réveil')
@@ -712,12 +713,14 @@ test('Aucune phrase publique n’accorde un prénom',()=>{
    const v=localViews(t),i=R(n),x=v[i],q=x.actions[0]
    if(q)localMove(t,i,'action',JSON.stringify({id:q.id,targets:q.people.slice(0,q.count),option:q.options[0]||'',skip:false}))
    else if(x.choices.length)localMove(t,i,'select',x.choices.slice(-x.needed).join(','))
+   else if(t.phase==='Nuit')localMove(t,i,'suspect',x.turn+':'+(i+1)%n)
    else if(t.phase==='Vote')localMove(t,i,R(3)?'hand':'abstain')
+   else if(t.phase==='Discussion')localMove(t,i,'whisper',String(i?0:1))
    else if(t.phase==='Nominations'&&R(2))localMove(t,i,'nom',String(R(n)))
    else localMove(t,i,'pass','yes')
   }
   for(const s of [...t.news,...localViews(t).map(v=>v.morning)]){
-   assert(!new RegExp('('+names+') (est|sont|a été|ont été) ').test(s),s)
+   assert(!new RegExp('('+names+') (est(?! louche)|sont|a été|ont été) ').test(s),s)
    if(s.includes('emporté '))dead++
   }
  }

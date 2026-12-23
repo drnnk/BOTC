@@ -14,13 +14,13 @@ export function SmileyBar({send}:{send:(i:number)=>void}){
 type Flying={n:number,i:number,x:number}
 // Le même smiley monte sur tous les téléphones, à peu près au même instant.
 export function SmileySky({list}:{list:{n:number,i:number,wait:number}[]}){
- const seen=useRef(new Set<number>()),[flying,fly]=useState<Flying[]>([]),[ready,mount]=useState(false),timers=useRef<ReturnType<typeof setTimeout>[]>([])
- useEffect(()=>{mount(true);const t=timers.current;return()=>t.forEach(clearTimeout)},[])
+ const seen=useRef(new Set<number>()),[flying,fly]=useState<Flying[]>([]),[host,mount]=useState<Element|null>(null),anchor=useRef<HTMLSpanElement>(null),timers=useRef<ReturnType<typeof setTimeout>[]>([])
+ useEffect(()=>{mount(anchor.current?.closest('.lab .phoneGlass')??document.body);const t=timers.current;return()=>t.forEach(clearTimeout)},[])
  useEffect(()=>{for(const e of list){
   if(seen.current.has(e.n))continue
   seen.current.add(e.n)
   if(e.wait<-2500)continue
   timers.current.push(setTimeout(()=>{fly(f=>[...f,{n:e.n,i:e.i,x:8+Math.random()*72}]);timers.current.push(setTimeout(()=>fly(f=>f.filter(o=>o.n!==e.n)),3600))},Math.max(0,e.wait)))
  }},[list])
- return ready?createPortal(<div className="smileySky" aria-hidden="true">{flying.map(f=><b key={f.n} style={{left:f.x+'%'}}>{smileys[f.i]}</b>)}</div>,document.body):null
+ return <><span ref={anchor} hidden/>{host&&createPortal(<div className="smileySky" aria-hidden="true">{flying.map(f=><b key={f.n} style={{left:f.x+'%'}}>{smileys[f.i]}</b>)}</div>,host)}</>
 }

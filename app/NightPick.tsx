@@ -32,7 +32,7 @@ export function NightPick({s,send,pending}:{s:View,send:(op:string,value:string)
   else send('action',JSON.stringify({id:power!.id,targets:picked.slice(0,real),option:act?.options.length?role:'',skip,guess}))
  }
  return <div className="picker nightPick">
- <div className="choiceHead"><strong>{title}</strong><small>{mine(step)?'Ce choix compte.':'Simple soupçon, sans effet sur la nuit.'}</small></div>
+ <div className="choiceHead"><strong>{title.replace(/ \?/g,'\u00a0?')}</strong><small>{mine(step)?'Ce choix compte.':'Simple soupçon, sans effet sur la nuit.'}</small></div>
  <div className="targets">{s.roster.map((q,i)=><button type="button" key={i} aria-pressed={picked.includes(i)} disabled={pending||!picked.includes(i)&&!can(i,step)} onClick={()=>tap(i)}>{picked.includes(i)?(picked.indexOf(i)+1)+' · ':''}{q.name}{!q.alive?' †':''}</button>)}</div>
  {wantsRole&&<select aria-label={act?.options.length?act.title:'Son rôle, d’après toi'} value={role} onChange={e=>name(e.target.value)}><option value="">{act?.options.length?'Choisis le rôle…':'Son rôle, d’après toi…'}</option>{(act?.options.length?act.options:s.names).map(o=><option key={o}>{o}</option>)}</select>}
  <p className="recap" aria-live="polite">{Array.from({length:size},(_,k)=><span key={k}>{mine(k)?'Pouvoir':'Soupçon'} : {picked[k]===undefined?'…':s.roster[picked[k]].name}</span>)}</p>

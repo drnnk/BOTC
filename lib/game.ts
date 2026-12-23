@@ -6,7 +6,7 @@ const ids=(n:number)=>Array.from({length:n},(_,i)=>i)
 function seat(key:string,name:string,bot=false){return {place:0,extra:{} as Extra,key,name,bot,ready:bot,role:-1,shown:-1,alive:true,ghost:true,notes:[] as string[],targets:[] as number[],shot:false,virgin:false,accused:false,nominated:false,hand:false,counted:false,pass:false,rode:0,paged:'',pages:0,hunches:0,hits:0,whisper:-1,armed:'',smiled:0,smiles:[] as number[]}}
 type P=ReturnType<typeof seat>
 export const smileys=['🤨','🤥','😱','😂','👏','👻']
-export function game(demo=false,mask=0,places=0){return {places,ext:null as ExtraState|null,demo,mask:validMask(mask)?mask:0,foolUsed:false,minionNom:false,demonVote:false,votes:[] as {day:number,target:number,voters:number[]}[],players:[] as P[],phase:'Salon',step:0,turn:0,until:0,news:[] as string[],poison:-1,guard:-1,master:-1,red:-1,executed:-1,dead:-1,block:-1,high:0,nom:-1,cursor:0,next:0,extended:false,masked:false,botNoms:0,botHistory:[] as number[],practice:-1,late:false,paper:false,began:0,smileys:[] as {n:number,i:number,at:number}[],marks:[] as string[]}}
+export function game(demo=false,mask=0,places=0){return {places,ext:null as ExtraState|null,demo,mask:validMask(mask)?mask:0,foolUsed:false,minionNom:false,demonVote:false,votes:[] as {day:number,target:number,voters:number[]}[],players:[] as P[],phase:'Salon',step:0,turn:0,until:0,news:[] as string[],poison:-1,guard:-1,master:-1,red:-1,executed:-1,dead:-1,block:-1,high:0,nom:-1,cursor:0,next:0,extended:false,masked:false,botNoms:0,botHistory:[] as number[],practice:-1,late:false,paper:false,lab:false,began:0,smileys:[] as {n:number,i:number,at:number}[],marks:[] as string[]}}
 type G=ReturnType<typeof game>
 // Nuit masquée : chacun fait un choix, pouvoir ou non. Avec la gazette (paper), chacun lit aussi une page. Rien ne distingue celui qui agit, et le jour attend tout le monde.
 const scene=(g:G)=>(['Nuit','Dernier regard'].includes(g.phase)?'Nuit':g.phase)+g.turn
@@ -14,7 +14,7 @@ const aboard=(g:G,x:P)=>x.bot||x.rode===g.turn&&(!g.paper||x.paged===scene(g))
 // Mêmes gestes, même moment : « Valider » (la nuit) et « Passer au jour » (au réveil) s'allument pour tous en même temps,
 // quand chacun est prêt et après une durée minimale. Une réponse rapide ou lente ne dit plus rien.
 const armed=(g:G,x:P)=>x.bot||x.armed===scene(g)||x.rode===g.turn&&g.phase==='Nuit'||x.pass&&g.phase==='Réveil'
-const together=(g:G)=>g.demo||g.players.every(x=>armed(g,x))&&Date.now()>=(g.began||0)+(g.phase==='Réveil'?6000:10000)
+const together=(g:G)=>g.demo||g.players.every(x=>armed(g,x))&&(g.lab||Date.now()>=(g.began||0)+(g.phase==='Réveil'?6000:10000))
 // Une question en plus pour tous dès qu'un rôle de la table peut avoir à nommer un personnage.
 const naming=(g:G)=>available(g.mask).some(id=>[34,36,55,64,66].includes(id))
 const slots=(g:G)=>available(g.mask).includes(50)?3:2
@@ -899,6 +899,8 @@ function autoDay(g:G){
 export function testTable(size:number,mask:number,placement=false){
  if(!Number.isInteger(size)||size<5||size>15)throw Error('Effectif invalide')
  const g=game(false,mask,placement?size:0)
+ // Le Test PC suit les règles des vraies parties, sans la durée minimale : rien n'y redemande l'heure.
+ g.masked=g.lab=true
  const names=['Iris','Basile','Lou','Sacha','Éloi','Maud','Noé','Lise','Hugo','Emma','Jade','Paul','Zoé','Axel','Inès']
  for(let i=0;i<size;i++)run(g,String(i),'join',names[i],g.step)
  if(!placement)for(const p of g.players)run(g,p.key,'ready','',g.step)
