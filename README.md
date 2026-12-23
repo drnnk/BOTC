@@ -1,5 +1,7 @@
 # Le Mystique
 
+**Jouer : https://mystiquehotel.pages.dev**
+
 Conteur automatique en français pour Blood on the Clocktower. Projet non officiel.
 
 - Table multijoueur et démo solo
