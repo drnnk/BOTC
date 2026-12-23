@@ -84,10 +84,10 @@ export const liftAngle=(progress:number)=>-78+156*Math.max(0,Math.min(1,progress
 export const needleFrames=(frames:Keyframe[],travel:number)=>frames.map(({offset,easing,transform})=>({offset,easing,
  transform:'rotate('+liftAngle(1-Number(String(transform).match(/-?[\d.]+/)![0])/Math.max(1,travel)).toFixed(2)+'deg)'}))
 const floors=['R','1','2','3','4','★']
-const Dial=({needle}:{needle?:React.Ref<SVGGElement>})=><svg className="liftDial" viewBox="0 0 120 46" width="120" height="46" aria-hidden="true">
+export const Dial=({needle,at}:{needle?:React.Ref<SVGGElement>,at?:number})=><svg className="liftDial" viewBox="0 0 120 46" width="120" height="46" aria-hidden="true">
 <path d="M6 44A54 42 0 0 1 114 44Z" className="plate"/>
 {floors.map((f,i)=>{const t=(liftAngle(i/5)-90)*Math.PI/180;return <text key={f} x={(60+44*Math.cos(t)).toFixed(1)} y={(43+33*Math.sin(t)).toFixed(1)}>{f}</text>})}
-<g ref={needle} className="needle"><path d="M58.4 43L60 18L61.6 43Z"/></g><circle cx="60" cy="43" r="4.5" className="lamp"/>
+<g ref={needle} className="needle" style={at===undefined?undefined:{transform:'rotate('+liftAngle(at)+'deg)'}}><path d="M58.4 43L60 18L61.6 43Z"/></g><circle cx="60" cy="43" r="4.5" className="lamp"/>
 </svg>
 
 // The folding gate is geometry, not a picture: bars, lattice and rivets keep their thickness while the panels close up.

@@ -11,6 +11,7 @@ export async function POST(req:Request){
  await db.prepare("DELETE FROM rooms WHERE expires < ? AND json_valid(body) AND (json_extract(body,'$.phase')='Épilogue' OR json_array_length(body,'$.players')=0)").bind(Date.now()).run()
  const code=crypto.randomUUID().slice(0,7).toUpperCase()
  const g=game(demo===true,mask,demo===true?0:Number.isInteger(places)&&places!>=5&&places!<=15?places:5)
+ g.masked=true
  const data=run(g,key,op,value,step)
  await db.prepare('INSERT INTO rooms VALUES(?,?,0,?)').bind(code,JSON.stringify(g),Number.MAX_SAFE_INTEGER).run()
  return Response.json({...data,room:code})

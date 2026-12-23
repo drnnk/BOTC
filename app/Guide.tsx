@@ -23,12 +23,12 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  'Quand toutes les places sont occupées et que vous êtes au moins cinq, chacun appuie sur « C’est bon pour moi ». La dernière confirmation lance la partie.']
  case 'Nuit':return ['Garde le silence et consulte ta carte en privé.',
  'Cache ton écran. Glisse d’un coup de pouce vers le haut depuis la flèche du bas pour voir ton personnage, ton camp et ton pouvoir. Ne dis pas si tu as une action. Les réveils se font dans un ordre précis.',
- 'Un geste vif suffit, même court. Si tu glisses lentement, monte jusqu’au tiers de l’écran, sinon la carte redescend. Pour la fermer, pousse sa poignée vers le bas ou touche « Masquer ». Si une action est disponible, touche « Faire mon choix » sur la carte. Au clavier, appuie sur Entrée pour ouvrir et Échap pour masquer.',
- 'À la première nuit, certains personnages reçoivent uniquement un indice. Le Masque cornu n’attaque pas encore. Quand toutes les actions sont résolues, l’appli passe au réveil.',dead]
+ 'Un geste vif suffit, même court. Si tu glisses lentement, monte jusqu’au tiers de l’écran, sinon la carte redescend. Pour la fermer, pousse sa poignée vers le bas ou touche « Masquer ». Touche « Faire mon choix » sur la carte. Tout le monde en a un : la cible de ton pouvoir, ou la personne que tu soupçonnes. Au clavier, appuie sur Entrée pour ouvrir et Échap pour masquer.',
+ 'À la première nuit, certains personnages reçoivent uniquement un indice. Le Masque cornu n’attaque pas encore. ', 'Lis ensuite une page de la gazette et réponds à sa question. Une bonne réponse fait monter la cabine d’un étage. Garde un œil sur ta carte jusqu’au réveil, un pouvoir peut agir plus tard. Le jour se lève quand tout le monde a choisi et lu une page.',dead]
  case 'Réveil':return [p.pass?waiting:p.alive?'Lis tes indices en privé, puis confirme.':'Confirme quand tu es prêt pour le jour.',
- 'Pour lire ta carte, glisse d’un coup de pouce vers le haut depuis la flèche en bas de l’écran. Rien ne t’y oblige, mais tes indices de la nuit sont là.',
+ 'Pour lire ta carte, glisse d’un coup de pouce vers le haut depuis la flèche en bas de l’écran. Tes indices de la nuit sont là, avec une page de la gazette.',
  'Ouvre ta carte et lis les informations de cette nuit. Un indice peut être faux, notamment en cas d’ivresse ou de poison. Si tu ne reçois rien, relis quand ton pouvoir agit.',
- 'Touche « Masquer » avant de montrer ton écran. Appuie sur « Passer au jour ». Attends que tout le monde ait confirmé avant de parler. Les morts de la nuit seront annoncées au début du jour.',dead]
+ 'Réponds aussi à la question de la gazette, sans elle tu ne peux pas passer au jour. Ce n’est qu’une histoire, aucun indice ne s’y cache.', 'Touche « Masquer » avant de montrer ton écran. Appuie sur « Passer au jour ». Attends que tout le monde ait confirmé avant de parler. Les morts de la nuit seront annoncées au début du jour.',dead]
  case 'Discussion':return [p.pass?waiting:'Discutez à voix haute ou en petits groupes.',
  'Lisez le bilan de la nuit. Une mort ne révèle pas le personnage. Si la nuit n’a emporté personne, une protection est une explication possible.',
  'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
@@ -66,6 +66,7 @@ export function PrivateGuide({state:s}:{state:State}){
  const count=s.needed
  return <div className="privateCoach"><strong>Comment jouer ma carte ?</strong>
  <p>{p.good?'Tu joues pour le Bien. Cherche le Démon en comparant les indices.':'Tu joues pour le Mal. Protège le Démon et prépare une histoire crédible.'}</p>
+ {s.waiting&&<p>Ton pouvoir agit plus tard dans la nuit. Reviens voir ta carte après ta page de la gazette.</p>}
  {!!(s.choices.length||s.actions.length)&&<p>Touche « Faire mon choix » pour agir. Garde tes choix à l’abri des regards.</p>}
  <p>{s.choices.length?'Sélectionne '+count+' nom'+(count>1?'s':'')+' puis vérifie le récapitulatif et valide. Touche à nouveau un nom pour le retirer.':s.actions.length?'Suis la consigne dans le panneau de choix. Sélectionne les noms demandés et complète le menu déroulant s’il apparaît. Confirme seulement après avoir vérifié ton choix.':'Aucun choix à valider sur cette carte pour le moment. Lis tes indices, puis touche « Masquer ».'}</p>
  <p>Le symbole † indique un mort. Si son nom est proposé, il peut être choisi. Garde tes indices privés et raconte seulement ce que tu veux.</p>
