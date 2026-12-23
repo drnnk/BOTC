@@ -84,7 +84,7 @@ export const liftAngle=(progress:number)=>-78+156*Math.max(0,Math.min(1,progress
 export const needleFrames=(frames:Keyframe[],travel:number)=>frames.map(({offset,easing,transform})=>({offset,easing,
  transform:'rotate('+liftAngle(1-Number(String(transform).match(/-?[\d.]+/)![0])/Math.max(1,travel)).toFixed(2)+'deg)'}))
 const floors=['R','1','2','3','4','★']
-const Dial=({needle}:{needle:React.Ref<SVGGElement>})=><svg className="liftDial" viewBox="0 0 120 46" width="120" height="46" aria-hidden="true">
+const Dial=({needle}:{needle?:React.Ref<SVGGElement>})=><svg className="liftDial" viewBox="0 0 120 46" width="120" height="46" aria-hidden="true">
 <path d="M6 44A54 42 0 0 1 114 44Z" className="plate"/>
 {floors.map((f,i)=>{const t=(liftAngle(i/5)-90)*Math.PI/180;return <text key={f} x={(60+44*Math.cos(t)).toFixed(1)} y={(43+33*Math.sin(t)).toFixed(1)}>{f}</text>})}
 <g ref={needle} className="needle"><path d="M58.4 43L60 18L61.6 43Z"/></g><circle cx="60" cy="43" r="4.5" className="lamp"/>
@@ -133,9 +133,16 @@ export function drawerRise(from:number,pace=1,speed=0){
  ])
 }
 
-export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boolean,seat?:number,children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
+const Up=()=><svg aria-hidden="true" viewBox="0 0 16 8" width="16" height="8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7L8 2L14 7"/></svg>
+
+export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{preview?:boolean,fresh?:boolean,seat?:number,children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
  const trigger=useRef<HTMLButtonElement>(null)
  const sheet=useRef<HTMLDivElement>(null)
+ // At rest, the roof of the cabin shows at the bottom. The sheet takes over from exactly there.
+ const shaft=useRef<HTMLSpanElement>(null)
+ const foot=()=>shaft.current?.offsetHeight||48
+ // Until the card has been read, the lift shivers in its shaft: something is waiting behind.
+ const [seen,see]=useState(false)
  const drag=useRef<{id:number,y:number,start:number,travel:number,samples:{t:number,y:number}[]}|null>(null)
  const progress=useRef(0)
  const [state,setState]=useState<'closed'|'dragging'|'open'|'closing'>('closed')
@@ -179,6 +186,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   progress.current=open?1:0
   if(open){
    setState('open')
+   see(true)
    callbacks.current.onRead()
   }else{
    setState('closing')
@@ -206,9 +214,9 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   const {from,group,speed}=launch.current
   const {pace,delay,bounce}=drawerMotion(group?seat:0)
   const height=el.clientHeight,open=state==='open'
-  const {frames,duration}=open?drawerRise(from??height,pace,speed):drawerFall(from??0,height-48,bounce,pace,-speed)
+  const {frames,duration}=open?drawerRise(from??height,pace,speed):drawerFall(from??0,height-foot(),bounce,pace,-speed)
   const move=el.animate(frames,{duration,delay:group?delay:0,fill:'backwards'})
-  const swing=needle.current?.animate(needleFrames(frames,height-48),{duration,delay:group?delay:0,fill:'backwards'})
+  const swing=needle.current?.animate(needleFrames(frames,height-foot()),{duration,delay:group?delay:0,fill:'backwards'})
   // It starts to fold just before the cabin stops, and shuts before it leaves.
   slide(open,open?Math.max(0,duration+(group?delay:0)-200):0)
   if(!open)move.onfinish=reset
@@ -236,7 +244,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
    const frame=trigger.current?.closest('.phoneGlass')
    const framed=frame&&getComputedStyle(frame).transform!=='none'
    const height=framed?frame.clientHeight-(frame.closest('.lab')?50:62):window.innerHeight
-   const travel=Math.max(1,(sheet.current?.clientHeight||height)-48)
+   const travel=Math.max(1,(sheet.current?.clientHeight||height)-foot())
    const start=sheet.current?drawerPosition(1,-position()!,travel):0
    motion.current?.cancel()
    progress.current=start
@@ -271,12 +279,12 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
  function aim(){needle.current?.setAttribute('style','transform:rotate('+liftAngle(progress.current).toFixed(2)+'deg)')}
  function offset(){
   const rest=1-progress.current
-  return 'translate3d(0,calc('+rest*100+'% - '+rest*48+'px),0)'
+  return 'translate3d(0,calc('+rest*100+'% - '+rest*foot()+'px),0)'
  }
  return <>
- <button ref={trigger} className="holdCard" type="button" aria-label="Glisse vers le haut pour voir ta carte" aria-expanded={state==='open'} {...controls}>
- <svg aria-hidden="true" viewBox="0 0 42 20" width="42" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 15L21 6L37 15"/></svg>
- <span>Glisse vers le haut pour voir ta carte</span>
+ <button ref={trigger} className={'holdCard'+(seen||state!=='closed'?'':fresh?' calls again':' calls')} style={{'--late':drawerMotion(seat).delay*6+'ms'} as React.CSSProperties} type="button" aria-label="Glisse vers le haut pour voir ta carte" aria-expanded={state==='open'} {...controls}>
+ <span className="pull"><Up/><span>Glisse vers le haut pour voir ta carte</span><Up/></span>
+ <span className="shaft" ref={shaft} aria-hidden="true"><span className="cabin"><Dial/><span className="liftGate"><HalfGate/><HalfGate/></span></span></span>
  </button>
  {state!=='closed'&&createPortal(<div className={'secretCurtain drawerMask '+state}>
  <div className="cardSheet" ref={sheet} style={{transform:offset()}}>

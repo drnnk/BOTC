@@ -34,13 +34,13 @@ export const fadeTime=(from:Moment|null,to:Moment)=>!from?1:major(from)===major(
 
 type Voice={id:Moment,source:AudioBufferSourceNode,exit:GainNode}
 export class Music{
- private out:GainNode;private ducker:GainNode
+ private out:GainNode;private ducker:GainNode;private hush:GainNode;private nap:ReturnType<typeof setTimeout>|undefined
  private files=new Map<Moment,Promise<ArrayBuffer>>()
  private decoded=new Map<Moment,Promise<AudioBuffer>>()
  private voice:Voice|null=null;private origin=-1;private wanted:Moment|null=null
  constructor(public ctx:AudioContext,volume:number,private base='/musique/'){
-  this.out=ctx.createGain();this.out.gain.value=volume;this.ducker=ctx.createGain()
-  this.out.connect(this.ducker).connect(ctx.destination)
+  this.out=ctx.createGain();this.out.gain.value=volume;this.ducker=ctx.createGain();this.hush=ctx.createGain()
+  this.out.connect(this.ducker).connect(this.hush).connect(ctx.destination)
  }
  private fetch(id:Moment){
   let file=this.files.get(id)
@@ -82,7 +82,19 @@ export class Music{
  }
  duck(on:boolean){this.ducker.gain.setTargetAtTime(on?.3:1,this.ctx.currentTime,.25)}
  volume(v:number){this.out.gain.setTargetAtTime(v,this.ctx.currentTime,.05)}
+ // Appli réduite ou écran éteint : silence. Le morceau reste où il en est et reprend au retour, en douceur.
+ sleep(){
+  clearTimeout(this.nap)
+  this.hush.gain.cancelScheduledValues(this.ctx.currentTime);this.hush.gain.setTargetAtTime(0,this.ctx.currentTime,.025)
+  this.nap=setTimeout(()=>void this.ctx.suspend().catch(()=>{}),120)
+ }
+ awake(){
+  clearTimeout(this.nap)
+  void this.ctx.resume().catch(()=>{})
+  this.hush.gain.cancelScheduledValues(this.ctx.currentTime);this.hush.gain.setTargetAtTime(1,this.ctx.currentTime,.3)
+ }
  stop(){
+  clearTimeout(this.nap)
   this.wanted=null;this.volume(0)
   setTimeout(()=>void this.ctx.close().catch(()=>{}),500)
  }

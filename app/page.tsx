@@ -104,6 +104,8 @@ export default function Page(){
  </div></div>}
  </div>
 }
+// Un signe double ne commence jamais une ligne.
+const typo=(t:string)=>t.replace(/ ([:;?!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')
 function Player({panel}:{panel?:Panel}){
  const [mask,configure]=useState(4)
  const [remote,set]=useState<View|null>(null),[name,N]=useState(''),[code,C]=useState(''),[mode,M]=useState(''),[error,E]=useState(''),[open,O]=useState(false),[voice,V]=useState(false),[now,T]=useState(0),[copied,F]=useState<''|'code'|'lien'>('')
@@ -137,7 +139,7 @@ function Player({panel}:{panel?:Panel}){
  const music=useMusic(!panel&&s?.host?momentOf(s.phase,s.news.at(-1)):null,s&&opener===s.room?opener:'')
  const narrator=voices.find(v=>v.voiceURI===speaker)||voices[0]
  function speak(t:string,preview=false){
-  if(!t||(!preview&&!talk.current)||!narrator)return
+  if(!t||document.hidden||(!preview&&!talk.current)||!narrator)return
   const u=new SpeechSynthesisUtterance(t.replace(/Phase jour\. Jour/gi,'Jour').replace(/ · /g,', '))
   u.voice=narrator;u.lang=narrator.lang;u.rate=rate
   u.onstart=()=>duckMusic(true);u.onend=u.onerror=()=>duckMusic(false)
@@ -184,7 +186,7 @@ function Player({panel}:{panel?:Panel}){
  if(c){C(c);M('join')}
  keep(localStorage.botcLast||'')
  if(localStorage.botcRoom&&(!c||c===localStorage.botcRoom))send('','',localStorage.botcRoom)
- const hide=()=>{if(document.hidden){O(false);D(false);clear()}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide)},[])
+ const hide=()=>{if(document.hidden){window.speechSynthesis?.cancel();O(false);D(false);clear()}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide)},[])
  useEffect(()=>{if(panel||!s||s.phase==='Épilogue')return;const resume=()=>{if(!document.hidden)send()}
  let timer=setInterval(()=>send(),s.phase==="Vote"?900:2000)
  document.addEventListener('visibilitychange',resume)
@@ -227,9 +229,9 @@ function Player({panel}:{panel?:Panel}){
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} ont confirmé{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'OK ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':q.abstained?'Abstention':'—')+(q.counted?' ✓':''):q.alive?'En vie':q.ghost?'1 voix':'0 voix'}</span></div>
  const canAct=!!(s.choices.length||s.actions.length)
- const reveal=<><HoldCard key={s.step} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div className="cardLevels"><span>Joueur : {levelName(p.role)}</span><span>Table : {levels[impact[p.role]-1]}</span></div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
+ const reveal=<><HoldCard key={s.step} fresh={n||dawn} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div className="cardLevels"><span>Joueur : {levelName(p.role)}</span><span>Table : {levels[impact[p.role]-1]}</span></div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
  {!p.alive&&<p>{p.undead?'Le cercle te croit parmi les morts, mais tu es toujours en jeu.':'Tu as rejoint les morts.'} {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
- {p.notes.map((z,i)=><p key={i}>{z}</p>)}
+ {p.notes.map((z,i)=><p key={i}>{typo(z)}</p>)}
  <PrivateGuide state={s}/>
  {p.role===10&&<p>Le jour, ouvre le menu ☰ → Tir du Briseur de sceaux et confirme ta cible.</p>}
  {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
@@ -303,12 +305,12 @@ function Player({panel}:{panel?:Panel}){
 
  {musicBox}{!panel&&voiceButton}{!panel&&voiceOptions}
  {s.votes?.length>0&&<details><summary>Historique des votes</summary><VoteMap votes={s.votes} roster={s.roster}/></details>}
- <details><summary>Journal de la séance</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
+ <details><summary>Journal de la séance</summary>{s.news.map((x,i)=><p key={i}>{typo(x)}</p>)}</details>
  <Rules mask={s.mask}/>{quit}{!panel&&!quit&&<button className="link" onClick={pause}>Retour à l’accueil · ta place est gardée</button>}</section>
  :<div className="phaseContent">
  <h2 className="screenTitle">{title}</h2>
  <Guide state={s} pc={!!panel}/>
- {talking?<><p className="morning" role="status">{s.morning||dayNote}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{pass}</>:
+ {talking?<><p className="morning" role="status">{typo(s.morning||dayNote)}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{pass}</>:
  end?<><p>{dayNote}</p>{circle}{quit}</>:
  <>
  {(n||dawn)&&<>
@@ -320,7 +322,7 @@ function Player({panel}:{panel?:Panel}){
  </>}
  {(def||nom||v)&&<>
  <div className="score"><span>{s.total} vivants</span><em>✦</em><span>{v?'Vote sur '+s.nom:'Jour '+s.turn}</span></div>
- {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).map((x,i)=><p key={i}>{x}</p>)}
+ {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).map((x,i)=><p key={i}>{typo(x)}</p>)}
   {v&&s.demo&&<>
  {p.counted||!p.alive&&!p.ghost?<><p>{p.counted?'Ton tour est déjà passé.':'Tu as déjà utilisé ta dernière voix.'}</p>
  <button disabled={pending} onClick={()=>send('ballot','no')}>Voir le résultat</button></>:<>

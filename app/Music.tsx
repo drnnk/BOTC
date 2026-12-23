@@ -30,14 +30,17 @@ export function useMusic(moment:Moment|null,auto=''){
  useEffect(()=>{if(!moment){shut();turn(false)}},[moment])
  useEffect(()=>{
   if(!on||!moment)return
-  // L'écran doit rester allumé, sinon le téléphone coupe le son.
+  // La musique ne joue que si l'appli est à l'écran. Tant qu'elle y est, l'écran reste allumé.
   const wake=()=>{
-   if(document.hidden)return
-   void mine.current?.ctx.resume()
+   if(document.hidden){mine.current?.sleep();return}
+   mine.current?.awake()
    ;(navigator as Navigator & {wakeLock?:{request:(t:string)=>Promise<Lock>}}).wakeLock?.request('screen').then(l=>{lock.current=l},()=>{})
   }
-  wake();document.addEventListener('visibilitychange',wake)
-  return ()=>{document.removeEventListener('visibilitychange',wake);lock.current?.release().catch(()=>{});lock.current=null}
+  const leave=()=>mine.current?.sleep()
+  // Certains téléphones n'autorisent la reprise qu'au premier appui.
+  const touch=()=>{if(!document.hidden&&mine.current&&mine.current.ctx.state!=='running')mine.current.awake()}
+  wake();document.addEventListener('visibilitychange',wake);window.addEventListener('pagehide',leave);window.addEventListener('pageshow',wake);window.addEventListener('pointerup',touch)
+  return ()=>{document.removeEventListener('visibilitychange',wake);window.removeEventListener('pagehide',leave);window.removeEventListener('pageshow',wake);window.removeEventListener('pointerup',touch);lock.current?.release().catch(()=>{});lock.current=null}
  },[on,!moment])
  useEffect(()=>()=>shut(),[])
  const live=on&&!!moment

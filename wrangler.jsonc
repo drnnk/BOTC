@@ -4,6 +4,9 @@
   "name": "le-mystique",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-05-15",
+  // Pas d'adresse en workers.dev : on joue sur mystiquehotel.pages.dev, qui appelle ce projet en interne (dossier relais).
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_flags": ["nodejs_compat"],
   "d1_databases": [{ "binding": "DB", "database_name": "le-mystique" }],
   "observability": { "enabled": true }
