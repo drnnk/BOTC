@@ -1,18 +1,18 @@
 'use client'
 import {useEffect,useState,type CSSProperties} from 'react'
-import {CANDLES,PLEA} from '../lib/game'
-// La plaidoirie : huit bougies, une par minute, les mêmes sur tous les téléphones. On voit d'un coup d'œil combien ont brûlé.
+import {PLEA} from '../lib/game'
+// Discussion et plaidoirie : des bougies, une par minute, les mêmes sur tous les téléphones. On voit d'un coup d'œil combien ont brûlé.
 // Purement indicatif : rien ne se lance quand elles s'éteignent.
-export function Candles({elapsed,name,mine}:{elapsed:number,name:string,mine:boolean}){
+export function Candles({elapsed,count,text}:{elapsed:number,count:number,text:string}){
  const [start]=useState(elapsed),[ms,tick]=useState(elapsed)
  useEffect(()=>{
   const zero=Date.now()-start,t=setInterval(()=>tick(Date.now()-zero),500)
   return ()=>clearInterval(t)
  },[])
- const s=Math.floor(ms/1000),burnt=Math.min(CANDLES,Math.floor(ms/PLEA))
+ const s=Math.floor(ms/1000),burnt=Math.min(count,Math.floor(ms/PLEA))
  return <div className="plea">
- <div className="candles" role="img" aria-label={burnt+' bougie'+(burnt>1?'s':'')+' sur '+CANDLES+' consumée'+(burnt>1?'s':'')}>
- {Array.from({length:CANDLES},(_,i)=><svg key={i} viewBox="0 0 40 112" className={i<burnt?'burnt':i===burnt?'burning':'waiting'} style={{'--from':(i*PLEA-start)/1000+'s','--burn':PLEA/1000+'s','--part':Math.min(1,Math.max(0,ms/PLEA-i))} as CSSProperties}>
+ <div className="candles" style={{'--n':Math.max(6,count)} as CSSProperties} role="img" aria-label={burnt+' bougie'+(burnt>1?'s':'')+' sur '+count+' consumée'+(burnt>1?'s':'')}>
+ {Array.from({length:count},(_,i)=><svg key={i} viewBox="0 0 40 112" className={i<burnt?'burnt':i===burnt?'burning':'waiting'} style={{'--from':(i*PLEA-start)/1000+'s','--burn':PLEA/1000+'s','--part':Math.min(1,Math.max(0,ms/PLEA-i))} as CSSProperties}>
   <clipPath id={'wax'+i}><rect x="0" y="0" width="40" height="101"/></clipPath>
   <ellipse className="halo" cx="20" cy="30" rx="20" ry="26"/>
   <g clipPath={'url(#wax'+i+')'}><g className="melt">
@@ -27,6 +27,6 @@ export function Candles({elapsed,name,mine}:{elapsed:number,name:string,mine:boo
  </svg>)}
  </div>
  <strong role="timer">{Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}</strong>
- <p>{mine?'C’est à toi de te défendre.':'La parole est à '+name+'.'} Une bougie par minute, juste pour se repérer.</p>
+ <p>{text}</p>
  </div>
 }

@@ -35,8 +35,8 @@ test('Nuit : « Valider » attend que tout le monde soit prêt, et une durée mi
 })
 function talk(votes){table([5,8,9,17,21]);first();dawn();votes.forEach((v,i)=>call(i,'whisper',String(v)));return g.news.at(-1)}
 test('Bruits de couloir : un nom qui sort du lot, aucun chiffre',()=>{const t=talk([3,3,3,0,0]);assert.equal(g.phase,'Nominations');assert.doesNotMatch(t,/louche/)
- assert.match(talk([3,3,3,2,0]),/^Les nominations sont ouvertes\. Les bruits de couloir disent que Max est louche\.$/)})
-test('Bruits de couloir : égalité ou petit écart, on ne dit rien',()=>{for(const v of [[3,3,4,4,0],[1,2,3,4,0],[3,3,4,2,0]])assert.equal(talk(v),'Les nominations sont ouvertes.')})
+ assert.match(talk([3,3,3,2,0]),/^Tout le monde revient à sa place\. Les nominations sont ouvertes\. Les bruits de couloir disent que Max est louche\.$/)})
+test('Bruits de couloir : égalité ou petit écart, on ne dit rien',()=>{for(const v of [[3,3,4,4,0],[1,2,3,4,0],[3,3,4,2,0]])assert.equal(talk(v),'Tout le monde revient à sa place. Les nominations sont ouvertes.')})
 test('Bruits de couloir : pas sur soi, et rien ne fuit',()=>{table([5,8,9,17,21]);first();dawn();assert.throws(()=>call(2,'whisper','2'));call(2,'whisper','3');assert(!JSON.stringify(view(0)).includes('whisper'))})
 test('Smileys : tout le temps, espacés, en retard et sans nom',()=>{
  table([5,8,9,17,21]);call(0,'smiley','1');assert.equal(g.smileys.length,1,'la nuit aussi');g.smileys=[]
@@ -66,4 +66,13 @@ test('Titres : l’essentiel en grand, sans accorder les prénoms',()=>{
  assert.deepEqual(headline('Zoé nomme Max. La défense a la parole.'),{over:'Zoé accuse',big:'Max'})
  assert.deepEqual(headline('Le Démon est mort. Victoire du Bien !'),{big:'Victoire du Bien',under:'Le Démon est mort.'})
  assert.equal(headline('Max : 3 voix (Léa, Tom, Zoé).').under,'Léa, Tom, Zoé')
+})
+test('Discussion : à la moitié prête, une minute, puis les nominations s’ouvrent',()=>{
+ const {GATHER}=require('../lib/game.ts')
+ table([5,8,9,17,21]);first();dawn();assert.equal(view(0).call,-1);assert(view(0).plea>=0,'bougies de la discussion')
+ call(0,'whisper','3');call(1,'whisper','3');assert.equal(view(4).call,-1);assert.equal(view(4).readyCount,2)
+ call(2,'whisper','3');assert(view(4).call>GATHER-1000);call(2,'pass','no');assert.equal(view(4).call,-1,'on peut changer d’avis')
+ call(2,'whisper','3');g.call-=GATHER-500;call(4);assert.equal(g.phase,'Discussion');g.call-=1000;call(4)
+ assert.equal(g.phase,'Nominations');assert.match(g.news.at(-1),/Max est louche/);assert.equal(g.call,0)
+ for(let i=0;i<5;i++)assert(!JSON.stringify(view(i)).includes('whisper'))
 })

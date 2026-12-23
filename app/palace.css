@@ -452,7 +452,7 @@ button.go:disabled{background:#2a1a44;color:#b7a2c9;box-shadow:inset 0 0 0 3px #
 
 /* La plaidoirie : huit bougies fondent l'une après l'autre. Tout est en CSS, calé sur l'heure de la nomination. */
 .plea{margin:16px 0;text-align:center}
-.candles{display:grid;grid-template-columns:repeat(8,minmax(0,40px));justify-content:center;gap:4px}
+.candles{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,40px);justify-content:center;gap:4px}
 .candles svg{display:block;width:100%;overflow:visible}
 .plea strong{display:block;margin-top:8px;font:500 32px/40px var(--display);color:#ffe2a4;font-variant-numeric:tabular-nums}
 .plea p{margin:0;padding:0;background:none;border:0;font-size:14px;line-height:20px}
@@ -547,3 +547,15 @@ body:has(.stage.dawn){background:#3b2a63}body:has(.stage.dawn):before{background
 .sun .headline>span,.sun .clueLabel{color:#efe6ff}.sun .headline>strong{color:#ffe2a4}.sun .headline.calm>strong{color:#fff}
 .sun .progress,.sun .stageTitle small{color:#ffeccb}.sun .coach{background:#1a1a4acc}
 .sun .cardDock{background:linear-gradient(transparent,#2f2168 16px)}.dawn .cardDock{background:linear-gradient(transparent,#2a1c5b 16px)}
+
+/* Rappel vers la table. */
+.gather{display:grid;justify-items:center;gap:4px;margin:16px 0;padding:16px;border:1px solid #ffe2a4;border-radius:8px;background:#1a1a4acc;text-align:center}
+.gather span{font-size:16px;line-height:24px}.gather strong{font:700 48px/48px var(--display);color:#ffe2a4;font-variant-numeric:tabular-nums}
+.gather i{display:block;width:100%;height:8px;margin-top:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.gather i b{display:block;height:100%;background:#ffd98a;transition:width .2s linear}
+.gather.last strong{color:#ffb3a5}.gather.last i b{background:#ff9f8a}
+.callToast{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:10001;width:max-content;max-width:calc(100% - 32px);padding:12px 16px;border-radius:24px;background:#ffe2a4;color:#261335;font:600 16px/24px system-ui,sans-serif;box-shadow:0 8px 24px #0008;pointer-events:none;animation:toast .35s ease-out}
+@keyframes toast{0%{transform:translate(-50%,-150%)}}
+.lab .callToast{top:44px;font-size:14px;line-height:20px;padding:8px 12px}
+.readyDots{display:flex;justify-content:center;gap:8px;margin-bottom:8px}.readyDots i{width:12px;height:12px;border-radius:50%;border:2px solid #ffe2a4}.readyDots i.on{background:#ffe2a4}
+.progress small{display:block;font-size:14px;line-height:20px;opacity:.85}
+@media(prefers-reduced-motion:reduce){.callToast{animation:none}}

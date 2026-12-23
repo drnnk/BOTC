@@ -15,6 +15,7 @@ export function headline(t:string):Head{
  if((m=t.match(/^Vote sur (.+?)\. (.+)$/)))return {over:'Vote contre',big:m[1],rest:m[2]}
  if((m=t.match(/^(.+) : (\d+ voix)(?: \((.+)\))?\.$/)))return {over:m[1],big:m[2],under:m[3]}
  if((m=t.match(/^(.+) Victoire du (Bien|Mal) !$/)))return {big:'Victoire du '+m[2],under:m[1]}
+ if(t==='Tout le monde revient à sa place. Les nominations sont ouvertes.')return {big:'À vos places',under:'Les nominations sont ouvertes.',calm:true}
  return {rest:t}
 }
 export function Headline({text}:{text:string}){

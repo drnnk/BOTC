@@ -15,12 +15,14 @@ import {Clues} from './Clue'
 import {Headline} from './Headline'
 import {Story} from './Story'
 import {Candles} from './Candle'
+import {Gather,useCall} from './Gather'
+import {useLit} from './useLit'
 import {SmileyBar,SmileySky} from './Smileys'
 import {useBack} from './useBack'
 import {renew,useFresh} from './useFresh'
 import {Arrivals,Count,LobbyBar,Steps,waitingFor,type Stop} from './Lobby'
 import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
-import {testTable,localViews,localMove,run} from '../lib/game'
+import {testTable,localViews,localMove,run,CANDLES} from '../lib/game'
 type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
 import {Coin,RoleGuide,Power} from './RoleGuide'
 function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:string,value:string)=>void,pending:boolean}){
@@ -214,6 +216,8 @@ function Player({panel}:{panel?:Panel}){
  useEffect(()=>{if(panel)return;let t=setInterval(()=>T(Date.now()),500);return()=>clearInterval(t)},[])
  // Au réveil, chacun ouvre sa carte, indice ou pas : le bouton s'allume ensuite pour tous en même temps.
  useEffect(()=>{if(s?.masked&&!s.demo&&s.phase==='Réveil'&&readStep===s.step&&!s.me.armed)void send('armed',s.me.scene)},[s,readStep])
+ useLit(!panel&&!!s&&s.phase!=='Salon'&&s.phase!=='Épilogue')
+ const toast=useCall({on:s?.phase==='Discussion',ready:s?.readyCount||0,mine:!!s?.me.pass,calling:(s?.call??-1)>=0,open:s?.phase==='Nominations'&&!s.votes?.some(q=>q.day===s.turn),sound:!panel||panel.seat===0})
  // Un vote vient de se terminer : la table s'ouvre avec les flèches, et reste là jusqu'à ce qu'on la touche.
  const counted=useRef(-1),ballots=s?s.votes?.length||0:-1
  useEffect(()=>{if(counted.current>=0&&ballots>counted.current)reveal(true);counted.current=ballots},[ballots])
@@ -274,7 +278,7 @@ function Player({panel}:{panel?:Panel}){
  const sync=dawn&&s.masked&&!s.demo
  const pass=<div className="advance">
  <button className={p.pass?'dark':''} disabled={pending||s.paper&&dawn&&!p.paged||sync&&!s.go&&!p.pass} onClick={()=>talking&&s.masked&&!p.pass?(clear(),asking(s.step)):send('pass',p.pass?'no':'yes')}>{p.pass?'C’est noté ✓ · Annuler':sync&&!s.go?p.armed||readStep===s.step?'On attend tout le monde · '+s.armed+' / '+s.roster.length:'Ouvre d’abord ta carte':nextLabel}</button>
- <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} ont confirmé{p.pass?' · En attente du groupe':''}</div></div>
+ <div className="progress" aria-live="polite">{talking&&s.masked&&!s.demo?<><span className="readyDots" aria-hidden="true">{s.roster.map((_,i)=><i key={i} className={i<s.readyCount?'on':''}/>)}</span>{s.readyCount} / {s.roster.length} {s.readyCount>1?'attendent':'attend'} les nominations{s.call<0?<small>À {Math.ceil(s.roster.length/2)}, il restera une minute pour revenir à table.</small>:null}</>:<>{s.readyCount} / {s.roster.length} ont confirmé{p.pass?' · En attente du groupe':''}</>}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive&&<Dead/>}</span><span>{lobby?(q.ready?'OK ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':q.abstained?'Abstention':'—')+(q.counted?' ✓':''):q.alive?'En vie':q.ghost?'1 voix':'0 voix'}</span></div>
  const mine=!!(s.choices.length||s.actions.length)
  // Sans pouvoir à utiliser, on désigne un soupçon : même bouton, même panneau, mêmes gestes.
@@ -373,7 +377,7 @@ function Player({panel}:{panel?:Panel}){
  <h2 className="screenTitle">{title}</h2>
  {!p.alive&&!end&&<div className="ghostBanner" role="status"><Skull/><div><strong>Tu as rejoint les morts</strong><p>Tu peux parler et gagner avec ton équipe. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p></div></div>}
  <Guide state={s} pc={!!panel}/>
- {talking?<><Headline text={s.morning||dayNote}/>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.masked&&<p className="hint">Des smileys t’attendent sous ta carte.</p>}{pass}</>:
+ {talking?<><Headline text={s.morning||dayNote}/>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.plea>=0&&(s.call>=0?<Gather key={'retour'+s.step} left={s.call} end={()=>void send()}/>:<Candles key={s.step} elapsed={s.plea} count={Math.max(1,s.total-2)} text={'Une bougie par minute, '+(s.total>3?s.total-2+' conseillées':'une seule conseillée')+' à '+s.total+' vivants. Juste pour se repérer.'}/>)}{pass}{s.masked&&<p className="hint">Des smileys t’attendent sous ta carte.</p>}</>:
  end?<><Headline text={dayNote}/>{circle}{s.masked&&<Story people={s.roster} votes={s.votes||[]}/>}{s.masked&&<Prizes people={s.roster} paper={s.paper}/>}{quit}</>:
  <>
  {(n||dawn)&&<>
@@ -389,7 +393,7 @@ function Player({panel}:{panel?:Panel}){
  {(def||nom||v)&&<>
  <div className="score"><span>{s.total} vivants</span><em>✦</em><span>{v?'Vote sur '+s.nom:'Jour '+s.turn}</span></div>
  {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).flatMap(x=>x.split(/ (?=Les bruits de couloir)/)).map((x,i)=><Headline key={i} text={x}/>)}
-  {def&&s.plea>=0&&<Candles key={s.step} elapsed={s.plea} name={s.nom} mine={s.nom===p.name}/>}
+  {def&&s.plea>=0&&<Candles key={s.step} elapsed={s.plea} count={CANDLES} text={(s.nom===p.name?'C’est à toi de te défendre.':'La parole est à '+s.nom+'.')+' Une bougie par minute, juste pour se repérer.'}/>}
   {v&&s.demo&&<>
  {p.counted||!p.alive&&!p.ghost?<><p>{p.counted?'Ton tour est déjà passé.':'Tu as déjà utilisé ta dernière voix.'}</p>
  <button disabled={pending} onClick={()=>send('ballot','no')}>Voir le résultat</button></>:<>
@@ -413,6 +417,7 @@ function Player({panel}:{panel?:Panel}){
  </>}
  {s.paper&&!n&&!dawn&&!end&&<details className="pastime"><summary>Lire la gazette de l’hôtel</summary><Gazette pages={p.pages} busy={pending} right={page}/></details>}
  </div>}
+ {toast&&<div className="callToast" role="status">{toast}</div>}
  {tally&&ballots>0&&<button type="button" className="tally" onClick={()=>reveal(false)}><VoteMap votes={s.votes.slice(-1)} roster={s.roster}/><span className="tallyHint">Touche la table pour continuer</span></button>}
  {!end&&<div className="cardDock">{card}</div>}
  <SmileySky list={s.smileys}/>
