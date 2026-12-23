@@ -34,7 +34,7 @@ export function Discussion() {
       {s.turn === 1 ? (
         <p className="alliesLine">{alliesRule(s.roster.length)}</p>
       ) : (
-        s.masked && <p className="hint">Des smileys t’attendent sous ta carte.</p>
+        s.masked && <p className="hint">Refermer sa carte envoie toujours un smiley : relire son rôle passe inaperçu.</p>
       )}
     </>
   )

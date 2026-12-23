@@ -128,6 +128,8 @@ export function game(demo = false, mask = 0, places = 0) {
     began: 0, // début de cet écran
     call: 0, // début du compte à rebours vers la table
     smileys: [] as {n: number; i: number; at: number}[],
+    haunt: 0, // heure du prochain smiley de personne
+    ghosts: 0, // combien sont partis tout seuls
     marks: [] as string[]
   }
 }

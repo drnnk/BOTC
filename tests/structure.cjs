@@ -24,7 +24,7 @@ test('Une partie ouverte avant une mise en ligne continue après', () => {
   // Ces champs sont enregistrés dans la base. En ajouter est permis, en retirer ou en renommer un casse les parties en cours.
   const {game, seat} = require('../lib/engine/state.ts')
   const partie =
-    'places ext demo mask foolUsed minionNom demonVote votes players phase step turn news poison guard master red executed dead block high nom cursor next masked botNoms botHistory practice late paper began call smileys marks'
+    'places ext demo mask foolUsed minionNom demonVote votes players phase step turn news poison guard master red executed dead block high nom cursor next masked botNoms botHistory practice late paper began call smileys haunt ghosts marks'
   const joueur =
     'place extra key name bot ready role shown alive ghost notes targets shot virgin accused nominated hand counted pass rode paged pages hunches hits whisper armed smiled smiles path'
   for (const [objet, champs] of [

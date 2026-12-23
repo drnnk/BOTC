@@ -102,6 +102,7 @@ export function view(g: Game, x: Player, notice = '') {
     },
     choices: choices(g, x),
     total: a.filter(visible).length,
+    ghosts: end ? g.ghosts || 0 : 0,
     block: a[g.block]?.name || '',
     high: g.high,
     next: v ? a[(g.nom + 1 + g.cursor) % a.length].name : '',

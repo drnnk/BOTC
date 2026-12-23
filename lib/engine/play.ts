@@ -8,7 +8,7 @@ import {scene, settled} from './masked'
 import {playFullNight} from './night-full'
 import {choices, clues, lateNight, need, resolveNight} from './night-basic'
 import {actions, autoDay, act} from './day-powers'
-import {GATHER, smileys} from './settings'
+import {GATHER, isDay, smileys} from './settings'
 import {check, kill, works} from './life'
 import {layout, view} from './view'
 
@@ -69,6 +69,29 @@ function tick(g: Game) {
   }
 }
 
+// Un smiley part sans nom et en retard : rien ne le relie au téléphone qu'on vient de toucher.
+function fly(g: Game, i: number) {
+  const t = Date.now()
+  g.smileys = [...(g.smileys || []).filter(e => e.at > t - 6000), {n: (g.smileys?.at(-1)?.n || 0) + 1, i, at: t + 2000 + rand(3000)}]
+}
+
+// Les fantômes de l'hôtel : de temps en temps, un smiley de personne. Sans eux, un smiley que personne n'a l'air d'avoir envoyé
+// trahirait quelqu'un qui relit sa carte en cachette. Plus la table est grande, plus ils sont fréquents : un par minute à cinq.
+function haunt(g: Game) {
+  if (!g.masked || g.lab || !isDay(g.phase)) {
+    g.haunt = 0
+    return
+  }
+  const t = Date.now(),
+    next = () => t + Math.round((150000 + rand(300000)) / g.players.length)
+  if (!g.haunt) g.haunt = next()
+  else if (t >= g.haunt) {
+    fly(g, rand(smileys.length))
+    g.ghosts = (g.ghosts || 0) + 1
+    g.haunt = next()
+  }
+}
+
 export function run(g: Game, key: string, op: string, value: string, step: number) {
   const a = g.players
   for (const q of a) q.extra ??= {}
@@ -109,14 +132,20 @@ export function run(g: Game, key: string, op: string, value: string, step: numbe
     }
   }
   if (g.masked && op === 'armed' && value === scene(g)) x.armed = value
-  // Un smiley part sans nom et en retard : rien ne le relie au téléphone qu'on vient de toucher.
-  if (op === 'smiley') {
+  if (op === 'smiley' && value.startsWith('auto:')) {
+    // Carte refermée sans rien envoyer : un smiley part quand même. Lire sa carte et plaisanter se ressemblent, il y a toujours un alibi.
+    const k = Number(value.slice(5))
+    if (g.masked && isDay(g.phase) && Number.isInteger(k) && k >= 0 && k < smileys.length && (g.smileys || []).length < 12) {
+      fly(g, k)
+      g.ghosts = (g.ghosts || 0) + 1
+    }
+  } else if (op === 'smiley') {
     const t = Date.now()
     if (!g.masked || ['Salon', 'Épilogue'].includes(g.phase) || !Number.isInteger(i) || i < 0 || i >= smileys.length) return view(g, x)
     if (t - (x.smiled || 0) < 4500) return view(g, x, 'Un smiley toutes les cinq secondes.')
     x.smiled = t
     x.smiles = smileys.map((_, k) => (x!.smiles?.[k] || 0) + (k === i ? 1 : 0))
-    g.smileys = [...(g.smileys || []).filter(e => e.at > t - 6000), {n: (g.smileys?.at(-1)?.n || 0) + 1, i, at: t + 2000 + rand(3000)}]
+    fly(g, i)
   }
   if (g.paper && op === 'page' && !['Salon', 'Épilogue'].includes(g.phase) && x.pages < 999) {
     x.pages = (x.pages || 0) + 1
@@ -223,5 +252,6 @@ export function run(g: Game, key: string, op: string, value: string, step: numbe
     tick(g)
     if (prev === g.step) break
   }
+  haunt(g)
   return view(g, x)
 }

@@ -183,13 +183,13 @@ export function Gazette({
 type Guest = {name: string; hits: number; hunches: number; pages: number; smiles: number[]}
 const names = (l: string[]) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l.at(-1))
 // Le palmarès de la soirée, une fois les rôles révélés.
-export function Prizes({people, paper}: {people: Guest[]; paper: boolean}) {
+export function Prizes({people, paper, ghosts = 0}: {people: Guest[]; paper: boolean; ghosts?: number}) {
   const nose = Math.max(...people.map(p => p.hits)),
     reader = Math.max(...people.map(p => p.pages))
   const sharp = people.filter(p => p.hits === nose),
     avid = people.filter(p => p.pages === reader)
   const senders = people.filter(p => p.smiles.some(Boolean))
-  if (!(paper && reader) && !senders.length) return null
+  if (!(paper && reader) && !senders.length && !ghosts) return null
   return (
     <div className="prizes">
       <h3>Palmarès de l’hôtel</h3>
@@ -204,7 +204,7 @@ export function Prizes({people, paper}: {people: Guest[]; paper: boolean}) {
             : 'La nuit, personne du Bien n’a soupçonné le Démon.'}
         </p>
       )}
-      {senders.length > 0 && (
+      {(senders.length > 0 || ghosts > 0) && (
         <>
           <p>Qui envoyait les smileys ?</p>
           <ul className="senders">
@@ -217,7 +217,13 @@ export function Prizes({people, paper}: {people: Guest[]; paper: boolean}) {
                   .join('  ')}
               </li>
             ))}
+            {ghosts > 0 && (
+              <li>
+                <b>Les fantômes de l’hôtel</b> 👻 {ghosts}
+              </li>
+            )}
           </ul>
+          {ghosts > 0 && <small>Les fantômes : partis tout seuls, ou d’une carte refermée.</small>}
         </>
       )}
       {paper && (

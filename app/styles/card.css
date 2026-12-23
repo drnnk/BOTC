@@ -526,6 +526,10 @@ main.stage:has(> .cardDock) {
   font-size: 24px;
   line-height: 32px;
 }
+.smileyBar button[aria-pressed='true'] {
+  outline: 2px solid #ffe2a4;
+  outline-offset: -2px;
+}
 .smileyBar button:disabled {
   opacity: 0.45;
 }

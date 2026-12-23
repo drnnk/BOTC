@@ -6,4 +6,7 @@ export const PLEA = 60000,
 // Discussion : la moitié de la table est prête, une minute pour revenir s'asseoir.
 export const GATHER = 60000
 
+// Les moments où relire sa carte se remarque. La nuit et au réveil, tout le monde l'ouvre.
+export const isDay = (phase: string) => ['Discussion', 'Nominations', 'Défense', 'Vote'].includes(phase)
+
 export const smileys = ['🤨', '🤥', '😱', '😂', '👏', '👻']

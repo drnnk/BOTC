@@ -218,3 +218,40 @@ test('Rappel : à 5 ou 6 le Mal ne se connaît pas, à partir de 7 il se connaî
       assert.equal(/ne se connaissent pas/.test(alliesRule(n)), !told)
     }
 })
+
+test('Smileys de jour : refermer sa carte en envoie toujours un, et des fantômes brouillent les comptes', () => {
+  const vrai = Date.now
+  let t = 5e12
+  Date.now = () => t
+  try {
+    const p = game(false, 4, 0)
+    p.masked = true
+    for (let i = 0; i < 5; i++) run(p, 'k' + i, 'join', 'P' + i, p.step)
+    for (let i = 0; i < 5; i++) run(p, 'k' + i, 'ready', '', p.step)
+    run(p, 'k0', 'smiley', 'auto:2', p.step)
+    assert.equal(p.smileys.length, 0, 'la nuit, tout le monde ouvre sa carte : rien à cacher')
+    p.phase = 'Discussion'
+    const r = run(p, 'k0', 'smiley', 'auto:2', p.step)
+    assert.deepEqual([p.smileys.length, p.smileys[0].i, r.notice], [1, 2, ''])
+    assert.deepEqual(Object.keys(r.smileys[0]), ['n', 'i', 'wait'], 'rien ne dit d’où il vient')
+    assert.equal(r.ghosts, 0, 'le compte attend la fin')
+    assert.deepEqual(p.players[0].smiles, [], 'ce n’est pas un envoi du joueur')
+    run(p, 'k1', 'smiley', 'auto:9', p.step)
+    run(p, 'k1', 'smiley', 'auto:x', p.step)
+    assert.equal(p.ghosts, 1)
+    // Dix minutes de discussion, cinq téléphones, personne ne touche à rien : des smileys partent quand même.
+    for (let k = 0; k < 300; k++) {
+      t += 2000
+      run(p, 'k' + (k % 5), '', '', p.step)
+    }
+    const seuls = p.ghosts - 1
+    assert.ok(seuls >= 5 && seuls <= 21, seuls + ' fantômes en dix minutes')
+    p.phase = 'Réveil'
+    run(p, 'k0', '', '', p.step)
+    assert.equal(p.haunt, 0)
+    p.phase = 'Épilogue'
+    assert.equal(run(p, 'k0', '', '', p.step).ghosts, p.ghosts)
+  } finally {
+    Date.now = vrai
+  }
+})

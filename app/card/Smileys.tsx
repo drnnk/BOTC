@@ -1,13 +1,25 @@
 'use client'
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useRef, useState, type RefObject} from 'react'
 import {createPortal} from 'react-dom'
 import {smileys} from '../../lib/engine/settings'
 const words = ['Louche', 'Menteur', 'Choqué', 'Mort de rire', 'Bravo', 'Fantôme']
 // Sous la carte, pour que réagir et relire son pouvoir soient le même geste.
-export function SmileyBar({send}: {send: (i: number) => void}) {
+// Le jour, un smiley est déjà choisi au hasard et partira en refermant la carte (parting) : lire sans rien envoyer ne se voit jamais,
+// et le joueur sait quoi répondre à « t'as envoyé quoi ? ».
+export function SmileyBar({send, day, parting}: {send: (i: number) => void; day: boolean; parting: RefObject<number | null>}) {
   const [rest, hold] = useState(false),
+    [offer, keep] = useState(() => (day ? Math.floor(Math.random() * smileys.length) : -1)),
     timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => {
+    parting.current = offer < 0 ? null : offer
+  }, [offer])
   useEffect(() => () => clearTimeout(timer.current), [])
+  function tap(i: number) {
+    send(i)
+    keep(-1)
+    hold(true)
+    timer.current = setTimeout(() => hold(false), 5000)
+  }
   return (
     <div className="smileyBar" role="group" aria-label="Envoyer un smiley à toute la table, sans ton nom">
       {smileys.map((e, i) => (
@@ -15,17 +27,20 @@ export function SmileyBar({send}: {send: (i: number) => void}) {
           type="button"
           key={e}
           aria-label={words[i]}
+          aria-pressed={day ? offer === i : undefined}
           disabled={rest}
-          onClick={() => {
-            send(i)
-            hold(true)
-            timer.current = setTimeout(() => hold(false), 5000)
-          }}
+          onClick={() => tap(i)}
         >
           {e}
         </button>
       ))}
-      <small role="status">{rest ? 'Il s’envole une fois les cartes refermées.' : 'Un smiley pour toute la table, sans ton nom.'}</small>
+      <small role="status">
+        {rest
+          ? 'Il s’envole une fois les cartes refermées.'
+          : offer >= 0
+            ? 'En refermant ta carte, ' + smileys[offer] + ' s’envole pour toi. Tu peux en toucher un autre.'
+            : 'Un smiley pour toute la table, sans ton nom.'}
+      </small>
     </div>
   )
 }

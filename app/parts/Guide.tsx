@@ -105,6 +105,7 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
         'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
         'Ouvre le guide des personnages pour comprendre les pouvoirs possibles. Pour annoncer un tir ou bluffer, va dans le menu ☰ puis Tir du Briseur de sceaux. Si ta carte demande une action de jour, ouvre-la et touche « Faire mon choix ».',
         'Pour réagir sans parler, ouvre ta carte et touche un smiley. Il s’envole sur tous les téléphones, sans ton nom. L’appli dit qui les envoyait à la fin de la partie.',
+        'Relis ta carte quand tu veux : la refermer envoie toujours un smiley, et parfois il en part un de personne. Impossible de savoir qui lisait et qui plaisantait.',
         'Quand la discussion est terminée, appuie sur « Passer aux nominations » et touche un nom : ton Démon si tu es du Bien, la personne à faire soupçonner si tu es du Mal. Personne ne verra ta réponse. Si un nom sort vraiment du lot, une rumeur circule. C’est aussi le bon moment pour relire ta carte. Chaque personne prête est signalée à toute la table. À la moitié, il reste une minute pour revenir s’asseoir.',
         dead
       ]

@@ -10,11 +10,13 @@ export function HoldCard({
   extra,
   onRead,
   onChoose,
+  onClose,
   preview,
   seat = 0,
   fresh = false
 }: {
   extra?: ReactNode
+  onClose?: () => void
   preview?: boolean
   fresh?: boolean
   seat?: number
@@ -32,8 +34,8 @@ export function HoldCard({
   const drag = useRef<{id: number; y: number; start: number; travel: number; samples: {t: number; y: number}[]} | null>(null)
   const progress = useRef(0)
   const [state, setState] = useState<'closed' | 'dragging' | 'open' | 'closing'>('closed')
-  const callbacks = useRef({onRead, onChoose})
-  callbacks.current = {onRead, onChoose}
+  const callbacks = useRef({onRead, onChoose, onClose})
+  callbacks.current = {onRead, onChoose, onClose}
   const motion = useRef<Animation | null>(null),
     needle = useRef<SVGGElement>(null)
   // The folding gate: shut while the cabin travels, open once it has arrived.
@@ -145,6 +147,14 @@ export function HoldCard({
       document.removeEventListener('visibilitychange', reset)
     }
   }, [])
+  // Ouverte puis refermée par ce joueur. Quand le Test PC montre toutes les cartes d'un coup, ça ne compte pas.
+  const held = useRef(false)
+  useEffect(() => {
+    if (state === 'open' && !preview) held.current = true
+    if (!held.current || state === 'open' || state === 'dragging') return
+    held.current = false
+    callbacks.current.onClose?.()
+  }, [state])
   function grab(id: number, y: number, t: number) {
     clearTimeout(timer.current)
     const frame = trigger.current?.closest('.phoneGlass')

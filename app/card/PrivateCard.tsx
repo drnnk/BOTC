@@ -13,6 +13,8 @@ import {Skull} from '../parts/Icon'
 import {Coin, Power} from '../parts/RoleGuide'
 import {cardName} from '../parts/Tarot'
 import {useSession} from '../session'
+import {useRef} from 'react'
+import {isDay} from '../../lib/engine/settings'
 import {category, impact, levelName, levels, roles} from '../../lib/script'
 
 // La carte secrète de ce joueur, et la fenêtre où il fait ses choix.
@@ -20,6 +22,8 @@ import {category, impact, levelName, levels, roles} from '../../lib/script'
 export function PrivateCard({scene, fresh}: {scene: string; fresh: boolean}) {
   const {s, p, panel, send, pending, panels} = useSession(),
     night = s.phase === 'Nuit'
+  // Le smiley qui partira tout seul en refermant la carte.
+  const parting = useRef<number | null>(null)
   // Sans pouvoir à utiliser, on désigne un soupçon : même bouton, même panneau, mêmes gestes.
   const canAct = !!(s.choices.length || s.actions.length) || (s.masked && night && !p.rode)
   return (
@@ -41,7 +45,11 @@ export function PrivateCard({scene, fresh}: {scene: string; fresh: boolean}) {
           panels.setReadStep(s.step)
           panels.closeChoices()
         }}
-        extra={s.masked && <SmileyBar send={i => send('smiley', String(i))} />}
+        onClose={() => {
+          if (parting.current !== null) void send('smiley', 'auto:' + parting.current)
+          parting.current = null
+        }}
+        extra={s.masked && <SmileyBar day={isDay(s.phase)} parting={parting} send={i => send('smiley', String(i))} />}
       >
         <Coin i={p.role} />
         <span className="arcTitle" data-camp={p.good ? 'bien' : 'mal'}>

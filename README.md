@@ -45,7 +45,7 @@ Trajet d'un geste : l'écran appelle `send` (`app/hooks/useTable.ts`), le serveu
 - Bruits de couloir : avant les nominations, chacun désigne son Démon en secret. Une phrase sort seulement si un nom a au moins deux voix d'avance (`rumor`).
 - Discussion : des bougies conseillées (vivants moins deux), un signal à chaque personne prête, une minute pour revenir à partir de la moitié (`GATHER`).
 - Plaidoirie : huit bougies, une par minute, purement indicatives (`PLEA`, `CANDLES`).
-- Smileys : sous la carte, sans nom, 2 à 5 secondes de retard, révélés à la fin.
+- Smileys : sous la carte, sans nom, 2 à 5 secondes de retard, révélés à la fin. Le jour, refermer sa carte en envoie toujours un, et il en part aussi de personne (`haunt` dans `lib/engine/play.ts`) : lire sa carte ne se distingue pas de plaisanter.
 - Bilan de fin : `trace` garde chaque soupçon, `app/parts/Story.tsx` en tire les titres et le tableau. Rien n'est envoyé aux téléphones avant la fin.
 - Gazette de l'hôtel, gardée de côté : `GAZETTE=false` dans `app/api/game/route.ts`. `true` la remet dans les nouvelles parties. Une histoire par ligne dans `gazette/*.txt` (Titre|Histoire|Question|Bonne réponse|Fausse|Fausse), puis `node scripts/gazette.cjs`.
 - Logo : `node scripts/logo.cjs` régénère les icônes.

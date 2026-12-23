@@ -1,3 +1,4 @@
+import {isDay} from '../../lib/engine/settings'
 import {Targets} from '../card/Targets'
 import {Guide} from '../parts/Guide'
 import Install from '../parts/Install'
@@ -11,7 +12,7 @@ import {VoteMap} from '../table/VoteMap'
 // Le menu ☰ pendant la partie.
 export function Menu() {
   const {s, p, panel, error, panels, home, pause} = useSession()
-  const day = ['Discussion', 'Nominations', 'Défense', 'Vote'].includes(s.phase)
+  const day = isDay(s.phase)
   return (
     <section className="drawer">
       <RoleGuide mask={s.mask} hide={() => panels.setChoosing(false)} />

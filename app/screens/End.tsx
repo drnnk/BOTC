@@ -15,7 +15,7 @@ export function End() {
       {s.masked && (
         <>
           <Story people={s.roster} votes={s.votes} />
-          <Prizes people={s.roster} paper={s.paper} />
+          <Prizes people={s.roster} paper={s.paper} ghosts={s.ghosts} />
         </>
       )}
       {!panel && (
