@@ -23,7 +23,7 @@ export function story(people:Guest[],votes:Ballot[]):Award[]{
  if(lost.length)out.push({title:'Avait raison, puis a changé d’avis',who:all(lost.map(x=>x.p.name)),why:lost.length===1?'Bon nom '+when(lost[0].a)+', autre nom '+when(lost[0].b)+'.':'Le bon nom, puis un autre.'})
  const won=bien.filter(p=>{const d=day(p);return d.length>1&&!d[0].d&&d.at(-1)!.d})
  if(won.length)out.push({title:'A fini par trouver',who:all(won.map(p=>p.name)),why:'Mauvais nom au début, le bon à la fin.'})
- const moves=(p:Guest)=>day(p).filter((s,i,l)=>i>0&&s.w[0]!==l[i-1].w[0]).length,wind=best(people,moves)
+ const moves=(p:Guest)=>day(p).filter((s,i,l)=>i>0&&s.w[0]!==l[i-1].w[0]).length,wind=best(bien,moves)
  if(wind.m>1)out.push({title:'Girouette',who:all(wind.l.map(p=>p.name)),why:'A changé d’avis '+times(wind.m)+'.'})
  const cast=(p:Guest,evil:boolean)=>votes.filter(v=>v.voters.includes(at(p))&&people[v.target].good!==evil).length
  const hand=best(bien,p=>cast(p,true)-cast(p,false))

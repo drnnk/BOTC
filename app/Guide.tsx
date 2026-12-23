@@ -34,7 +34,7 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
  'Ouvre le guide des personnages pour comprendre les pouvoirs possibles. Pour annoncer un tir ou bluffer, va dans le menu ☰ puis Tir du Briseur de sceaux. Si ta carte demande une action de jour, ouvre-la et touche « Faire mon choix ».',
  'Pour réagir sans parler, ouvre ta carte et touche un smiley. Il s’envole sur tous les téléphones, sans ton nom. L’appli dit qui les envoyait à la fin de la partie.',
- 'Quand la discussion est terminée, appuie sur « Passer aux nominations » et touche le nom de ton Démon. Personne ne verra ta réponse. Si un nom sort vraiment du lot, une rumeur circule. C’est aussi le bon moment pour relire ta carte.',dead]
+ 'Quand la discussion est terminée, appuie sur « Passer aux nominations » et touche un nom : ton Démon si tu es du Bien, ta victime toute désignée si tu es du Mal. Personne ne verra ta réponse. Si un nom sort vraiment du lot, une rumeur circule. C’est aussi le bon moment pour relire ta carte.',dead]
  case 'Nominations':return [p.pass?waiting:!p.alive||p.nominated?'Passe pour laisser les autres proposer un suspect.':'Propose un suspect ou passe.',
  'Pour accuser, touche « Nommer une personne », choisis un nom puis confirme. Explique tes raisons à voix haute. Nommer ouvre un débat, sans donner automatiquement ta voix.',
  'Chaque vivant peut nommer une fois par jour. Chaque personne peut être nommée une fois par jour. Tu peux te nommer ou nommer un mort. Une exécution sur un mort consomme celle du jour.',

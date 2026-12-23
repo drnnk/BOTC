@@ -298,7 +298,7 @@ function Player({panel}:{panel?:Panel}){
  </>}
  </PrivateChoices>}
  {poll===s.step&&talking&&!p.pass&&<PrivateChoices close={()=>{asking(-1);clear()}}><div className="picker">
- <div className="choiceHead"><strong>Qui est le Démon, d’après toi&nbsp;?</strong><small>Personne ne verra ta réponse. Si un nom sort du lot, la rumeur circulera.</small></div>
+ <div className="choiceHead"><strong>{p.good?'Qui est le Démon, d’après toi\u00a0?':'Qui veux-tu faire accuser\u00a0?'}</strong><small>Personne ne verra ta réponse. Si un nom sort du lot, la rumeur circulera.</small></div>
  <div className="targets">{s.roster.map((q,i)=><button type="button" key={i} aria-pressed={chosen[0]===i} disabled={pending||q.name===p.name} onClick={()=>select([i])}>{q.name}{!q.alive&&<Dead/>}</button>)}</div>
  <button className="submit" disabled={pending||!chosen.length} onClick={()=>send('whisper',String(chosen[0]))}>{chosen.length?'Valider':'Choisis un nom'}</button></div></PrivateChoices>}</>
  const voiceButton=<button className="link" aria-pressed={voice} disabled={!narrator} onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue au Mystique.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
