@@ -472,7 +472,7 @@ button.go:disabled{background:#2a1a44;color:#b7a2c9;box-shadow:inset 0 0 0 3px #
 .secretScroll .gone .skull{display:block;margin:0 auto 4px;width:32px;height:32px}
 .life b .skull{width:24px;height:24px;display:block;margin:auto}
 .lab .ghostBanner{grid-template-columns:32px minmax(0,1fr);gap:8px;padding:8px}.lab .ghostBanner .skull{width:32px;height:32px}
-.seatTitle strong .deadMark{position:static;font-size:inherit}
+.seatTitle strong .deadMark{float:none;font-size:inherit}
 
 /* L'indice de la nuit : ce qu'on vient chercher sur la carte. Tout le reste est plus petit que lui. */
 .clue{display:grid;gap:12px;margin:8px 0 16px;padding:16px 12px;border:1px solid #e4ba82;border-radius:8px;background:#0f0822cc;text-align:center}
@@ -498,3 +498,40 @@ button.go:disabled{background:#2a1a44;color:#b7a2c9;box-shadow:inset 0 0 0 3px #
 .clueNames,.clueRoles,.clueBig,.clueLabel,.clueText{letter-spacing:0;text-transform:none}
 .secretScroll .cardLevels{order:3}.secretScroll .privateCoach summary{color:#ffe0a2}
 .lab .secretScroll aside:has(.clue) .arcane{width:56px}
+
+/* Fin d'un vote : la table en grand, avec les flèches. Un toucher la referme. */
+.tally{position:fixed;inset:0;z-index:9000;margin:0;padding:24px 16px;width:100%;border:0;border-radius:0;box-shadow:none;background:#120a26;display:grid;align-content:center;justify-items:center;gap:16px;font-size:16px;color:var(--cream);cursor:pointer;overflow:auto;white-space:normal}
+.tally .voteMap{width:min(100%,520px);margin:0;border:0;padding:0}.tally .voteMap svg{max-width:none}.tally .voteMap figcaption{font:500 32px/40px var(--display)}
+.tallyHint{font:600 16px/24px system-ui,sans-serif;color:#e4ba82}
+.tally g path{animation:arrow .6s ease-out backwards}
+@keyframes arrow{0%{opacity:0}}
+.lab .tally{padding:16px 8px}.lab .tally .voteMap figcaption{font-size:20px;line-height:24px}
+@media(prefers-reduced-motion:reduce){.tally g path{animation:none}}
+
+/* Un fait par bloc : le prénom en très grand, le contexte en petit. */
+.headline{display:grid;gap:4px;justify-items:center;margin:16px 0;padding-bottom:16px;border-bottom:1px solid #e4ba8233;text-align:center}
+.headline>span{font-size:16px;line-height:24px;color:#d9c6ee}
+.headline>strong{font:700 48px/48px var(--display);color:#ffd98a;overflow-wrap:anywhere;display:flex;align-items:center;gap:12px}.headline .skull{width:40px;height:40px;flex:none;color:#f1ebff}
+.headline.calm>strong{font-size:32px;line-height:40px;color:#fff0c8}.headline>p{margin:4px 0 0;padding:0;font-size:16px;line-height:24px}
+.lab .headline{margin:12px 0;padding-bottom:12px}.lab .headline>strong{font-size:32px;line-height:40px}.lab .headline.calm>strong{font-size:24px;line-height:32px}.lab .headline .skull{width:32px;height:32px}
+.lines{justify-items:inherit}
+/* Bilan de fin de partie. */
+.story{margin:24px 0;text-align:center}.story h4{font:500 20px/24px var(--display);color:#ffe0a2;margin:24px 0 8px}
+.awards{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}.awards li{display:grid;gap:4px;padding:12px;border:1px solid #e4ba8255;border-radius:8px;background:#0f082288}
+.awards span{font-size:14px;line-height:20px;color:#d9c6ee}.awards strong{font:700 24px/32px var(--display);color:#ffd98a}.awards small{font-size:14px;line-height:20px;color:#fff0d6}
+.threads{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#986d48 transparent}.threads table{border-collapse:collapse;margin:auto;font-size:14px;line-height:20px}
+.threads th,.threads td{padding:8px;border-bottom:1px solid #e4ba8222;white-space:nowrap;color:#b9a3cf}.threads thead th{font-size:12px;line-height:16px}.threads tbody th{position:sticky;left:0;background:#1a1033;text-align:left;color:#cdb4ff}.threads tbody th[data-camp=mal]{color:#ff97a8}
+.threads td.demon{background:#ffd98a;color:#261335;font-weight:700}.threads td.evil{color:#ff97a8}.threads td.none{opacity:.4}
+.threadKey{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:12px;line-height:16px;color:#b9a3cf}.threadKey .demon{background:#ffd98a;color:#261335;padding:0 8px}.threadKey .evil{color:#ff97a8}
+
+/* Le ciel suit la partie : nuit violette et sombre, aube rose, jour violet et bleu ciel. */
+main.stage.sun,.lab .stage.sun,.lab .screen>main.stage.sun{background:linear-gradient(180deg,#416fb6 0,#4a56a6 34%,#3d2f80 72%,#2f2168);box-shadow:0 0 0 1px #b8d4ff40,0 0 64px #16245a99}
+main.stage.sun.dawn,.lab .stage.sun.dawn,.lab .screen>main.stage.sun.dawn{background:linear-gradient(180deg,#8a5a86 0,#5e4489 36%,#34256c 76%,#2a1c5b)}
+body:has(.stage.sun){background:#2a3f80}body:has(.stage.sun):before{background:radial-gradient(ellipse at 50% 20%,#7fb2ee66,transparent 70%);opacity:1}
+body:has(.stage.dawn){background:#3b2a63}body:has(.stage.dawn):before{background:radial-gradient(ellipse at 50% 20%,#d58a9a55,transparent 70%)}
+.phoneGlass:has(.stage.sun){background:linear-gradient(#3a64a8,#2f2168)}.phoneGlass:has(.stage.dawn){background:linear-gradient(#7d527f,#2a1c5b)}
+.sun .topbar{background:#3a64a8;box-shadow:0 6px 10px #2a3f8066}.dawn .topbar{background:#7d527f;box-shadow:0 6px 10px #3b2a6366}
+.lab .sun .topbar{background:none;box-shadow:none}.departed .topbar,.lab .departed .topbar{background:#2b2f3b;box-shadow:none}
+.sun .headline>span,.sun .clueLabel{color:#efe6ff}.sun .headline>strong{color:#ffe2a4}.sun .headline.calm>strong{color:#fff}
+.sun .progress,.sun .stageTitle small{color:#ffeccb}.sun .coach{background:#1a1a4acc}
+.sun .cardDock{background:linear-gradient(transparent,#2f2168 16px)}.dawn .cardDock{background:linear-gradient(transparent,#2a1c5b 16px)}

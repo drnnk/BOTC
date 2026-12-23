@@ -12,6 +12,8 @@ import {Icon,Dead,Skull} from './Icon'
 import {Gazette,Prizes,openBook} from './Gazette'
 import {NightPick} from './NightPick'
 import {Clues} from './Clue'
+import {Headline} from './Headline'
+import {Story} from './Story'
 import {Candle} from './Candle'
 import {SmileyBar,SmileySky} from './Smileys'
 import {useBack} from './useBack'
@@ -129,7 +131,7 @@ function Player({panel}:{panel?:Panel}){
  const [chosen,select]=useState<number[]>([]),[intent,I]=useState(''),[pending,P]=useState(false),[fallback,link]=useState('')
  const sending=useRef(false)
  // Table quittée des yeux en pleine partie : la place reste réservée, l'accueil propose d'y revenir.
- const [poll,asking]=useState(-1),[resume,keep]=useState(''),[leaving,ask]=useState(false)
+ const [poll,asking]=useState(-1),[tally,reveal]=useState(()=>!!panel&&panel.view.phase==='Nominations'&&/ : \d+ voix/.test(panel.view.news.at(-2)||'')),[resume,keep]=useState(''),[leaving,ask]=useState(false)
  const [stop,go]=useState<Stop>('reglages'),[places,seats]=useState(7)
  const move=(to:Stop)=>{go(to);D(false);ask(false);resetScroll()}
  function clear(){I('');select([])}
@@ -212,6 +214,9 @@ function Player({panel}:{panel?:Panel}){
  useEffect(()=>{if(panel)return;let t=setInterval(()=>T(Date.now()),500);return()=>clearInterval(t)},[])
  // Au réveil, chacun ouvre sa carte, indice ou pas : le bouton s'allume ensuite pour tous en même temps.
  useEffect(()=>{if(s?.masked&&!s.demo&&s.phase==='Réveil'&&readStep===s.step&&!s.me.armed)void send('armed',s.me.scene)},[s,readStep])
+ // Un vote vient de se terminer : la table s'ouvre avec les flèches, et reste là jusqu'à ce qu'on la touche.
+ const counted=useRef(-1),ballots=s?s.votes?.length||0:-1
+ useEffect(()=>{if(counted.current>=0&&ballots>counted.current)reveal(true);counted.current=ballots},[ballots])
  const p=s?.me,lobby=s?.phase==='Salon',end=s?.phase==='Épilogue',url=s?location.origin+'/?table='+s.room:'',seconds=Math.max(0,Math.ceil((until.current-now)/1000))
  const err=<>{error&&<p onClick={()=>E('')} role="alert">{error}</p>}{pending&&<div className="pending" role="status">Enregistrement…</div>}</>
  // Bouton retour du téléphone : fermer ce qui est ouvert, sinon reculer d'un écran, sinon demander.
@@ -220,6 +225,7 @@ function Player({panel}:{panel?:Panel}){
  useBack(!panel&&(!!s||!!mode),()=>{
   if(!s){M('');E('');return 'fermé'}
   if(open){O(false);clear();return 'fermé'}
+  if(tally){reveal(false);return 'fermé'}
   if(poll===s.step){asking(-1);clear();return 'fermé'}
   const guide=document.querySelector<HTMLDialogElement>('dialog.guide[open]')
   if(guide){guide.close();return 'fermé'}
@@ -275,7 +281,7 @@ function Player({panel}:{panel?:Panel}){
  const hunch=s.masked&&n&&!p.rode&&!mine
  const canAct=mine||hunch
  const page=()=>send('page',p.scene)
- const reveal=<><HoldCard key={scene} fresh={(n||dawn)&&s.turn===1&&(panel?panel.first:opening.current===scene)} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}} extra={s.masked&&<SmileyBar send={i=>send('smiley',String(i))}/>}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b>
+ const card=<><HoldCard key={scene} fresh={(n||dawn)&&s.turn===1&&(panel?panel.first:opening.current===scene)} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}} extra={s.masked&&<SmileyBar send={i=>send('smiley',String(i))}/>}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b>
  {!p.alive&&<p className="gone"><Skull/>{p.undead?'Le cercle te croit parmi les morts, mais tu es toujours en jeu.':'Tu as rejoint les morts.'} {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  <Clues notes={p.notes} people={s.roster.map(q=>q.name)} turn={s.turn} phase={s.phase} alive={p.alive}/>
  <Power i={p.role} privateCard/>
@@ -346,12 +352,12 @@ function Player({panel}:{panel?:Panel}){
  }
  const dayNote=s.news.at(-1)||'',table=tableStep===s.step
  const title=talking?'Jour '+s.turn:dawn?'Réveil '+s.turn:n?'Nuit '+s.turn:s.phase
- return <main className={'stage '+(talking?'sun':'moon')+(!p.alive&&!end?' departed':'')} key={scene}>
+ return <main className={'stage '+(n?'moon':dawn?'sun dawn':end?'moon':'sun')+(!p.alive&&!end?' departed':'')} key={scene}>
  {err}{leaving&&leaveBox}
  <div className="topbar"><div className="stagebar"><div className="stageTitle"><strong>{title}</strong><small>{s.demo?'Démo · ':''}{s.roster.filter(q=>q.alive).length} / {s.roster.length} en vie</small></div>
- <MiniTable people={s.roster} name={p.name} nom={v||def?s.nom:''} vote={v} day={talking||dawn} open={table} toggle={()=>spread(table?-1:s.step)}/>
+ <MiniTable people={s.roster} name={p.name} nom={v||def?s.nom:''} vote={v} day={!n} open={table} toggle={()=>spread(table?-1:s.step)}/>
  <button aria-expanded={drawer} className="link iconButton" aria-label={drawer?'Fermer le menu':'Menu'} onClick={()=>{D(!drawer);O(false);clear()}}><Icon name={drawer?'close':'menu'}/></button></div>
- <Salon people={s.roster} name={p.name} title={title} nom={v||def?s.nom:''} vote={v} day={talking||dawn} open={table} close={()=>spread(-1)}/></div>
+ <Salon people={s.roster} name={p.name} title={title} nom={v||def?s.nom:''} vote={v} day={!n} open={table} close={()=>spread(-1)}/></div>
  {drawer?<section className="drawer"><RoleGuide mask={s.mask} hide={()=>O(false)}/>
  {!panel&&<Install/>}
  <TownSquare people={s.roster} name={p.name}/>
@@ -367,11 +373,11 @@ function Player({panel}:{panel?:Panel}){
  <h2 className="screenTitle">{title}</h2>
  {!p.alive&&!end&&<div className="ghostBanner" role="status"><Skull/><div><strong>Tu as rejoint les morts</strong><p>Tu peux parler et gagner avec ton équipe. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p></div></div>}
  <Guide state={s} pc={!!panel}/>
- {talking?<><p className="morning" role="status">{typo(s.morning||dayNote)}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.masked&&<p className="hint">Des smileys t’attendent sous ta carte.</p>}{pass}</>:
- end?<><p>{dayNote}</p>{circle}{s.masked&&<Prizes people={s.roster} paper={s.paper}/>}{quit}</>:
+ {talking?<><Headline text={s.morning||dayNote}/>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.masked&&<p className="hint">Des smileys t’attendent sous ta carte.</p>}{pass}</>:
+ end?<><Headline text={dayNote}/>{circle}{s.masked&&<Story people={s.roster} votes={s.votes||[]}/>}{s.masked&&<Prizes people={s.roster} paper={s.paper}/>}{quit}</>:
  <>
  {(n||dawn)&&<>
- {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.startsWith('On exécute ')).at(-1)}</p>}
+ {s.turn>1&&n&&!p.rode&&<Headline text={s.news.filter(x=>x.startsWith('Aucune exécution')||x.startsWith('On exécute ')).at(-1)||''}/>}
  {n&&!s.masked&&<p>Le cercle fait silence. Consulte ta carte en privé et vérifie si un esprit te répond.</p>}
  {n&&s.masked&&<>
  {p.rode?s.paper?<Gazette pages={p.pages} busy={pending} right={page} done={p.paged}/>:<p>Ton choix est fait. Garde le silence, le jour se lève quand tout le monde a choisi.</p>:<p>Fais monter la cabine, lis ta carte et touche « Faire mon choix ». Tout le monde touche {s.slots===3?'trois':'deux'} noms, puis valide en même temps.</p>}
@@ -382,7 +388,7 @@ function Player({panel}:{panel?:Panel}){
  </>}
  {(def||nom||v)&&<>
  <div className="score"><span>{s.total} vivants</span><em>✦</em><span>{v?'Vote sur '+s.nom:'Jour '+s.turn}</span></div>
- {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).flatMap(x=>x.split(/ (?=Les bruits de couloir)/)).map((x,i)=><p key={i} className={x.startsWith('Les bruits de couloir')?'rumor':undefined}>{typo(x)}</p>)}
+ {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).flatMap(x=>x.split(/ (?=Les bruits de couloir)/)).map((x,i)=><Headline key={i} text={x}/>)}
   {def&&s.plea>=0&&<Candle key={s.step} left={s.plea} total={PLEA} name={s.nom} mine={s.nom===p.name}/>}
   {v&&s.demo&&<>
  {p.counted||!p.alive&&!p.ghost?<><p>{p.counted?'Ton tour est déjà passé.':'Tu as déjà utilisé ta dernière voix.'}</p>
@@ -396,6 +402,7 @@ function Player({panel}:{panel?:Panel}){
  {!p.counted&&(p.alive||p.ghost)&&<button className="dark" aria-pressed={p.pass} disabled={pending||p.pass} onClick={()=>send('abstain')}>{p.pass?'Abstention ✓':'M’abstenir'}</button>}
  <p>{s.roster.filter(q=>q.counted&&q.hand).length} voix comptées · seuil {Math.ceil(s.total/2)}</p>{s.roster.map(row)}</>}
  {nom&&<><p>Seuil · {Math.ceil(s.total/2)} voix. {s.high?s.block?s.block+' en tête avec '+s.high+' voix.':'Égalité à '+s.high+' voix.':'Aucune exécution prévue.'}</p>
+ {p.alive&&<p>{p.nominated?'Tu as déjà nommé quelqu’un aujourd’hui. Tu pourras recommencer demain.':'Tu peux nommer une seule personne par jour.'}</p>}
  {p.alive&&!p.nominated&&<><button aria-expanded={intent==='nom'} onClick={()=>{clear();if(intent!=='nom')I('nom')}}>{intent==='nom'?'Annuler la nomination':'Nommer une personne'}</button>{intent==='nom'&&buttons('nom',i=>!s.roster[i].accused)}</>}</>}
 
  {/* « Passer » reste collé à « Nommer » : nommer n'est jamais obligatoire. Le schéma du dernier vote vient après. */}
@@ -406,7 +413,8 @@ function Player({panel}:{panel?:Panel}){
  </>}
  {s.paper&&!n&&!dawn&&!end&&<details className="pastime"><summary>Lire la gazette de l’hôtel</summary><Gazette pages={p.pages} busy={pending} right={page}/></details>}
  </div>}
- {!end&&<div className="cardDock">{reveal}</div>}
+ {tally&&ballots>0&&<button type="button" className="tally" onClick={()=>reveal(false)}><VoteMap votes={s.votes.slice(-1)} roster={s.roster}/><span className="tallyHint">Touche la table pour continuer</span></button>}
+ {!end&&<div className="cardDock">{card}</div>}
  <SmileySky list={s.smileys}/>
  </main>
 }

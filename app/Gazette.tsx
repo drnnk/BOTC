@@ -67,9 +67,9 @@ export function Prizes({people,paper}:{people:Guest[],paper:boolean}){
  const nose=Math.max(...people.map(p=>p.hits)),reader=Math.max(...people.map(p=>p.pages))
  const sharp=people.filter(p=>p.hits===nose),avid=people.filter(p=>p.pages===reader)
  const senders=people.filter(p=>p.smiles.some(Boolean))
- if(!(paper?reader:people.some(p=>p.hunches))&&!senders.length)return null
+ if(!(paper&&reader)&&!senders.length)return null
  return <div className="prizes"><h3>Palmarès de l’hôtel</h3>
- {people.some(p=>p.hunches)&&<p>{nose?'Meilleur flair : '+names(sharp.map(p=>p.name))+'. '+(nose>1?nose+' nuits':'Une nuit')+' à soupçonner le Démon.':'La nuit, personne du Bien n’a soupçonné le Démon.'}</p>}
+ {paper&&people.some(p=>p.hunches)&&<p>{nose?'Meilleur flair : '+names(sharp.map(p=>p.name))+'. '+(nose>1?nose+' nuits':'Une nuit')+' à soupçonner le Démon.':'La nuit, personne du Bien n’a soupçonné le Démon.'}</p>}
  {senders.length>0&&<><p>Qui envoyait les smileys ?</p><ul className="senders">{senders.map(p=><li key={p.name}><b>{p.name}</b> {p.smiles.map((n,i)=>n?smileys[i]+' '+n:'').filter(Boolean).join('  ')}</li>)}</ul></>}
  {paper&&<p>Plus fidèle lecteur de la gazette : {names(avid.map(p=>p.name))}. {reader} page{reader>1?'s':''} bien lue{reader>1?'s':''}.</p>}</div>
 }

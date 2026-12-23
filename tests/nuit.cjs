@@ -53,3 +53,18 @@ test('Plaidoirie : une minute, seulement pendant la défense, sans rien déclenc
  assert(view(0).plea>PLEA-1000&&view(0).plea<=PLEA);g.began-=30000;assert(Math.abs(view(4).plea-30000)<500)
  g.began-=90000;assert.equal(view(1).plea,0);call(0);assert.equal(g.phase,'Défense','la parole n’est jamais coupée')
 })
+test('Bilan : soupçons gardés avec la vérité du moment, secrets jusqu’à la fin',()=>{
+ table([5,8,9,17,21]);call(0,'select','3,4');call(3,'select','2|4');call(1,'suspect','1:4:3');call(2,'suspect','1:0:1');call(4,'suspect','1:0:2');dawn()
+ assert.deepEqual(g.players[1].path,[{t:1,k:'n',w:[4,3],d:true,e:true}]);assert.deepEqual(g.players[3].path[0].w,[4]);assert.equal(g.players[0].path.length,0)
+ ;[4,4,1,0,2].forEach((v,i)=>call(i,'whisper',String(v)));assert.equal(g.players[1].path.length,2);assert.equal(view(2).roster[1].path.length,0,'rien avant la fin')
+ g.phase='Épilogue';const {story}=require('../app/Story.tsx'),r=view(0).roster,aw=story(r,[{day:1,target:4,voters:[0,1]},{day:1,target:2,voters:[1]}])
+ assert.equal(aw[0].title,'Raison depuis le départ');assert.match(aw[0].who,/Tom/);assert(aw.some(a=>a.title==='Main la plus juste'&&a.who==='Léa'))
+})
+test('Titres : l’essentiel en grand, sans accorder les prénoms',()=>{
+ const {headline}=require('../app/Headline.tsx')
+ assert.deepEqual(headline('On exécute Éloi.'),{big:'Éloi',under:'Mort par exécution',dead:true})
+ assert.equal(headline('La nuit a emporté Basile et Lou.').big,'Basile et Lou');assert.equal(headline('La nuit n’a emporté personne.').rest,'')
+ assert.deepEqual(headline('Zoé nomme Max. La défense a la parole.'),{over:'Zoé accuse',big:'Max'})
+ assert.deepEqual(headline('Le Démon est mort. Victoire du Bien !'),{big:'Victoire du Bien',under:'Le Démon est mort.'})
+ assert.equal(headline('Max : 3 voix (Léa, Tom, Zoé).').under,'Léa, Tom, Zoé')
+})

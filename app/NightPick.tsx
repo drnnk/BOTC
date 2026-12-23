@@ -31,10 +31,11 @@ export function NightPick({s,send,pending}:{s:View,send:(op:string,value:string)
   :real?'Ça ne change rien à la partie. Tout le monde touche '+count+' noms, pour que personne ne se fasse repérer.'
   :'Touche '+count+' noms. Ça ne change rien à la partie, c’est juste pour que personne ne se fasse repérer.'
  const said=(from:number,to:number)=>picked.slice(from,to).map(i=>s.roster[i].name).join(' et ')
+ const rest=picked.slice(real)
  function submit(){
   if(!act&&!skip)send('suspect',s.turn+':'+picked.join(':'))
-  else if(power!.id==='base')send('select',picked.slice(0,real).join(','))
-  else send('action',JSON.stringify({id:power!.id,targets:picked.slice(0,real),option:act?.options.length?role:'',skip}))
+  else if(power!.id==='base')send('select',picked.slice(0,real).join(',')+(rest.length?'|'+rest.join(':'):''))
+  else send('action',JSON.stringify({id:power!.id,targets:picked.slice(0,real),option:act?.options.length?role:'',skip,guess:rest}))
  }
  return <div className="picker nightPick">
  <div className="choiceHead"><strong>{title.replace(/ \?/g,'\u00a0?')}</strong><small>{hint}</small></div>

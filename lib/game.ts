@@ -3,7 +3,7 @@ const rand=(n:number)=>crypto.getRandomValues(new Uint32Array(1))[0]%n
 const pick=<T,>(a:T[])=>a[rand(a.length)]
 const mix=<T,>(a:T[])=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=rand(i+1);[b[i],b[j]]=[b[j],b[i]]}return b}
 const ids=(n:number)=>Array.from({length:n},(_,i)=>i)
-function seat(key:string,name:string,bot=false){return {place:0,extra:{} as Extra,key,name,bot,ready:bot,role:-1,shown:-1,alive:true,ghost:true,notes:[] as string[],targets:[] as number[],shot:false,virgin:false,accused:false,nominated:false,hand:false,counted:false,pass:false,rode:0,paged:'',pages:0,hunches:0,hits:0,whisper:-1,armed:'',smiled:0,smiles:[] as number[]}}
+function seat(key:string,name:string,bot=false){return {place:0,extra:{} as Extra,key,name,bot,ready:bot,role:-1,shown:-1,alive:true,ghost:true,notes:[] as string[],targets:[] as number[],shot:false,virgin:false,accused:false,nominated:false,hand:false,counted:false,pass:false,rode:0,paged:'',pages:0,hunches:0,hits:0,whisper:-1,armed:'',smiled:0,smiles:[] as number[],path:[] as {t:number,k:'n'|'j',w:number[],d:boolean,e:boolean}[]}}
 type P=ReturnType<typeof seat>
 // Une minute de plaidoirie, comptée depuis la nomination. Rien ne se déclenche à la fin.
 export const PLEA=60000
@@ -208,7 +208,7 @@ function day(g:G){
 // Bruits de couloir : avant les nominations, chacun désigne en secret son Démon. On n'en dit rien, sauf si un nom sort vraiment du lot.
 function rumor(g:G){
  const tally=g.players.map(()=>0)
- for(const x of g.players){if(x.bot)x.whisper=pick(ids(g.players.length).filter(j=>g.players[j]!==x&&g.players[j].alive));if(x.whisper>=0)tally[x.whisper]++;x.whisper=-1}
+ for(const x of g.players){if(x.bot)x.whisper=pick(ids(g.players.length).filter(j=>g.players[j]!==x&&g.players[j].alive));if(x.whisper>=0){tally[x.whisper]++;trace(g,x,'j',[x.whisper])}x.whisper=-1}
  const [first,second]=[...tally].sort((m,n)=>n-m)
  return first-second>=2?' Les bruits de couloir disent que '+g.players[tally.indexOf(first)].name+' est louche.':''
 }
@@ -319,6 +319,12 @@ function tick(g:G){
  case 'Vote':if(!g.demo)count(g)
  }
 }
+// Chaque soupçon, gardé avec la vérité du moment : le Démon peut changer de main ensuite. Sert au bilan de fin.
+function trace(g:G,x:P,k:'n'|'j',w:number[]){
+ const seen=w.map(j=>g.players[j])
+ if(x.bot||!w.length||seen.some(p=>!p||p===x)||x.path?.some(s=>s.t===g.turn&&s.k===k))return
+ (x.path??=[]).push({t:g.turn,k,w,d:seen.some(demon),e:seen.some(p=>!good(p))})
+}
 // Le soupçon de la nuit ne change rien à la partie : il sert au palmarès de fin.
 function hunch(g:G,x:P,q?:P){if(q&&q!==x&&good(x)){x.hunches=(x.hunches||0)+1;if(demon(q))x.hits=(x.hits||0)+1}}
 export function run(g:G,key:string,op:string,value:string,step:number){
@@ -346,7 +352,7 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  if(turn!==g.turn||!seen.length||seen.some(p=>!p||p===x))throw Error('Choix invalide.')
  if(x.rode!==g.turn&&!choices(g,x).length&&!(g.ext&&actions(g,x).length)){
  x.rode=g.turn
- hunch(g,x,q)
+ hunch(g,x,q);trace(g,x,'n',picks)
  }
  }
  if(g.masked&&op==='armed'&&value===scene(g))x.armed=value
@@ -391,7 +397,7 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  const eligible=choices(g,x)
  if(!value||!eligible.length||targets.length!==need(g,x)||new Set(targets).size!==targets.length||targets.some(t=>!eligible.includes(t)))throw Error('Sélection invalide. Vérifie les cibles.')
  x.targets=targets;x.pass=true;x.rode=g.turn
- if(g.masked&&guess)hunch(g,x,a[Number(guess)])
+ if(g.masked&&guess)trace(g,x,'n',guess.split(':').map(Number))
  }
  if(op==='skip'&&g.demo&&g.phase==='Nominations'&&!x.bot){g.botNoms=1;x.pass=true}
  if(op==='pass'&&['Réveil','Discussion','Nominations','Défense'].includes(g.phase))x.pass=value==='yes'
@@ -432,7 +438,7 @@ function view(g:G,x:P,notice=''){
  const end=g.phase==='Épilogue',v=g.phase==='Vote',nighttime=['Nuit','Dernier regard'].includes(g.phase)
  const visible=(p:P)=>nighttime&&g.ext?g.ext.before[a.indexOf(p)]:p.alive||nighttime&&a[g.dead]===p
  return {plea:g.phase==='Défense'&&!g.demo?Math.max(0,PLEA-Date.now()+(g.began||0)):-1,go:!!g.masked&&together(g),armed:a.filter(q=>armed(g,q)).length,slots:slots(g),names:g.masked&&nighttime&&naming(g)?roleNames(g):[],smileys:(g.smileys||[]).filter(e=>e.at>Date.now()-3000).map(e=>({n:e.n,i:e.i,wait:e.at-Date.now()})),places:g.places||0,layout:g.places&&g.phase==='Salon'?layout(g):'',actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?nightNews(g.dead>=0?[a[g.dead].name]:[]):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&botTargets(g).length>0,readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:g.ext?!g.masked&&nighttime&&g.ext.queue.indexOf(a.indexOf(x))>0:!g.masked&&nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,masked:!!g.masked,paper:!!g.paper,aboard:nighttime&&g.masked?a.filter(q=>aboard(g,q)).length:0,
- roster:a.map(q=>({hits:end?q.hits||0:0,hunches:end?q.hunches||0:0,pages:end?q.pages||0:0,smiles:end?q.smiles||[]:[],place:q.place||0,name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,abstained:v&&!g.demo&&q.pass,counted:v&&q.counted})),
+ roster:a.map(q=>({hits:end?q.hits||0:0,hunches:end?q.hunches||0:0,pages:end?q.pages||0:0,smiles:end?q.smiles||[]:[],path:end?q.path||[]:[],good:end&&good(q),place:q.place||0,name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,abstained:v&&!g.demo&&q.pass,counted:v&&q.counted})),
  me:{name:x.name,undead:!!x.extra?.hidden,role:end?x.role:x.shown,good:x.extra?.good??isGood(x.shown),alive:visible(x),notes:x.notes,ready:x.ready,pass:x.pass,hand:x.hand,ghost:x.ghost,counted:x.counted,nominated:x.nominated,shot:x.shot,rode:x.rode===g.turn,armed:armed(g,x),paged:x.paged===scene(g),pages:x.pages||0,scene:scene(g),targets:nighttime?(planned(g,x)?.targets||x.targets).map(j=>a[j].name):[]},
  choices:choices(g,x),total:a.filter(visible).length,block:a[g.block]?.name||'',high:g.high,extended:g.extended,
  next:v?a[(g.nom+1+g.cursor)%a.length].name:'',delay:v?g.next-Date.now():0,nom:a[g.nom]?.name||''}
@@ -866,7 +872,7 @@ function executeMix(g:G,p:P,value:string){
  // Le Voleur de dons joue en premier et ne touche que lui : il peut enchaîner tout de suite avec le pouvoir emprunté.
  if(shownPower(p)===55&&e.queue[0]===i&&!skip)actNight(g,p,pr,[],option,false)
  else e.plan![i]={id:pr.id,targets:skip?[]:t,option:skip?'':option,skip}
- if(!early(g,p)){p.rode=g.turn;hunch(g,p,a[data.guess])}
+ if(!early(g,p)){p.rode=g.turn;if(Array.isArray(data.guess))trace(g,p,'n',data.guess.map(Number))}
  return
  }
  if(g.phase==='Nuit'){actNight(g,p,pr,t,option,skip);p.rode=g.turn;g.step++;return}
