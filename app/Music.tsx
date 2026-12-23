@@ -8,8 +8,14 @@ let active:Music|null=null
 export const duckMusic=(on:boolean)=>active?.duck(on)
 type Lock={release:()=>Promise<void>}
 
+// Couper la musique vaut pour la table en cours, même après un rechargement. La table suivante repart en musique.
+const MUTED='hotelMusiqueCoupee'
+const mutedRoom=()=>{try{return localStorage.getItem(MUTED)}catch{return null}}
+const muteRoom=(room:string|null)=>{try{if(room)localStorage.setItem(MUTED,room);else localStorage.removeItem(MUTED)}catch{}}
+
 // moment : ce que joue la partie. null quand ce téléphone n'a pas le droit de diffuser.
-export function useMusic(moment:Moment|null){
+// auto : la table dont la musique part toute seule sur ce téléphone.
+export function useMusic(moment:Moment|null,auto=''){
  const [on,turn]=useState(false),[choice,pick]=useState<{id:Moment,during:Moment|null}|null>(null),[volume,setVolume]=useState(.8),[error,fail]=useState('')
  const lock=useRef<Lock|null>(null),mine=useRef<Music|null>(null)
  function shut(){
@@ -21,7 +27,7 @@ export function useMusic(moment:Moment|null){
  const picked=choice&&choice.during===moment?choice.id:null
  const playing=on&&moment?picked??moment:null
  useEffect(()=>{if(playing)mine.current?.play(playing).then(()=>fail(''),()=>fail('Musique impossible à charger. Vérifie ton réseau.'))},[playing])
- useEffect(()=>{if(!moment)shut()},[moment])
+ useEffect(()=>{if(!moment){shut();turn(false)}},[moment])
  useEffect(()=>{
   if(!on||!moment)return
   // L'écran doit rester allumé, sinon le téléphone coupe le son.
@@ -35,10 +41,9 @@ export function useMusic(moment:Moment|null){
  },[on,!moment])
  useEffect(()=>()=>shut(),[])
  const live=on&&!!moment
- function toggle(){
-  fail('')
-  if(live){shut();turn(false);return}
-  shut()
+ // Toujours appelé pendant un appui : sans geste, le navigateur refuse le son.
+ function start(){
+  fail('');shut()
   // iPhone : joue comme de la musique, même avec le bouton silencieux.
   const session=(navigator as Navigator & {audioSession?:{type:string}}).audioSession
   if(session)session.type='playback'
@@ -47,7 +52,23 @@ export function useMusic(moment:Moment|null){
   turn(true)
   if(moment)engine.play(picked??moment).catch(()=>fail('Musique impossible à charger. Vérifie ton réseau.'))
  }
- return {on:live,toggle,playing,picked,error,volume,pick:(id:Moment|null)=>pick(id&&{id,during:moment}),setVolume:(v:number)=>{setVolume(v);mine.current?.volume(v)}}
+ function stop(){fail('');shut();turn(false)}
+ function toggle(){
+  if(live){muteRoom(auto);stop()}else{muteRoom(null);start()}
+ }
+ const begin=useRef(start);begin.current=start
+ // Page rechargée ou partie reprise : la musique repart au premier appui, où qu'il soit.
+ useEffect(()=>{
+  if(!auto||live||!moment||mutedRoom()===auto)return
+  const wake=(e:Event)=>{
+   if(e.target instanceof Element&&e.target.closest('.musicPanel,.musicToggle'))return
+   begin.current()
+  }
+  const events=['pointerup','keydown'] as const
+  for(const name of events)window.addEventListener(name,wake,{once:true,capture:true})
+  return ()=>{for(const name of events)window.removeEventListener(name,wake,{capture:true})}
+ },[auto,live,!moment])
+ return {on:live,start,stop,toggle,playing,picked,error,volume,pick:(id:Moment|null)=>pick(id&&{id,during:moment}),setVolume:(v:number)=>{setVolume(v);mine.current?.volume(v)}}
 }
 
 export function MusicPanel({music,wide=false}:{music:ReturnType<typeof useMusic>,wide?:boolean}){

@@ -25,7 +25,7 @@ main.cover{width:min(100%,520px);max-width:520px;display:block}
 button,input,select,.guide input,.picker select{border:1px solid #cba474;border-radius:4px;background:linear-gradient(#573177,#371f5b);color:#fff3dc;box-shadow:inset 0 0 0 3px #241038,inset 0 0 0 4px #dcb48656,0 4px 10px #0e061644}
 button.dark,.targets button,.extensions .levels button,.seatTitle,.chair.occupied{background:linear-gradient(#342149,#231635);color:var(--cream)}
 button.link,.coach>button:first-child,.lab .coach>button:first-child{background:none;box-shadow:none;border:0;color:var(--cream)}
-button.checkIn,.advance button:not(.dark),button.submit,.levels button[aria-pressed=true],.extensions .levels button[aria-pressed=true],.targets button[aria-pressed=true]{background:linear-gradient(110deg,#c9945d,#ffe1a0 49%,#d19f68);color:#261335;box-shadow:inset 0 0 0 3px #dcb47d,inset 0 0 0 4px #56303c88,0 3px 10px #08031466;font-weight:bold}
+button.checkIn,button.go,.advance button:not(.dark),button.submit,.levels button[aria-pressed=true],.extensions .levels button[aria-pressed=true],.targets button[aria-pressed=true]{background:linear-gradient(110deg,#c9945d,#ffe1a0 49%,#d19f68);color:#261335;box-shadow:inset 0 0 0 3px #dcb47d,inset 0 0 0 4px #56303c88,0 3px 10px #08031466;font-weight:bold}
 .checkIn:before,.checkIn:after{content:"✧";font-size:16px;margin:0 12px}
 button:active{filter:brightness(1.24)}
 .front>.link,.pcLink{display:block;width:100%;font-size:16px;min-height:44px;margin:0;padding:10px 0;text-align:center;color:#e8c693}
@@ -284,3 +284,60 @@ main.stage:has(>.cardDock){padding-bottom:calc(60px + env(safe-area-inset-bottom
 .leaveBox p{margin:0 0 10px}
 .leaveBox div{display:flex;gap:8px}
 .leaveBox button{flex:1;margin:0;min-height:48px;padding:8px;font-size:17px}
+
+/* Salon : trois écrans courts. */
+.lobbyBar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lobbyBar>*{flex:1}.play .lobbyBar>b{align-self:center;margin:0;padding:0;line-height:44px;text-align:center;white-space:nowrap}
+.lobbyBar .backLink{text-align:left}
+.lobbyBar>span{display:flex;justify-content:flex-end;gap:2px;margin-right:-10px}
+.lobbyBar button.iconButton{display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:0;padding:0;color:#ebc88e}
+.musicToggle{position:relative}
+.musicToggle.off:after{content:'';position:absolute;inset:21px 9px auto;height:1.8px;background:currentColor;transform:rotate(-45deg)}
+.musicToggle.off{opacity:.65}
+.steps{display:flex;justify-content:center;gap:18px;list-style:none;margin:4px 0 14px;padding:0;font:500 13px/1 system-ui,sans-serif;color:#b9a3cf}
+.steps li{display:flex;align-items:center;gap:6px}
+.steps i{display:grid;place-items:center;width:22px;height:22px;border:1px solid #8d6f9f;border-radius:50%;font-style:normal;font-size:12px}
+.steps [aria-current]{color:#ffe0a2}.steps [aria-current] i{background:#f0c883;border-color:#f0c883;color:#2b1746;font-weight:700}
+.steps .done i{border-color:#cb9967;color:#ebc88e}
+main.lobby h2{margin:6px 0 8px}
+main.lobby section>p{margin:0 0 12px;font-size:16px}
+.count{margin:14px 0 18px}
+.count>span{display:block;font-size:19px;color:#ffe0a2}
+.count>div{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 4px}
+.count button{flex:none;width:58px;height:54px;min-height:0;margin:0;padding:0;font:400 30px/1 system-ui,sans-serif}
+.count output{min-width:76px;font:600 50px/1 var(--display);color:#ffe0a2;font-variant-numeric:lining-nums tabular-nums}
+.count small{font-size:14px;color:#dcc6ea}
+.extensions{border-block:0;padding:0}
+.rolePicker{text-align:center}
+.invite .qr{display:block;width:min(62vw,230px);height:auto;margin:4px auto 14px}
+.invite .roomCode{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0;padding:10px 16px}
+.invite .roomCode b{font:600 28px/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#ffe0a2}
+.invite .roomCode span{display:flex;align-items:center;gap:6px;font:500 15px/1 system-ui,sans-serif}
+.invite .roomCode .icon{width:20px;height:20px}
+.invite .link{margin:0;min-height:44px}
+.arrivals{margin:4px 0 12px;font-size:17px}
+.arrivals strong{font-size:22px;color:#ffe0a2;font-variant-numeric:lining-nums}
+.arrivals ul{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;margin:8px 0 0;padding:0}
+.arrivals li{padding:4px 11px;border:1px solid #cb996777;border-radius:99px;font-size:15px;background:#3a2359}
+main.lobby .placement{margin:0 auto 10px}
+main.lobby .waiting{margin:10px 0 4px;color:#f3dfc5}
+
+/* Le tiroir est l'ascenseur de l'hôtel : cadran d'étage, voyant, grille accordéon. */
+.liftDial{display:block;overflow:visible}
+.liftDial .plate{fill:#160d28;stroke:#cb9967;stroke-width:1.6}
+.liftDial text{font:600 9px/1 var(--display);fill:#e8c693;text-anchor:middle;dominant-baseline:central}
+.liftDial .needle{transform-origin:60px 43px}.liftDial .needle path{fill:#fff0c4}
+.liftDial .lamp{fill:#6b4a35;stroke:#cb9967;stroke-width:1.2}
+.drawerMask.open .lamp{fill:#ffe9a8;filter:drop-shadow(0 0 5px #ffd27a)}
+.cardSheet{position:relative}
+.liftGate{position:absolute;inset:calc(48px + env(safe-area-inset-top,0px)) 0 0;z-index:3;display:flex;justify-content:space-between;pointer-events:none}
+.liftGate i{width:50%;border-inline:3px solid #b98552;background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='64'%3E%3Cpath d='M0 0L38 64M38 0L0 64' stroke='%23c8925a' stroke-width='2.6' fill='none'/%3E%3Ccircle cx='19' cy='32' r='3' fill='%23f0c883'/%3E%3Ccircle r='3' fill='%23f0c883'/%3E%3Ccircle cx='38' r='3' fill='%23f0c883'/%3E%3Ccircle cy='64' r='3' fill='%23f0c883'/%3E%3Ccircle cx='38' cy='64' r='3' fill='%23f0c883'/%3E%3C/svg%3E") 0 0/38px 64px #1c1030d9}
+.liftGate i:first-child{transform-origin:0 50%}.liftGate i:last-child{transform-origin:100% 50%}
+.drawerMask.open .liftGate i{transform:scaleX(.035)}
+@media (prefers-reduced-motion:reduce){.drawerMask .liftGate{display:none}}
+button.go{font-weight:700}
+button.go:disabled{background:#2a1a44;color:#b7a2c9;box-shadow:inset 0 0 0 3px #211433,inset 0 0 0 4px #8d6f4f66}
+.oval .chair.mine b{color:inherit}
+.front .count{margin:10px 0 12px}.front .steps{margin:2px 0 12px}
+.extensions button.go{justify-content:center;text-align:center;font-size:19px;padding:14px;margin:12px 0 4px}

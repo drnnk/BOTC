@@ -544,8 +544,11 @@ test('Tiroir : un coup de pouce décide seul, même court',()=>{
  assert.equal(open(.08,0,up),true);assert.equal(open(.92,1,down),false)
  // Monté presque en haut, puis rejeté vers le bas : le dernier geste compte.
  assert.equal(open(.6,0,down),false);assert.equal(open(.4,1,up),true)
+ // Geste mou, qui ralentit avant de lâcher : relevé sur un écran tactile.
+ const soft=[[0,770],[13,756],[47,742],[98,728],[133,714],[167,700],[197,700]].map(([t,y])=>({t,y}))
+ assert.equal(open(.09,0,flickSpeed(soft,197)),true)
  // Doigt arrêté avant de lâcher, glissé lent ou simple frôlement : pas d'élan.
- assert.equal(flickSpeed(swipe(760,700,80),300),0)
+ assert.equal(flickSpeed(swipe(760,700,80),400),0)
  assert.equal(open(.08,0,flickSpeed(swipe(760,700,600),600)),false)
  assert.equal(flickSpeed(swipe(760,750,10),10),0)
 })
@@ -753,4 +756,25 @@ test('Prénom : douze lettres au plus, aucun symbole',()=>{
  run(g,id(1),'join','Jean-Pierre',0)
  for(const bad of ['Jean-Christophe','😀','','<b>x</b>','jean-pierre'])assert.throws(()=>run(g,id(2),'join',bad,0),/Prénom invalide/)
  run(g,id(2),'join','Maximilienne',0);assert.equal(g.players.length,2)
+})
+
+test('Ascenseur : l’aiguille va du rez-de-chaussée au dernier étage, au même rythme que la cabine',()=>{
+ const {drawerRise,drawerFall,needleFrames,liftAngle}=require('../app/HoldCard.tsx')
+ const deg=f=>Number(f.transform.match(/-?[\d.]+/)[0])
+ for(const {frames} of [drawerRise(752),drawerFall(0,752,46)]){
+  const n=needleFrames(frames,752)
+  assert.deepEqual(n.map(f=>[f.offset,f.easing]),frames.map(f=>[f.offset,f.easing]))
+  assert(n.every(f=>deg(f)>=liftAngle(0)-.01&&deg(f)<=liftAngle(1)+.01))
+ }
+ assert.equal(deg(needleFrames(drawerRise(752).frames,752).at(-1)),liftAngle(1))
+ assert.equal(deg(needleFrames(drawerFall(0,752,46).frames,752).at(-1)),liftAngle(0))
+})
+test('Salon : dit simplement ce qui manque, sans accord de genre',()=>{
+ const {waitingFor:w}=require('../app/Lobby.tsx')
+ const p=(name,place,ready=false)=>({name,place,ready})
+ assert.equal(w([p('Dav',0)],7,'Dav'),'Touche ta place sur la table.')
+ assert.equal(w([p('Dav',1)],7,'Dav'),'Il manque encore 6 personnes.')
+ assert.equal(w([p('Dav',1),p('Lou',0),p('Noé',0)],3,'Dav'),'On attend que Lou et Noé choisissent une place.')
+ assert.equal(w([p('Dav',1),p('Lou',2)],2,'Dav'),'')
+ assert.equal(w([p('Dav',1,true),p('Lou',2)],2,'Dav'),'On attend Lou.')
 })

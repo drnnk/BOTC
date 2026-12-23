@@ -9,7 +9,7 @@ function seatAngle(size:number,height:number,i:number){
  return arc.findIndex(a=>a>=arc[360]*i/size)*Math.PI/180
 }
 type Person={name:string,place:number,ready:boolean}
-export function Seating({people,name,size,busy,choose}:{people:Person[],name:string,size:number,busy:boolean,choose:(n:number)=>void}){
+export function Seating({people,name,size,busy,choose,slim=false}:{slim?:boolean,people:Person[],name:string,size:number,busy:boolean,choose:(n:number)=>void}){
  const seats=Array.from({length:size},(_,i)=>people.find(p=>p.place===i+1))
  const mine=seats.findIndex(p=>p?.name===name)
  const count=seats.filter(Boolean).length
@@ -17,8 +17,8 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
  const height=Math.max(350,size*36)
  const y=(height-58)/2
  return <div className="placement">
- <h3>Le grand salon</h3>
- <p>Choisissez un repère pour la place 1. Touchez votre place dans le sens des aiguilles d’une montre.</p>
+ {!slim&&<><h3>Le grand salon</h3>
+ <p>Choisissez un repère pour la place 1. Touchez votre place dans le sens des aiguilles d’une montre.</p></>}
  <div className="oval" style={{aspectRatio:'320 / '+height}}>
  <div className="felt"><span>↻</span>
  <strong>{mine<0?'Ta place ?':'Place '+(mine+1)}</strong>
@@ -35,9 +35,9 @@ export function Seating({people,name,size,busy,choose}:{people:Person[],name:str
  })}
  </div>
  {mine>=0&&<button className="link" disabled={busy} onClick={()=>choose(0)}>Libérer ma place</button>}
- <div className="rosterPlaces">{seats.map((p,i)=><div key={i} className="seat"><span>{i+1} · {p?.name||'Libre'}{i===mine?' (toi)':''}</span><span>{p?.ready?'OK ✓':''}</span></div>)}</div>
+ {!slim&&<><div className="rosterPlaces">{seats.map((p,i)=><div key={i} className="seat"><span>{i+1} · {p?.name||'Libre'}{i===mine?' (toi)':''}</span><span>{p?.ready?'OK ✓':''}</span></div>)}</div>
  {count<people.length&&<p>À placer · {people.filter(p=>!p.place).map(p=>p.name).join(', ')}</p>}
- <small>Si le placement change, chacun devra confirmer à nouveau.</small>
+ <small>Si le placement change, chacun devra confirmer à nouveau.</small></>}
  </div>
 }
 

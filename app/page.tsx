@@ -9,6 +9,7 @@ import {VoteMap} from './VoteMap'
 import {MusicPanel,useMusic,duckMusic} from './Music'
 import {momentOf} from '../lib/music'
 import {Icon} from './Icon'
+import {Arrivals,Count,LobbyBar,Steps,waitingFor,type Stop} from './Lobby'
 import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
 import {testTable,localViews,localMove,run} from '../lib/game'
 type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
@@ -23,14 +24,14 @@ function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:st
  <button disabled={pending||targets.length!==q.count||!!q.options.length&&!option} onClick={()=>submit()}>Confirmer</button>
  {q.optional&&<button className="dark" disabled={pending} onClick={()=>submit(true)}>Passer</button>}</div>
 }
-function Extensions({mask,change,busy}:{mask:number,change?:(v:number)=>void,busy:boolean}){
+function Extensions({mask,change,busy,children}:{children?:React.ReactNode,mask:number,change?:(v:number)=>void,busy:boolean}){
  const bits=roleBits(mask),selected=presetIndex(mask)
  return <div className="extensions">
- <div className="orn">Niveau de la partie</div>
  <div className="levels">{presets.map((preset,i)=><button type="button" className="dark" key={i} disabled={busy||!change} aria-pressed={i===selected} onClick={()=>change?.(preset.mask)}>{levels[i]}<small>{available(preset.mask).length} rôles</small></button>)}</div>
  <p className="presetInfo">{presets[selected]?.description||'Sélection personnalisée · '+available(mask).length+' rôles possibles.'}</p>
+ {children}
+ <details className="tableRules rolePicker"><summary>Choisir les rôles un par un</summary>
  <small>Estimations de l’appli · Joueur = difficulté du pouvoir. Table = difficulté pour comprendre ses effets.</small>
- <div className="orn">Extensions</div>
  {selected===0&&<small>Ajouter un rôle remplace le tirage débutant par un tirage personnalisé.</small>}
  <small>22 rôles de base · {available(mask).length-22} ajoutés</small>
  {editions.map(e=>{
@@ -47,7 +48,7 @@ function Extensions({mask,change,busy}:{mask:number,change?:(v:number)=>void,bus
  </label>)}
  </details>
  })}
- <small>{change?'Ouvre une extension pour choisir les rôles.':'Choix du créateur de la table'}</small>
+ </details>
  </div>
 }
 function Rules({mask}:{mask:number}){return <><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
@@ -105,16 +106,18 @@ export default function Page(){
 }
 function Player({panel}:{panel?:Panel}){
  const [mask,configure]=useState(4)
- const [remote,set]=useState<View|null>(null),[name,N]=useState(''),[code,C]=useState(''),[mode,M]=useState(''),[error,E]=useState(''),[open,O]=useState(false),[voice,V]=useState(false),[now,T]=useState(0),[copied,F]=useState(false)
+ const [remote,set]=useState<View|null>(null),[name,N]=useState(''),[code,C]=useState(''),[mode,M]=useState(''),[error,E]=useState(''),[open,O]=useState(false),[voice,V]=useState(false),[now,T]=useState(0),[copied,F]=useState<''|'code'|'lien'>('')
  const s=panel?.view??remote
  const [drawer,D]=useState(false),[readStep,readAt]=useState(-1)
  // The table opens for the current phase only, then tucks back into the bar.
  const [tableStep,spread]=useState(-1)
  const [mounted,mount]=useState(false),generation=useRef(0)
- const [chosen,select]=useState<number[]>([]),[intent,I]=useState(''),[pending,P]=useState(false),[fallback,link]=useState(false)
+ const [chosen,select]=useState<number[]>([]),[intent,I]=useState(''),[pending,P]=useState(false),[fallback,link]=useState('')
  const sending=useRef(false)
  // Table quittée des yeux en pleine partie : la place reste réservée, l'accueil propose d'y revenir.
  const [resume,keep]=useState(''),[leaving,ask]=useState(false)
+ const [stop,go]=useState<Stop>('reglages'),[places,seats]=useState(7)
+ const move=(to:Stop)=>{go(to);D(false);ask(false);resetScroll()}
  function clear(){I('');select([])}
  const busy=useRef(false),until=useRef(0),last=useRef(0),talk=useRef(false)
  const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]),[speaker,setSpeaker]=useState(''),[rate,setRate]=useState(.96)
@@ -129,7 +132,9 @@ function Player({panel}:{panel?:Panel}){
   return ()=>{synth.removeEventListener('voiceschanged',refresh);synth.cancel()}
  },[!!panel])
  // Seul le créateur de la table diffuse la musique.
- const music=useMusic(!panel&&s?.host?momentOf(s.phase,s.news.at(-1)):null)
+ // Elle part seule chez qui a ouvert la table, pas chez qui en hérite en cours de route.
+ const [opener,opened]=useState('')
+ const music=useMusic(!panel&&s?.host?momentOf(s.phase,s.news.at(-1)):null,s&&opener===s.room?opener:'')
  const narrator=voices.find(v=>v.voiceURI===speaker)||voices[0]
  function speak(t:string,preview=false){
   if(!t||(!preview&&!talk.current)||!narrator)return
@@ -151,7 +156,7 @@ function Player({panel}:{panel?:Panel}){
  busy.current=true
  try{
  let key=localStorage.botcKey||(localStorage.botcKey=crypto.randomUUID())
- const r=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,value,step:s?.step||0,room,demo,mask}),signal:AbortSignal.timeout(9000)})
+ const r=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,value,step:s?.step||0,room,demo,mask,places}),signal:AbortSignal.timeout(9000)})
  const x=await r.json() as View & {error?:string,left?:boolean}
  if(requestGeneration!==generation.current)return
  if(x.error){
@@ -168,12 +173,13 @@ function Player({panel}:{panel?:Panel}){
  if(!s&&op==='join')window.history.replaceState(null,'','/')
  if(op)E(x.notice||'');else if(error.startsWith('Place introuvable')||error.startsWith('Table introuvable'))E('');else if(x.step!==s?.step||error.startsWith('Connexion'))E('');localStorage.botcRoom=x.room
  if(x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();O(false);if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);resetScroll()}};if(x.step!==s?.step||x.room!==s?.room)resetScroll();if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
+ if(!s){opened(x.host?x.room:'');go(x.host&&!x.roster.find(q=>q.name===x.me.name)?.place?'invitation':'place')}
  until.current=Date.now()+x.remaining;T(Date.now());set(x);forget()
  }catch{E('Connexion interrompue. Vérifie ton réseau.')}finally{busy.current=false;if(op){sending.current=false;P(false)}}
  }
  function forget(){localStorage.removeItem('botcLast');keep('')}
  function pause(){const room=s!.room;home();localStorage.botcLast=room;keep(room)}
- function home(){ask(false);generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(null,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F(false);link(false);O(false);V(false);resetScroll()}
+ function home(){ask(false);generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(null,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F('');link('');O(false);V(false);resetScroll()}
  useEffect(()=>{if(panel)return;mount(true);const c=new URLSearchParams(location.search).get('table')?.toUpperCase()
  if(c){C(c);M('join')}
  keep(localStorage.botcLast||'')
@@ -188,14 +194,15 @@ function Player({panel}:{panel?:Panel}){
  const err=<>{error&&<p onClick={()=>E('')} role="alert">{error}</p>}{pending&&<div className="pending" role="status">Enregistrement…</div>}</>
  if(!s||!p)return <main className="cover"><div className="front">
  <Palace compact={!!mode}/>
- {mounted&&<Guide key={mode} mode={mode}/>}
+ {mounted&&mode!=='create'&&<Guide key={mode} mode={mode}/>}
  {!mounted?<p>Ouverture du salon…</p>:!mode?<><p className="sub">Séance de spiritisme · 5 à 15 joueurs</p>
  {resume&&<button disabled={pending} onClick={()=>send('','',resume)}>Reprendre la partie</button>}
- <button className="checkIn" onClick={()=>M('create')}>Ouvrir une séance</button><button className="dark" onClick={()=>M('join')}>Rejoindre une séance</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a><details className="tableRules"><summary>Personnaliser le tirage · {available(mask).length} rôles</summary><Extensions mask={mask} change={configure} busy={pending}/></details></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
- {mode==='create'&&<Extensions mask={mask} change={configure} busy={pending}/>}
+ <button className="checkIn" onClick={()=>M('create')}>Ouvrir une séance</button><button className="dark" onClick={()=>M('join')}>Rejoindre une séance</button><button className="link" onClick={()=>{music.start();send('join','Moi','',true)}}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a></>:<form onSubmit={e=>{e.preventDefault();if(mode==='create')music.start();else music.stop();send('join',name,mode==='join'?code:'')}}>
+ {mode==='create'&&<Steps now="reglages"/>}
  <input required placeholder="Ton prénom" aria-label="Ton prénom" maxLength={12} value={name} onChange={e=>N(e.target.value)}/>
  {mode==='join'&&<input required aria-label="Code de la table" placeholder="Code de la table" maxLength={7} value={code} onChange={e=>C(e.target.value.trim().toUpperCase())}/>}
- <button>{mode==='join'?'Rejoindre la table':'Créer la table'}</button><button type="button" className="link" onClick={()=>{M('');E('')}}>Retour</button></form>}
+ {mode==='create'&&<><Count value={places} change={seats}/><Extensions mask={mask} change={configure} busy={pending}><button className="go" disabled={pending}>Créer la table</button></Extensions></>}
+ {mode==='join'&&<button className="go" disabled={pending}>Rejoindre la table</button>}<button type="button" className="link" onClick={()=>{M('');E('')}}>Retour</button></form>}
  {err}<Install/><Rules mask={mask}/></div></main>
  const n=s.phase==='Nuit',v=s.phase==='Vote',nom=s.phase==='Nominations',talking=s.phase==='Discussion',def=s.phase==='Défense'
  const buttons=(op:string,valid:(i:number)=>boolean)=>{
@@ -235,25 +242,50 @@ function Player({panel}:{panel?:Panel}){
  const voiceOptions=<details className="voiceOptions"><summary>Voix du narrateur</summary>{narrator?<><label>Voix française<select value={narrator.voiceURI} onChange={e=>{speechSynthesis.cancel();setSpeaker(e.target.value);localStorage.setItem('hotelVoice',e.target.value)}}>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label>
  <label>Débit · {Math.round(rate*100)} %<input type="range" min=".75" max="1.25" step=".01" value={rate} onChange={e=>{setRate(+e.target.value);localStorage.setItem('hotelRate',e.target.value)}}/></label>
  <button className="dark" onClick={()=>speak('Minuit. Les portes du Mystique sont scellées. Esprits de cet hôtel, êtes-vous là ?',true)}>Écouter un extrait</button></>:<p>Aucune voix française disponible sur cet appareil.</p>}</details>
- const musicBox=!panel&&s.host&&<details className="musicBox" open={lobby||music.on||undefined}><summary>Musique de la séance</summary><MusicPanel music={music}/></details>
+ const musicBox=!panel&&s.host&&<details className="musicBox" open={music.on||undefined}><summary>Musique de la séance</summary><MusicPanel music={music}/></details>
  const circle=<><h3>Grand salon</h3>{s.roster.map(row)}</>
+ async function copy(what:'code'|'lien',text:string){try{await navigator.clipboard.writeText(text);link('');F(what);setTimeout(()=>F(c=>c===what?'':c),2500)}catch{link(text)}}
  // Seul à table, on sort directement. À plusieurs, un geste malheureux ne doit pas coûter la place.
  const exit=()=>s.demo||s.total<2?send('leave'):(ask(true),resetScroll())
  const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?exit():home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
- if(lobby)return <main className="play"><header>{!panel&&<button className="link backLink" disabled={pending} onClick={exit}>‹ Retour</button>}<b>{available(s.mask).length>22?'Partie mixte':hotel}</b>{!panel&&voiceButton}</header>
- {leaving&&<div className="leaveBox" role="alertdialog" aria-label="Quitter la table"><p>Quitter la table ? Ta place sera libérée.</p><div><button className="dark" disabled={pending} onClick={()=>ask(false)}>Rester</button><button disabled={pending} onClick={()=>send('leave')}>Quitter</button></div></div>}
- {!panel&&voiceOptions}{musicBox}{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
- <Guide state={s} pc={!!panel}/>
- {!panel&&<RoleGuide mask={s.mask}/>}
- {!panel&&<Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>}
- {s.host&&!s.demo&&s.roster.some(q=>q.ready)&&<small>Changer le niveau ou les rôles annule les confirmations de présence.</small>}
- {!s.demo&&!panel&&<><QR url={url}/><button className="link" onClick={async()=>{try{await navigator.clipboard.writeText(url);F(true)}catch{link(true)}}}>{copied?'Lien copié ✓':'Copier le lien d’invitation'}</button>{fallback&&<input readOnly value={url} onFocus={e=>e.target.select()}/>}<Install/></>}
- {s.places>0?<>{s.host&&!panel&&<label>Places à table<select disabled={pending} value={s.places} onChange={e=>send('capacity',e.target.value)}>{Array.from({length:11},(_,i)=>i+5).filter(i=>i>=s.total).map(i=><option key={i}>{i}</option>)}</select></label>}
- <Seating name={p.name} people={s.roster} size={s.places} busy={pending} choose={n=>send('place',String(n))}/></>:<p>{s.demo?'Les six autres joueurs sont simulés.':'Rejoignez dans le sens horaire. Attendez que tout le groupe soit inscrit avant de vous déclarer prêts.'}</p>}
- {s.total<5&&<p>Minimum 5 joueurs.</p>}
+ const setPlace=(n:number)=>send('place',String(n))
+ // Test PC : une colonne par joueur, tout sur le même écran.
+ if(lobby&&panel)return <main className="play">{err}<section><h2>{p.name}</h2>
+ <Guide state={s} pc/>
+ <Seating name={p.name} people={s.roster} size={s.places} busy={pending} choose={setPlace}/>
  <TravellerSheet size={s.places||Math.max(5,s.total)}/>
- {s.demo&&<label>Rôle à tester<select value={s.practice} disabled={pending} onChange={e=>send('practice',e.target.value)}><option value="-1">Au hasard</option>{roles.map((r,i)=>available(s.mask).includes(i)&&<option key={i} value={i}>{r} · {levelName(i)}</option>)}</select></label>}
- <button disabled={pending||s.total<5||!!s.places&&(s.total!==s.places||s.roster.some(q=>!q.place))} onClick={()=>send('ready',s.layout)}>{p.ready?'C’est noté ✓ · Annuler':'C’est bon pour moi'}</button>{!s.places&&circle}<Rules mask={s.mask}/>{quit}</section></main>
+ <button disabled={pending||s.total!==s.places||s.roster.some(q=>!q.place)} onClick={()=>send('ready',s.layout)}>{p.ready?'C’est noté ✓ · Annuler':'C’est bon pour moi'}</button><Rules mask={s.mask}/></section></main>
+ if(lobby){
+ const at:Stop=s.host||stop==='invitation'?stop:'place'
+ const back=()=>s.demo?exit():at==='place'&&s.host?move('invitation'):at==='place'?exit():at==='invitation'&&s.host?move('reglages'):at==='invitation'?move('place'):exit()
+ const wait=waitingFor(s.roster,s.places,p.name)
+ const levelChoice=(action:React.ReactNode)=><Extensions mask={s.mask} busy={pending} change={s.host?v=>send('extensions',String(v)):undefined}>{action}</Extensions>
+ return <main className="play lobby">
+ <LobbyBar title={hotel} back={back} busy={pending} music={s.host&&<button type="button" className={'link iconButton musicToggle'+(music.on?'':' off')} aria-pressed={music.on} aria-label={music.on?'Couper la musique':'Lancer la musique'} onClick={music.toggle}><Icon name="music"/></button>} menu={<button type="button" className="link iconButton" aria-expanded={drawer} aria-label={drawer?'Fermer le menu':'Menu'} onClick={()=>{D(!drawer);resetScroll()}}><Icon name={drawer?'close':'menu'}/></button>}/>
+ {leaving&&<div className="leaveBox" role="alertdialog" aria-label="Quitter la table"><p>Quitter la table ? Ta place sera libérée.</p><div><button className="dark" disabled={pending} onClick={()=>ask(false)}>Rester</button><button disabled={pending} onClick={()=>send('leave')}>Quitter</button></div></div>}
+ {err}
+ {drawer?<section className="drawer"><RoleGuide mask={s.mask}/><Install/><Guide state={s}/><TravellerSheet size={s.places||Math.max(5,s.total)}/>{musicBox}{voiceButton}{voiceOptions}<Rules mask={s.mask}/>{quit}</section>
+ :s.demo?<section><h2>Partie d’essai</h2><p>Les six autres joueurs sont simulés.</p>{levelChoice(<><label>Rôle à tester<select value={s.practice} disabled={pending} onChange={e=>send('practice',e.target.value)}><option value="-1">Au hasard</option>{roles.map((r,i)=>available(s.mask).includes(i)&&<option key={i} value={i}>{r} · {levelName(i)}</option>)}</select></label>
+ <button className="go" disabled={pending} onClick={()=>send('ready',s.layout)}>Commencer</button></>)}</section>
+ :at==='reglages'?<><Steps now={at}/><section><h2>Réglages de la table</h2>
+ <Count value={s.places} min={s.total} busy={pending} change={n=>send('capacity',String(n))}/>{levelChoice(<>{s.roster.some(q=>q.ready)&&<small>Un changement annule les confirmations déjà données.</small>}
+ <button className="go" disabled={pending} onClick={()=>move('invitation')}>Continuer</button></>)}</section></>
+ :at==='invitation'?<>{s.host&&<Steps now={at}/>}<section className="invite"><h2>Invite ta table</h2><p>Chacun scanne avec l’appareil photo, ou entre le code.</p>
+ <QR url={url}/>
+ <button className="roomCode" aria-label={'Copier le code '+s.room.split('').join(' ')} onClick={()=>copy('code',s.room)}><b>{s.room}</b><span>{copied==='code'?'Copié ✓':<><Icon name="copy"/>Copier</>}</span></button>
+ <button className="link" onClick={()=>copy('lien',url)}>{copied==='lien'?'Lien copié ✓':'Copier le lien d’invitation'}</button>
+ {fallback&&<input readOnly aria-label="À copier à la main" value={fallback} onFocus={e=>e.target.select()}/>}
+ <Arrivals people={s.roster} size={s.places}/>
+ {s.host&&music.on&&<small>La musique sort de ce téléphone. Relie-le à l’enceinte et garde l’écran allumé.</small>}
+ <button className="go" onClick={()=>move('place')}>{s.roster.find(q=>q.name===p.name)?.place?'Revenir à ma place':'Choisir ma place'}</button></section></>
+ :<>{s.host&&<Steps now={at}/>}<section><h2>Ta place à table</h2><p>Mettez-vous d’accord sur la place 1, puis comptez dans le sens des aiguilles d’une montre.</p>
+ <Seating slim name={p.name} people={s.roster} size={s.places} busy={pending} choose={setPlace}/>
+ <button className={p.ready?'dark':'go'} disabled={pending||s.total<5||s.total!==s.places||s.roster.some(q=>!q.place)} onClick={()=>send('ready',s.layout)}>{p.ready?'C’est noté ✓ · Annuler':'C’est bon pour moi'}</button>
+ {wait&&<p className="waiting" role="status">{wait}</p>}
+ {s.host&&s.total>=5&&s.total<s.places&&<button className="dark" disabled={pending} onClick={()=>send('capacity',String(s.total))}>Jouer à {s.total}</button>}
+ {!s.host&&<button className="link" onClick={()=>move('invitation')}>Inviter quelqu’un</button>}</section></>}
+ </main>
+ }
  const dayNote=s.news.at(-1)||'',table=tableStep===s.step
  const title=talking?'Jour '+s.turn:dawn?'Réveil '+s.turn:n?'Nuit '+s.turn:s.phase
  return <main className={'stage '+(talking?'sun':'moon')} key={s.step}>

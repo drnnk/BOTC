@@ -2,7 +2,7 @@ import {env} from 'cloudflare:workers'
 import {game,run} from '../../../lib/game'
 export async function POST(req:Request){
  try{
- const {key,op,value,step,room,demo,mask}=await req.json() as {key:string,op:string,value:string,step:number,room:string,demo:boolean,mask?:number}
+ const {key,op,value,step,room,demo,mask,places}=await req.json() as {key:string,op:string,value:string,step:number,room:string,demo:boolean,mask?:number,places?:number}
  if(!/^[a-f0-9-]{36}$/.test(key)||typeof key!=='string'||typeof value!=='string')throw Error('Session invalide.')
  const db=env.DB!
  if(!room&&op==='join'){
@@ -10,7 +10,7 @@ export async function POST(req:Request){
  await db.prepare('CREATE TABLE IF NOT EXISTS rooms (code text PRIMARY KEY NOT NULL, body text NOT NULL, rev integer NOT NULL, expires integer NOT NULL)').run()
  await db.prepare("DELETE FROM rooms WHERE expires < ? AND json_valid(body) AND (json_extract(body,'$.phase')='Épilogue' OR json_array_length(body,'$.players')=0)").bind(Date.now()).run()
  const code=crypto.randomUUID().slice(0,7).toUpperCase()
- const g=game(demo===true,mask,demo===true?0:5)
+ const g=game(demo===true,mask,demo===true?0:Number.isInteger(places)&&places!>=5&&places!<=15?places:5)
  const data=run(g,key,op,value,step)
  await db.prepare('INSERT INTO rooms VALUES(?,?,0,?)').bind(code,JSON.stringify(g),Number.MAX_SAFE_INTEGER).run()
  return Response.json({...data,room:code})

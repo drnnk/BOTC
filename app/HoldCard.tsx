@@ -36,16 +36,24 @@ export function PrivateChoices({children,close}:{children:ReactNode,close:()=>vo
 export function drawerPosition(start:number,delta:number,travel:number){
  return Math.max(0,Math.min(1,start+delta/Math.max(1,travel)))
 }
-// Speed of the finger just before release, in px per ms, upwards positive. A finger that stops first has none.
+// Speed of the finger at release, in px per ms, upwards positive.
+const flick=.25
 export function flickSpeed(samples:{t:number,y:number}[],now:number){
  const recent=samples.filter(p=>now-p.t<=100)
- if(recent.length<2)return 0
- const first=recent[0],last=recent[recent.length-1]
  // Under 16 px it is a touch or a trembling finger, not a flick.
- return Math.abs(first.y-last.y)<16?0:(first.y-last.y)/Math.max(8,now-first.t)
+ if(recent.length>1){
+  const first=recent[0],last=recent[recent.length-1],moved=first.y-last.y
+  const speed=moved/Math.max(8,now-first.t)
+  if(Math.abs(moved)>=16&&Math.abs(speed)>=flick)return speed
+ }
+ // A soft swipe slows down before the finger leaves. Short and clear, it still counts.
+ const first=samples[0],last=samples[samples.length-1]
+ if(!first||now-first.t>300)return 0
+ const moved=first.y-last.y
+ return Math.abs(moved)<30?0:Math.sign(moved)*Math.max(flick,Math.abs(moved)/Math.max(8,now-first.t))
 }
 // The last flick decides alone, however short and wherever the drawer is. Without momentum, a third of the way is enough, both ways.
-export const isFlick=(speed:number)=>Math.abs(speed)>=.35
+export const isFlick=(speed:number)=>Math.abs(speed)>=flick
 export function drawerOpens(position:number,start=0,speed=0){
  if(isFlick(speed))return speed>0
  return start<.5?position>1/3:position>2/3
@@ -70,6 +78,17 @@ function timeline(from:number,steps:Step[]){
  frames.push({transform:'translateY('+y.toFixed(1)+'px)',opacity,offset:1})
  return {frames,duration}
 }
+
+// The drawer is a hotel lift. Its dial follows the exact motion of the cabin, bounces included.
+export const liftAngle=(progress:number)=>-78+156*Math.max(0,Math.min(1,progress))
+export const needleFrames=(frames:Keyframe[],travel:number)=>frames.map(({offset,easing,transform})=>({offset,easing,
+ transform:'rotate('+liftAngle(1-Number(String(transform).match(/-?[\d.]+/)![0])/Math.max(1,travel)).toFixed(2)+'deg)'}))
+const floors=['R','1','2','3','4','★']
+const Dial=({needle}:{needle:React.Ref<SVGGElement>})=><svg className="liftDial" viewBox="0 0 120 46" width="120" height="46" aria-hidden="true">
+<path d="M6 44A54 42 0 0 1 114 44Z" className="plate"/>
+{floors.map((f,i)=>{const t=(liftAngle(i/5)-90)*Math.PI/180;return <text key={f} x={(60+44*Math.cos(t)).toFixed(1)} y={(43+33*Math.sin(t)).toFixed(1)}>{f}</text>})}
+<g ref={needle} className="needle"><path d="M58.4 43L60 18L61.6 43Z"/></g><circle cx="60" cy="43" r="4.5" className="lamp"/>
+</svg>
 
 // These two curves are exact parabolas: constant gravity, straight along the fall.
 const falling='cubic-bezier(.3333,0,.6667,.3333)',rising='cubic-bezier(.3333,.6667,.6667,1)'
@@ -110,7 +129,17 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
  const [state,setState]=useState<'closed'|'dragging'|'open'|'closing'>('closed')
  const callbacks=useRef({onRead,onChoose})
  callbacks.current={onRead,onChoose}
- const motion=useRef<Animation|null>(null)
+ const motion=useRef<Animation|null>(null),needle=useRef<SVGGElement>(null)
+ // The folding gate: shut while the cabin travels, open once it has arrived.
+ const gate=useRef<HTMLDivElement>(null),folded=useRef(false)
+ function slide(open:boolean,delay=0){
+  if(folded.current===open)return
+  folded.current=open
+  const shut='scaleX(1)',fold='scaleX(.035)'
+  for(const side of gate.current?.children??[])side.animate([{transform:open?shut:fold},{transform:open?fold:shut}],
+   {duration:open?440:160,delay,fill:'backwards',easing:open?'cubic-bezier(.45,.05,.25,1)':'ease-in'})
+  if(open)sheet.current?.querySelector('.lamp')?.animate([{fill:'#6b4a35'},{fill:'#ffe9a8'}],{duration:120,delay:delay+160,fill:'backwards'})
+ }
  // Where the next movement starts, and whether the whole table moves together.
  const launch=useRef<{from:number|null,group:boolean,speed:number}>({from:null,group:false,speed:0})
  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
@@ -119,6 +148,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   clearTimeout(timer.current)
   drag.current=null
   progress.current=0
+  folded.current=false
   setState('closed')
  }
  function position(){
@@ -151,6 +181,8 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   if(!el)return
   // The drag writes the position directly, so React may believe it is already up to date.
   el.style.transform=offset()
+  aim()
+  if(state==='dragging')slide(false)
   if(state!=='open'&&state!=='closing')return
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(state==='closing')reset();return}
   const {from,group,speed}=launch.current
@@ -158,9 +190,12 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   const height=el.clientHeight,open=state==='open'
   const {frames,duration}=open?drawerRise(from??height,pace,speed):drawerFall(from??0,height-48,bounce,pace,-speed)
   const move=el.animate(frames,{duration,delay:group?delay:0,fill:'backwards'})
+  const swing=needle.current?.animate(needleFrames(frames,height-48),{duration,delay:group?delay:0,fill:'backwards'})
+  // It starts to fold just before the cabin stops, and shuts before it leaves.
+  slide(open,open?Math.max(0,duration+(group?delay:0)-200):0)
   if(!open)move.onfinish=reset
   motion.current=move
-  return ()=>move.cancel()
+  return ()=>{move.cancel();swing?.cancel()}
  },[state,seat])
  useEffect(()=>{
   const key=(e:KeyboardEvent)=>{if(e.code==='Escape')reset()}
@@ -188,6 +223,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
    motion.current?.cancel()
    progress.current=start
    if(sheet.current)sheet.current.style.transform=offset()
+   aim()
    drag.current={id:e.pointerId,y:e.clientY,start,travel,samples:[{t:e.timeStamp,y:e.clientY}]}
    e.currentTarget.setPointerCapture(e.pointerId)
    setState('dragging')
@@ -200,6 +236,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
    if(d.samples.length>40)d.samples.shift()
    progress.current=drawerPosition(d.start,d.y-e.clientY,d.travel)
    if(sheet.current)sheet.current.style.transform=offset()
+   aim()
   },
   onPointerUp(e:React.PointerEvent<HTMLButtonElement>){
    const d=drag.current
@@ -213,6 +250,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   onContextMenu(e:React.MouseEvent){e.preventDefault()},
   onClick(e:React.MouseEvent){if(e.detail===0)settle(state!=='open')}
  }
+ function aim(){needle.current?.setAttribute('style','transform:rotate('+liftAngle(progress.current).toFixed(2)+'deg)')}
  function offset(){
   const rest=1-progress.current
   return 'translate3d(0,calc('+rest*100+'% - '+rest*48+'px),0)'
@@ -224,7 +262,8 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
  </button>
  {state!=='closed'&&createPortal(<div className={'secretCurtain drawerMask '+state}>
  <div className="cardSheet" ref={sheet} style={{transform:offset()}}>
- <button type="button" aria-label="Glisse vers le bas pour masquer" className="sheetGrip" {...controls}><span/></button>
+ <button type="button" aria-label="Glisse vers le bas pour masquer" className="sheetGrip" {...controls}><Dial needle={needle}/></button>
+ <div className="liftGate" aria-hidden="true" ref={gate}><i/><i/></div>
  <div className="secretScroll"><aside>{children}</aside></div>
  <div className="sheetTools">
  {onChoose&&<button type="button" onClick={()=>{reset();onChoose()}}>Faire mon choix</button>}
