@@ -7,7 +7,8 @@ Conteur automatique en français pour Blood on the Clocktower. Projet non offici
 - Table multijoueur et démo solo
 - Simulation PC de 5 à 15 joueurs dans un onglet via `/?test=5`
 - Node.js 22.13+ et npm. Installation avec `npm ci`, lancement avec `npm run dev`.
-- Tests avec `npx tsx --test tests/roles.cjs`. Compilation avec `npm run build`.
+- Tests avec `npx tsx --test tests/*.cjs` (rôles, et trame graphique). Compilation avec `npm run build`.
+- Mise en page : toutes les tailles suivent la trame décrite en haut de `app/palace.css`. `tests/trame.cjs` échoue si une valeur en sort.
 - Logo : `node scripts/logo.cjs` régénère `public/favicon.svg` et les icônes de téléphone.
 
 ## Mise en ligne

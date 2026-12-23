@@ -90,6 +90,18 @@ const Dial=({needle}:{needle:React.Ref<SVGGElement>})=><svg className="liftDial"
 <g ref={needle} className="needle"><path d="M58.4 43L60 18L61.6 43Z"/></g><circle cx="60" cy="43" r="4.5" className="lamp"/>
 </svg>
 
+// The folding gate is geometry, not a picture: bars, lattice and rivets keep their thickness while the panels close up.
+// One half is 4 panels wide, drawn in px downwards. Folded, its bars stand 3 px apart along the edge of the card.
+const panels=4,pitch=80,tall=1200,bar=3
+const rows=Array.from({length:tall/pitch+panels+1},(_,i)=>(i-panels)*pitch)
+const lattice=rows.map(y=>`M0 ${y}L${panels} ${y+panels*pitch}M${panels} ${y}L0 ${y+panels*pitch}`).join('')
+const bars=Array.from({length:panels+1},(_,i)=>`M${i} 0V${tall}`).join('')
+const rivets=rows.slice(panels).flatMap(y=>Array.from({length:panels+1},(_,i)=>`M${i} ${y}h0`)).join('')
+const HalfGate=()=><svg viewBox={`0 0 ${panels} ${tall}`} height={tall} preserveAspectRatio="none"><g className="fold">
+<rect width={panels} height={tall}/><g className="mesh"><path d={lattice} className="edge"/><path d={lattice} className="brass"/></g>
+<path d={bars} className="edge"/><path d={bars} className="shine"/><path d={rivets} className="mesh rivet"/>
+</g></svg>
+
 // These two curves are exact parabolas: constant gravity, straight along the fall.
 const falling='cubic-bezier(.3333,0,.6667,.3333)',rising='cubic-bezier(.3333,.6667,.6667,1)'
 const gravity=.0063 // px per ms²
@@ -135,9 +147,15 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
  function slide(open:boolean,delay=0){
   if(folded.current===open)return
   folded.current=open
-  const shut='scaleX(1)',fold='scaleX(.035)'
-  for(const side of gate.current?.children??[])side.animate([{transform:open?shut:fold},{transform:open?fold:shut}],
-   {duration:open?440:160,delay,fill:'backwards',easing:open?'cubic-bezier(.45,.05,.25,1)':'ease-in'})
+  const box=gate.current
+  if(!box)return
+  const narrow=(2*panels*bar/Math.max(1,box.clientWidth)).toFixed(4)
+  box.style.setProperty('--fold',narrow)
+  const shut='scaleX(1)',fold='scaleX('+narrow+')'
+  const timing={duration:open?440:160,delay,fill:'backwards',easing:open?'cubic-bezier(.45,.05,.25,1)':'ease-in'} as const
+  for(const side of box.querySelectorAll('.fold'))side.animate([{transform:open?shut:fold},{transform:open?fold:shut}],timing)
+  // The lattice slips behind the bars at the very end, so that only clean lines remain.
+  for(const mesh of box.querySelectorAll('.mesh'))mesh.animate(open?[{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.8},{opacity:0}]:[{opacity:0},{opacity:1,offset:.3},{opacity:1}],{...timing,easing:'linear'})
   if(open)sheet.current?.querySelector('.lamp')?.animate([{fill:'#6b4a35'},{fill:'#ffe9a8'}],{duration:120,delay:delay+160,fill:'backwards'})
  }
  // Where the next movement starts, and whether the whole table moves together.
@@ -263,7 +281,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
  {state!=='closed'&&createPortal(<div className={'secretCurtain drawerMask '+state}>
  <div className="cardSheet" ref={sheet} style={{transform:offset()}}>
  <button type="button" aria-label="Glisse vers le bas pour masquer" className="sheetGrip" {...controls}><Dial needle={needle}/></button>
- <div className="liftGate" aria-hidden="true" ref={gate}><i/><i/></div>
+ <div className="liftGate" aria-hidden="true" ref={gate}><HalfGate/><HalfGate/></div>
  <div className="secretScroll"><aside>{children}</aside></div>
  <div className="sheetTools">
  {onChoose&&<button type="button" onClick={()=>{reset();onChoose()}}>Faire mon choix</button>}

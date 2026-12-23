@@ -96,6 +96,7 @@ export function Salon({people,name,title,nom,vote,day,open=true,close}:{people:S
  </g>})}
  </svg>
  </button>
+ {nom&&<div className="dialKey voteKey">{vote&&<span className="hand">Main levée</span>}<span className="accused">Accusé</span><span className="self">Toi</span></div>}
  <div className="dialKey"><span>En vie</span><span>Mort · 1 voix</span><span>Mort · 0 voix</span></div>
  </div>
 }

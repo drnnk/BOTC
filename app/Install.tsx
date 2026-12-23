@@ -24,6 +24,6 @@ export default function Install(){
   deferred=null;setInvite(null)
   try{await invite.prompt()}catch{toggle(true)}
  }}>↓ Installer l’appli</button>
- {help&&<p role="status">{ios?'Dans Safari, appuie sur Partager → Sur l’écran d’accueil → Ajouter. Active « Ouvrir comme app » si proposé.':/Android/.test(navigator.userAgent)?'Dans Chrome, ouvre ⋮ → Ajouter à l’écran d’accueil → Installer.':'Dans Chrome ou Edge, ouvre le menu du navigateur et cherche « Installer » ou l’icône d’installation dans la barre d’adresse.'}</p>}
+ {help&&<p role="status">{ios?'Dans Safari, appuie sur Partager → Sur l’écran d’accueil → Ajouter. Active « Ouvrir comme app » si proposé.':/Android/.test(navigator.userAgent)?'Dans Chrome, ouvre ⋮ → Ajouter à l’écran d’accueil → Installer.':'Dans Chrome ou Edge, ouvre le menu du navigateur et cherche « Installer » ou l’icône d’installation dans la barre d’adresse.'}</p>}
  </div>
 }

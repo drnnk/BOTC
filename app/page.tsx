@@ -44,7 +44,7 @@ function Extensions({mask,change,busy,children}:{children?:React.ReactNode,mask:
  {change&&<button type="button" className="dark" disabled={busy} onClick={()=>change(flag+bits-chosen.reduce((m,id)=>m+roleBit(id),0)+(all?0:group))}>{all?'Tout décocher':'Tout cocher'}</button>}
  {e.ids.map(id=><label key={id}>
  <input type="checkbox" checked={has(bits,id)} disabled={!change||busy} onChange={()=>change?.(flag+bits+(has(bits,id)?-1:1)*roleBit(id))}/>
- <span><strong>{roles[id]} · {category(id)}</strong><small>Joueur · {levelName(id)} — Table · {levels[impact[id]-1]}</small><Power i={id}/></span>
+ <span><strong>{roles[id]} · {category(id)}</strong><small>Joueur : {levelName(id)} · Table : {levels[impact[id]-1]}</small><Power i={id}/></span>
  </label>)}
  </details>
  })}
@@ -53,10 +53,10 @@ function Extensions({mask,change,busy,children}:{children?:React.ReactNode,mask:
 }
 function Rules({mask}:{mask:number}){return <><details><summary>Les {available(mask).length} personnages</summary><article>{roles.map((x,i)=>available(mask).includes(i)&&<div className="bio" key={x}><Coin i={i}/><div><strong>{x}</strong> · {category(i)} · {levelName(i)}<br/><Power i={i}/></div></div>)}</article></details>
 <details><summary>Comment jouer ?</summary><article>
-<h3>La séance de minuit</h3>Riviera, 1956. Chaque fois que vous franchissez la porte du Mystique, vous revenez dans le grand salon. Personne ne sortira tant que le Démon sera en vie. Il porte le visage de l’un de vous. Ses Adeptes couvrent ses traces. Chaque soir, la séance de spiritisme est obligatoire. À minuit, les anciens clients morts à l’hôtel répondent à vos questions à travers les cartes. Certains messages sont trompeurs.<h3>Dans l’appli</h3>Asseyez-vous en cercle. Chacun choisit sa place sur le plateau en respectant le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « C’est bon pour moi ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le menu ☰ reste accessible à chaque phase.
+<h3>La séance de minuit</h3>Riviera, 1956. Chaque fois que vous franchissez la porte du Mystique, vous revenez dans le grand salon. Personne ne sortira tant que le Démon sera en vie. Il porte le visage de l’un de vous. Ses Adeptes couvrent ses traces. Chaque soir, la séance de spiritisme est obligatoire. À minuit, les anciens clients morts à l’hôtel répondent à vos questions à travers les cartes. Certains messages sont trompeurs.<h3>Dans l’appli</h3>Asseyez-vous en cercle. Chacun choisit sa place sur le plateau en respectant le sens horaire. Une fois tout le monde inscrit, chacun appuie sur « C’est bon pour moi ». Activez la voix sur un seul téléphone si vous voulez entendre les annonces. Le menu ☰ reste accessible à chaque phase.
 <h3>Deux camps</h3>Pour libérer les invités, le Bien doit éliminer le Démon. Le Mal gagne s’il ne reste que deux joueurs vivants. Si les deux camps devaient gagner en même temps, le Bien gagne. Les pouvoirs peuvent modifier ces conditions.
 <h3>La nuit</h3>Restez silencieux. Ouvrez votre carte, faites vos choix, puis lisez les indices au réveil. La nuit attend toutes les actions avant le réveil. À partir de sept joueurs, le Mal se reconnaît et le Démon reçoit trois bluffs. Un personnage ivre ou empoisonné perd son pouvoir sans le savoir et peut recevoir de fausses informations.
-<h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre le menu ☰, puis « Tir du Briseur de sceaux ». Tout le monde doit confirmer pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.
+<h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre le menu ☰, puis « Tir du Briseur de sceaux ». Tout le monde doit confirmer pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.
 <h3>Le vote</h3>Levez ou baissez votre main à l’écran. Elle est comptée dans le sens horaire, en terminant par l’accusé. Les morts parlent et gagnent avec leur camp. Ils n’ont plus de pouvoir ni de nomination et disposent d’une seule voix pour le reste de la partie.
 <p>Il faut au moins la moitié des vivants, arrondie au supérieur. Seul le meilleur score sans égalité entraîne une exécution quand les nominations prennent fin. On peut exécuter à nouveau quelqu’un qui est déjà parmi les morts.</p>
 <h3>Cercle automatique</h3>Les arbitrages facultatifs sont programmés. En démo, les six autres sièges jouent automatiquement, sans simuler les conversations. Les cartes de tarot illustrent les personnages. Leurs titres ne changent pas les pouvoirs. </article></details></>}
@@ -227,7 +227,7 @@ function Player({panel}:{panel?:Panel}){
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} ont confirmé{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'OK ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':q.abstained?'Abstention':'—')+(q.counted?' ✓':''):q.alive?'En vie':q.ghost?'1 voix':'0 voix'}</span></div>
  const canAct=!!(s.choices.length||s.actions.length)
- const reveal=<><HoldCard key={s.step} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div>Joueur · {levelName(p.role)} — Table · {levels[impact[p.role]-1]}</div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
+ const reveal=<><HoldCard key={s.step} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div className="cardLevels"><span>Joueur : {levelName(p.role)}</span><span>Table : {levels[impact[p.role]-1]}</span></div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
  {!p.alive&&<p>{p.undead?'Le cercle te croit parmi les morts, mais tu es toujours en jeu.':'Tu as rejoint les morts.'} {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.map((z,i)=><p key={i}>{z}</p>)}
  <PrivateGuide state={s}/>
@@ -319,7 +319,7 @@ function Player({panel}:{panel?:Panel}){
  {dawn&&pass}
  </>}
  {(def||nom||v)&&<>
- <div className="score">{s.total} vivants <em>✦</em> {v?'Vote sur '+s.nom:'Jour '+s.turn}</div>
+ <div className="score"><span>{s.total} vivants</span><em>✦</em><span>{v?'Vote sur '+s.nom:'Jour '+s.turn}</span></div>
  {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).map((x,i)=><p key={i}>{x}</p>)}
   {v&&s.demo&&<>
  {p.counted||!p.alive&&!p.ghost?<><p>{p.counted?'Ton tour est déjà passé.':'Tu as déjà utilisé ta dernière voix.'}</p>
@@ -404,7 +404,7 @@ function Simulator(){
  {player&&<div className="labMusic"><MusicPanel music={music} wide/></div>}
  {config?<section className="labConfig"><button type="button" className="link backLink" onClick={()=>settings(false)}>‹ Retour à la partie</button><h2>Nouvelle partie</h2><label>Joueurs<select value={size} onChange={ev=>resize(Number(ev.target.value))}>{Array.from({length:11},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
  <Extensions mask={mask} change={configure} busy={false}/><button onClick={()=>start(true)}>Choisir les places</button><button className="dark" onClick={()=>start()}>Remplacer la partie et distribuer</button></section>:
- <><div className="labHelp">{table.phase==='Vote'?'Chaque joueur lève la main ou s’abstient. La dernière réponse clôt le vote. « Compter les voix » le clôt tout de suite.': 'Sans bots · Chaque téléphone défile séparément. « Nouvelle partie » redistribue les rôles.'}</div>
+ <><div className="labHelp">{table.phase==='Vote'?'Chaque joueur lève la main ou s’abstient. La dernière réponse clôt le vote. « Compter les voix » le clôt tout de suite.': 'Sans bots · Chaque téléphone défile séparément. « Nouvelle partie » redistribue les rôles.'}</div>
  <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{
  const active=show&&(v.choices.length>0||v.actions.some(q=>q.id==='last'||v.phase==='Nuit'))
  return <div className={'board'+(active?' active':'')} key={i}>

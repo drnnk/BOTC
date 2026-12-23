@@ -22,7 +22,7 @@ export function RoleGuide({mask,compact=false,hide}:{mask:number,compact?:boolea
  {['Médium','Profane','Adepte','Démon'].map(group=>{
  const groupIds=matches.filter(i=>category(i)===group)
  return groupIds.length>0&&<article key={group}><div className="orn">{group} · {isGood(groupIds[0])?'Bien':'Mal'}</div>
- {groupIds.map(i=><div key={i} className="bio"><Coin i={i}/><div><strong>{roles[i]}</strong><small>{cardName(i)}<br/>Joueur · {levelName(i)} — Table · {levels[impact[i]-1]}<br/>{editions.find(e=>e.ids.includes(i))?.name||'Le Grand Salon'}</small><Power i={i}/></div></div>)}</article>
+ {groupIds.map(i=><div key={i} className="bio"><Coin i={i}/><div><strong>{roles[i]}</strong><small>{cardName(i)}<br/>Joueur : {levelName(i)} · Table : {levels[impact[i]-1]}<br/>{editions.find(e=>e.ids.includes(i))?.name||'Le Grand Salon'}</small><Power i={i}/></div></div>)}</article>
  })}
  </dialog></>
 }

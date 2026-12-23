@@ -18,7 +18,7 @@ export const MOMENTS:Record<Moment,{nom:string,style:string,bars:number,level:nu
 }
 export function momentOf(phase:string,lastNews=''):Moment|null{
  if(phase==='Épilogue')return lastNews.includes('Victoire du Mal')?'mal':'bien'
- // Le « Dernier regard » est affiché comme la nuit : la musique ne doit rien trahir.
+ // Le « Dernier regard » est affiché comme la nuit : la musique ne doit rien trahir.
  return ({Salon:'salon',Nuit:'nuit','Dernier regard':'nuit',Réveil:'reveil',Discussion:'discussion',Nominations:'nominations',Défense:'nominations',Vote:'vote'} as Record<string,Moment>)[phase]??null
 }
 // Où entrer dans le morceau pour tomber sur la même note du thème que celui qui s'en va.
