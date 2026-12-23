@@ -113,6 +113,8 @@ function Player({panel}:{panel?:Panel}){
  const [mounted,mount]=useState(false),generation=useRef(0)
  const [chosen,select]=useState<number[]>([]),[intent,I]=useState(''),[pending,P]=useState(false),[fallback,link]=useState(false)
  const sending=useRef(false)
+ // Table quittée des yeux en pleine partie : la place reste réservée, l'accueil propose d'y revenir.
+ const [resume,keep]=useState(''),[leaving,ask]=useState(false)
  function clear(){I('');select([])}
  const busy=useRef(false),until=useRef(0),last=useRef(0),talk=useRef(false)
  const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]),[speaker,setSpeaker]=useState(''),[rate,setRate]=useState(.96)
@@ -156,7 +158,7 @@ function Player({panel}:{panel?:Panel}){
  if(x.error.startsWith('Place introuvable')||x.error.startsWith('Table introuvable')){
  const missing=x.error.startsWith('Place')
  const previous=s?.me.name||name
- home()
+ home();forget()
  if(missing&&room&&!s?.demo){C(room);N(previous);M('join');E('Place libérée. Vérifie ton prénom puis rejoins la table.')}
  else E(x.error)
  return
@@ -166,12 +168,15 @@ function Player({panel}:{panel?:Panel}){
  if(!s&&op==='join')window.history.replaceState(null,'','/')
  if(op)E(x.notice||'');else if(error.startsWith('Place introuvable')||error.startsWith('Table introuvable'))E('');else if(x.step!==s?.step||error.startsWith('Connexion'))E('');localStorage.botcRoom=x.room
  if(x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();O(false);if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);resetScroll()}};if(x.step!==s?.step||x.room!==s?.room)resetScroll();if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
- until.current=Date.now()+x.remaining;T(Date.now());set(x)
+ until.current=Date.now()+x.remaining;T(Date.now());set(x);forget()
  }catch{E('Connexion interrompue. Vérifie ton réseau.')}finally{busy.current=false;if(op){sending.current=false;P(false)}}
  }
- function home(){generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(null,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F(false);link(false);O(false);V(false);resetScroll()}
+ function forget(){localStorage.removeItem('botcLast');keep('')}
+ function pause(){const room=s!.room;home();localStorage.botcLast=room;keep(room)}
+ function home(){ask(false);generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(null,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F(false);link(false);O(false);V(false);resetScroll()}
  useEffect(()=>{if(panel)return;mount(true);const c=new URLSearchParams(location.search).get('table')?.toUpperCase()
  if(c){C(c);M('join')}
+ keep(localStorage.botcLast||'')
  if(localStorage.botcRoom&&(!c||c===localStorage.botcRoom))send('','',localStorage.botcRoom)
  const hide=()=>{if(document.hidden){O(false);D(false);clear()}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide)},[])
  useEffect(()=>{if(panel||!s||s.phase==='Épilogue')return;const resume=()=>{if(!document.hidden)send()}
@@ -185,6 +190,7 @@ function Player({panel}:{panel?:Panel}){
  <Palace compact={!!mode}/>
  {mounted&&<Guide key={mode} mode={mode}/>}
  {!mounted?<p>Ouverture du salon…</p>:!mode?<><p className="sub">Séance de spiritisme · 5 à 15 joueurs</p>
+ {resume&&<button disabled={pending} onClick={()=>send('','',resume)}>Reprendre la partie</button>}
  <button className="checkIn" onClick={()=>M('create')}>Ouvrir une séance</button><button className="dark" onClick={()=>M('join')}>Rejoindre une séance</button><button className="link" onClick={()=>send('join','Moi','',true)}>Essayer en solo</button><a className="pcLink" href={'?test=5&mask='+mask}>Test PC · Joueurs côte à côte</a><details className="tableRules"><summary>Personnaliser le tirage · {available(mask).length} rôles</summary><Extensions mask={mask} change={configure} busy={pending}/></details></>:<form onSubmit={e=>{e.preventDefault();send('join',name,mode==='join'?code:'')}}>
  {mode==='create'&&<Extensions mask={mask} change={configure} busy={pending}/>}
  <input required placeholder="Ton prénom" aria-label="Ton prénom" maxLength={12} value={name} onChange={e=>N(e.target.value)}/>
@@ -231,8 +237,12 @@ function Player({panel}:{panel?:Panel}){
  <button className="dark" onClick={()=>speak('Minuit. Les portes du Mystique sont scellées. Esprits de cet hôtel, êtes-vous là ?',true)}>Écouter un extrait</button></>:<p>Aucune voix française disponible sur cet appareil.</p>}</details>
  const musicBox=!panel&&s.host&&<details className="musicBox" open={lobby||music.on||undefined}><summary>Musique de la séance</summary><MusicPanel music={music}/></details>
  const circle=<><h3>Grand salon</h3>{s.roster.map(row)}</>
- const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?send('leave'):home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
- if(lobby)return <main className="play"><header><b>{available(s.mask).length>22?'Partie mixte':hotel}</b>{!panel&&voiceButton}</header>{!panel&&voiceOptions}{musicBox}{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
+ // Seul à table, on sort directement. À plusieurs, un geste malheureux ne doit pas coûter la place.
+ const exit=()=>s.demo||s.total<2?send('leave'):(ask(true),resetScroll())
+ const quit=!panel&&(end||s.demo||lobby||error)&&<button className="link" onClick={()=>lobby?exit():home()}>{end?'Nouvelle partie':'Quitter la table'}</button>
+ if(lobby)return <main className="play"><header>{!panel&&<button className="link backLink" disabled={pending} onClick={exit}>‹ Retour</button>}<b>{available(s.mask).length>22?'Partie mixte':hotel}</b>{!panel&&voiceButton}</header>
+ {leaving&&<div className="leaveBox" role="alertdialog" aria-label="Quitter la table"><p>Quitter la table ? Ta place sera libérée.</p><div><button className="dark" disabled={pending} onClick={()=>ask(false)}>Rester</button><button disabled={pending} onClick={()=>send('leave')}>Quitter</button></div></div>}
+ {!panel&&voiceOptions}{musicBox}{err}<section><h2>{panel?p.name:s.demo?'Table d’essai':'Table '+s.room}</h2>
  <Guide state={s} pc={!!panel}/>
  {!panel&&<RoleGuide mask={s.mask}/>}
  {!panel&&<Extensions mask={s.mask} busy={pending} change={s.host?(v)=>send('extensions',String(v)):undefined}/>}
@@ -262,7 +272,7 @@ function Player({panel}:{panel?:Panel}){
  {musicBox}{!panel&&voiceButton}{!panel&&voiceOptions}
  {s.votes?.length>0&&<details><summary>Historique des votes</summary><VoteMap votes={s.votes} roster={s.roster}/></details>}
  <details><summary>Journal de la séance</summary>{s.news.map((x,i)=><p key={i}>{x}</p>)}</details>
- <Rules mask={s.mask}/>{quit}</section>
+ <Rules mask={s.mask}/>{quit}{!panel&&!quit&&<button className="link" onClick={pause}>Retour à l’accueil · ta place est gardée</button>}</section>
  :<div className="phaseContent">
  <h2 className="screenTitle">{title}</h2>
  <Guide state={s} pc={!!panel}/>
