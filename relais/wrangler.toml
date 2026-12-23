@@ -1,5 +1,6 @@
 # Petit relais Cloudflare Pages : donne au jeu l'adresse gratuite mystiquehotel.pages.dev.
 # Il ne contient rien du jeu : chaque demande est transmise au Worker « le-mystique » (dossier racine).
+# Dans Cloudflare, ce projet doit avoir « relais » comme Root directory, sinon la page d'accueil répond 404.
 name = "mystiquehotel"
 pages_build_output_dir = "public"
 compatibility_date = "2026-05-15"
