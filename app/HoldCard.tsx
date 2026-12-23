@@ -36,7 +36,20 @@ export function PrivateChoices({children,close}:{children:ReactNode,close:()=>vo
 export function drawerPosition(start:number,delta:number,travel:number){
  return Math.max(0,Math.min(1,start+delta/Math.max(1,travel)))
 }
-export const drawerOpens=(position:number)=>position>0.5
+// Speed of the finger just before release, in px per ms, upwards positive. A finger that stops first has none.
+export function flickSpeed(samples:{t:number,y:number}[],now:number){
+ const recent=samples.filter(p=>now-p.t<=100)
+ if(recent.length<2)return 0
+ const first=recent[0],last=recent[recent.length-1]
+ // Under 16 px it is a touch or a trembling finger, not a flick.
+ return Math.abs(first.y-last.y)<16?0:(first.y-last.y)/Math.max(8,now-first.t)
+}
+// The last flick decides alone, however short and wherever the drawer is. Without momentum, a third of the way is enough, both ways.
+export const isFlick=(speed:number)=>Math.abs(speed)>=.35
+export function drawerOpens(position:number,start=0,speed=0){
+ if(isFlick(speed))return speed>0
+ return start<.5?position>1/3:position>2/3
+}
 
 // Each phone gets its own pace, start and hop, so that the table never moves as one block.
 export function drawerMotion(seat:number){
@@ -62,20 +75,26 @@ function timeline(from:number,steps:Step[]){
 const falling='cubic-bezier(.3333,0,.6667,.3333)',rising='cubic-bezier(.3333,.6667,.6667,1)'
 const gravity=.0063 // px per ms²
 export const hops=[1,.5,.17]
-export function drawerFall(from:number,to:number,bounce:number,pace=1){
+export function drawerFall(from:number,to:number,bounce:number,pace=1,speed=0){
  const time=(px:number)=>pace*Math.sqrt(2*Math.max(0,px)/gravity)
  const high=bounce*Math.max(.6,Math.min(1,(to-from)/300))
+ // Thrown down, the drawer keeps the speed of the finger: same gravity, still an exact parabola.
+ const drop=Math.max(0,to-from),v=Math.min(Math.max(0,speed),4)
+ const ms=v?(Math.sqrt(v*v+2*gravity*drop)-v)/gravity:time(drop)
+ const push=v&&drop?v*ms/drop:0
  return timeline(from,[
-  [to,Math.max(1,time(to-from)),falling],
+  [to,Math.max(1,ms),push?`cubic-bezier(.3333,${(push/3).toFixed(4)},.6667,${((1+push)/3).toFixed(4)})`:falling],
   ...hops.flatMap((k):Step[]=>[[to-high*k,time(high*k),rising],[to,time(high*k),falling]]),
   [to,90,'linear',0]
  ])
 }
 
 // Opening: a heavy push up to the latch, then a dry click. No bounce.
-export function drawerRise(from:number,pace=1){
+export function drawerRise(from:number,pace=1,speed=0){
  const latch=Math.min(from,14),travel=from-latch
  return timeline(from,[
+  // Flicked up, it leaves at the speed of the finger instead of starting from rest.
+  speed>0?[latch,Math.max(1,Math.max(200,Math.min(420,1.6*travel/speed))),'cubic-bezier(.25,.4,.4,.96)']:
   [latch,Math.max(1,pace*Math.min(520,140+travel*.75)),travel>400?'cubic-bezier(.5,.05,.4,.96)':'cubic-bezier(.25,.4,.4,.96)'],
   [0,55,'cubic-bezier(.7,0,1,.7)'],
   [3.5,35,'ease-out'],
@@ -86,14 +105,14 @@ export function drawerRise(from:number,pace=1){
 export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boolean,seat?:number,children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
  const trigger=useRef<HTMLButtonElement>(null)
  const sheet=useRef<HTMLDivElement>(null)
- const drag=useRef<{id:number,y:number,start:number,travel:number}|null>(null)
+ const drag=useRef<{id:number,y:number,start:number,travel:number,samples:{t:number,y:number}[]}|null>(null)
  const progress=useRef(0)
  const [state,setState]=useState<'closed'|'dragging'|'open'|'closing'>('closed')
  const callbacks=useRef({onRead,onChoose})
  callbacks.current={onRead,onChoose}
  const motion=useRef<Animation|null>(null)
  // Where the next movement starts, and whether the whole table moves together.
- const launch=useRef<{from:number|null,group:boolean}>({from:null,group:false})
+ const launch=useRef<{from:number|null,group:boolean,speed:number}>({from:null,group:false,speed:0})
  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
  function reset(){
   motion.current?.cancel()
@@ -105,8 +124,8 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
  function position(){
   return sheet.current?new DOMMatrix(getComputedStyle(sheet.current).transform).m42:null
  }
- function settle(open:boolean,group=false){
-  launch.current={from:position(),group}
+ function settle(open:boolean,group=false,speed=0){
+  launch.current={from:position(),group,speed}
   drag.current=null
   clearTimeout(timer.current)
   progress.current=open?1:0
@@ -134,10 +153,10 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
   el.style.transform=offset()
   if(state!=='open'&&state!=='closing')return
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(state==='closing')reset();return}
-  const {from,group}=launch.current
+  const {from,group,speed}=launch.current
   const {pace,delay,bounce}=drawerMotion(group?seat:0)
   const height=el.clientHeight,open=state==='open'
-  const {frames,duration}=open?drawerRise(from??height,pace):drawerFall(from??0,height-48,bounce,pace)
+  const {frames,duration}=open?drawerRise(from??height,pace,speed):drawerFall(from??0,height-48,bounce,pace,-speed)
   const move=el.animate(frames,{duration,delay:group?delay:0,fill:'backwards'})
   if(!open)move.onfinish=reset
   motion.current=move
@@ -169,7 +188,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
    motion.current?.cancel()
    progress.current=start
    if(sheet.current)sheet.current.style.transform=offset()
-   drag.current={id:e.pointerId,y:e.clientY,start,travel}
+   drag.current={id:e.pointerId,y:e.clientY,start,travel,samples:[{t:e.timeStamp,y:e.clientY}]}
    e.currentTarget.setPointerCapture(e.pointerId)
    setState('dragging')
   },
@@ -177,13 +196,17 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0}:{preview?:boo
    const d=drag.current
    if(!d||d.id!==e.pointerId)return
    if(e.pointerType==='mouse'&&!(e.buttons&1)){reset();return}
+   d.samples.push({t:e.timeStamp,y:e.clientY})
+   if(d.samples.length>40)d.samples.shift()
    progress.current=drawerPosition(d.start,d.y-e.clientY,d.travel)
    if(sheet.current)sheet.current.style.transform=offset()
   },
   onPointerUp(e:React.PointerEvent<HTMLButtonElement>){
    const d=drag.current
    if(!d||d.id!==e.pointerId)return
-   settle(drawerOpens(drawerPosition(d.start,d.y-e.clientY,d.travel)))
+   d.samples.push({t:e.timeStamp,y:e.clientY})
+   const speed=flickSpeed(d.samples,e.timeStamp)
+   settle(drawerOpens(drawerPosition(d.start,d.y-e.clientY,d.travel),d.start,speed),false,isFlick(speed)?speed:0)
   },
   onPointerCancel:reset,
   onLostPointerCapture(e:React.PointerEvent<HTMLButtonElement>){if(drag.current?.id===e.pointerId)reset()},

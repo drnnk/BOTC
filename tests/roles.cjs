@@ -531,9 +531,23 @@ test('Tiroir : suit les allers-retours et reste dans les limites',()=>{
  assert.deepEqual([0,630,160,590,990,-20].map(y=>p(0,y,800)),[0,.7875,.2,.7375,1,0])
  assert.equal(p(1,-600,800),.25)
 })
-test('Tiroir : seule la position au relâchement décide',()=>{
+test('Tiroir : sans élan, un tiers du chemin suffit dans les deux sens',()=>{
  const {drawerOpens:open}=require('../app/HoldCard.tsx')
- assert.equal(open(.499),false);assert.equal(open(.5),false);assert.equal(open(.501),true)
+ assert.equal(open(.32),false);assert.equal(open(.34),true)
+ assert.equal(open(.68,1),true);assert.equal(open(.65,1),false)
+})
+test('Tiroir : un coup de pouce décide seul, même court',()=>{
+ const {drawerOpens:open,flickSpeed}=require('../app/HoldCard.tsx')
+ const swipe=(from,to,ms)=>{const n=8;return Array.from({length:n+1},(_,i)=>({t:i*ms/n,y:from+(to-from)*i/n}))}
+ const up=flickSpeed(swipe(760,700,80),80),down=flickSpeed(swipe(60,120,80),80)
+ assert(Math.abs(up-.75)<.01&&Math.abs(down+.75)<.01)
+ assert.equal(open(.08,0,up),true);assert.equal(open(.92,1,down),false)
+ // Monté presque en haut, puis rejeté vers le bas : le dernier geste compte.
+ assert.equal(open(.6,0,down),false);assert.equal(open(.4,1,up),true)
+ // Doigt arrêté avant de lâcher, glissé lent ou simple frôlement : pas d'élan.
+ assert.equal(flickSpeed(swipe(760,700,80),300),0)
+ assert.equal(open(.08,0,flickSpeed(swipe(760,700,600),600)),false)
+ assert.equal(flickSpeed(swipe(760,750,10),10),0)
 })
 test('Même bouton et même aide publique avec ou sans action secrète',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
@@ -603,6 +617,7 @@ test('Tiroir : chute balistique droite, trois rebonds décroissants',()=>{
   // Same gravity for every hop: height / time² is constant.
   const g=[2,4,6].map((i,j)=>h[j]/((frames[i].offset-frames[i-1].offset)*duration)**2)
   assert(Math.max(...g)/Math.min(...g)<1.05)
+  const thrown=drawerFall(from,552,46,1,1.5);assert(thrown.duration<=duration&&thrown.frames.at(-1).transform==='translateY(552.0px)')
  }
 })
 test('Tiroir : clic net en haut, sans dépassement',()=>{
@@ -610,6 +625,7 @@ test('Tiroir : clic net en haut, sans dépassement',()=>{
  for(const from of [600,150,40,5,0]){
   const {frames,duration}=drawerRise(from),y=frames.map(k=>Number(k.transform.match(/-?[\d.]+/)[0]))
   assert.equal(y[0],from);assert.equal(y.at(-1),0);assert(Math.min(...y)>=0);assert(y.at(-2)<=5);assert(duration<700)
+  assert(drawerRise(from,1,1).duration<700)
  }
 })
 
