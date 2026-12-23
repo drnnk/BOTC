@@ -420,3 +420,7 @@ button.submit,
 .sun .coach {
   background: #1a1a4acc;
 }
+/* Une phrase par ligne, ici aussi. */
+.coach > button:first-child span {
+  white-space: pre-line;
+}

@@ -21,7 +21,7 @@ export function view(g: Game, x: Player, notice = '') {
   return {
     // Comptes à rebours, en millisecondes. -1 : il n’y en a pas.
     call: g.call ? Math.max(0, g.call + GATHER - Date.now()) : -1,
-    plea: ['Défense', 'Discussion'].includes(g.phase) && !g.demo ? Math.max(0, Date.now() - (g.began || Date.now())) : -1,
+    plea: ['Défense', 'Discussion'].includes(g.phase) ? Math.max(0, Date.now() - (g.began || Date.now())) : -1,
     // Ce qui rend les gestes identiques pour tous, voir masked.ts.
     go: !!g.masked && together(g),
     armed: a.filter(q => armed(g, q)).length,

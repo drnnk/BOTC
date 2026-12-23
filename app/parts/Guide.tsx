@@ -99,7 +99,13 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
       ]
     case 'Discussion':
       return [
-        p.pass ? waiting : s.call >= 0 ? 'Revenez vous asseoir, les nominations arrivent.' : 'Levez-vous, allez parler à deux ou à trois.',
+        p.pass
+          ? waiting
+          : s.demo
+            ? 'En vraie partie, vous parleriez à deux ou à trois.\nIci, passe aux nominations.'
+            : s.call >= 0
+              ? 'Revenez vous asseoir, les nominations arrivent.'
+              : 'Levez-vous, allez parler à deux ou à trois.',
         'On a le droit de quitter sa chaise, de chuchoter ou de s’isoler. Qui parle avec qui, c’est déjà un indice. À partir de sept joueurs, le Mal se connaît et peut en profiter. À cinq ou six, il doit se trouver.',
         'Lisez le bilan de la nuit. Une mort ne révèle pas le personnage. Si la nuit n’a emporté personne, une protection est une explication possible.',
         'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
@@ -125,7 +131,15 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
       ]
     case 'Défense':
       return [
-        p.pass ? waiting : p.name === s.nom ? 'C’est à toi de te défendre.' : 'Écoute la défense de ' + s.nom + '.',
+        p.pass
+          ? waiting
+          : s.demo
+            ? (p.name === s.nom
+                ? 'En vraie partie, tu te défendrais à voix haute.'
+                : 'En vraie partie, ' + s.nom + ' se défendrait à voix haute.') + '\nIci, passe au vote.'
+            : p.name === s.nom
+              ? 'C’est à toi de te défendre.'
+              : 'La parole est à ' + s.nom + '.',
         'La personne qui accuse explique ses soupçons. La personne nommée répond, donne un alibi ou conteste les indices. Elle peut mentir. Une bougie brûle chaque minute, juste pour se repérer : rien ne se passe quand elles s’éteignent, laissez-la terminer.',
         'Appuie sur « Passer au vote » quand tu as fini d’écouter. Tu n’as pas encore voté.',
         flow,

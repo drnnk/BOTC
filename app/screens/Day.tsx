@@ -154,7 +154,7 @@ export function Vote() {
           <>
             {!p.alive && <p>Il te reste une voix. Si tu t’abstiens, tu la gardes.</p>}
             <button disabled={pending} onClick={() => send('ballot', 'yes')}>
-              {p.alive ? 'Voter pour l’exécution de ' : 'Utiliser ma dernière voix contre '}
+              {p.alive ? 'Voter pour exécuter ' : 'Utiliser ma dernière voix contre '}
               {s.nom}
             </button>
             <button className="dark" disabled={pending} onClick={() => send('ballot', 'no')}>
