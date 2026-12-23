@@ -425,3 +425,24 @@ button.go:disabled{background:#2a1a44;color:#b7a2c9;box-shadow:inset 0 0 0 3px #
 .choiceHead strong,.choiceHead small{display:block}
 .choiceHead strong{font-size:16px;line-height:24px}
 .choiceHead small{font-size:14px;line-height:20px;margin:0 0 12px}
+
+/* La nuit, un seul panneau pour tous. Hauteurs fixes : rien ne bouge d'un joueur à l'autre. */
+.nightPick .choiceHead{min-height:80px}
+.nightPick .recap{display:grid;gap:4px;margin:8px 0;padding:0;background:none;border:0;font-size:14px;line-height:20px}
+.nightPick .recap span{display:block}
+.nightPick .submit.lit{animation:lit .9s ease-in-out 3}
+@keyframes lit{50%{filter:brightness(1.25);transform:scale(1.02)}}
+.rumor{font:500 20px/28px var(--display);color:#ffe0a2}
+/* Smileys : sous la carte pour les envoyer, dans le ciel de tous les téléphones pour les voir. */
+.smileyBar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;flex:none;padding-top:8px}
+.smileyBar button{min-height:48px;margin:0;padding:0;font-size:24px;line-height:32px}
+.smileyBar button:disabled{opacity:.45}
+.smileyBar small{grid-column:1/-1;text-align:center;font-size:12px;line-height:16px;color:#d8bfff}
+.smileySky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10000}
+.smileySky b{position:absolute;bottom:0;font-size:48px;line-height:1;animation:smileyUp 3.4s ease-out forwards}
+@keyframes smileyUp{0%{transform:translate(0,24px) scale(.4);opacity:0}12%{transform:translate(8px,-10vh) scale(1.15);opacity:1}45%{transform:translate(-12px,-38vh)}75%{opacity:1}100%{transform:translate(12px,-82vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.smileySky b{animation:smileyFade 3.4s linear forwards;bottom:40vh}.nightPick .submit.lit{animation:none}}
+@keyframes smileyFade{0%,100%{opacity:0}15%,80%{opacity:1}}
+.senders{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.senders li{white-space:pre-wrap}
+.choiceBox .submit:not(:disabled){color:#261335}

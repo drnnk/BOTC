@@ -10,6 +10,8 @@ import {MusicPanel,useMusic,duckMusic} from './Music'
 import {momentOf} from '../lib/music'
 import {Icon} from './Icon'
 import {Gazette,Prizes,openBook} from './Gazette'
+import {NightPick} from './NightPick'
+import {SmileyBar,SmileySky} from './Smileys'
 import {useBack} from './useBack'
 import {renew,useFresh} from './useFresh'
 import {Arrivals,Count,LobbyBar,Steps,waitingFor,type Stop} from './Lobby'
@@ -17,12 +19,10 @@ import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,level
 import {testTable,localViews,localMove,run} from '../lib/game'
 type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
 import {Coin,RoleGuide,Power} from './RoleGuide'
-// Vrai choix ou soupçon : même en-tête, même longueur. De loin, les deux panneaux se ressemblent.
-const ChoiceHead=({title,real}:{title:string,real:boolean})=><div className="choiceHead"><strong>{title}</strong><small>{real?'Ce choix compte. Vérifie bien le nom avant de valider.':'Simple soupçon, sans effet. Tout le monde fait un choix.'}</small></div>
 function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:string,value:string)=>void,pending:boolean}){
  const [targets,choose]=useState<number[]>([]),[option,setOption]=useState('')
  const submit=(skip=false)=>send('action',JSON.stringify({id:q.id,targets,option,skip}))
- return <div className="picker">{s.masked&&s.phase==='Nuit'?<ChoiceHead title={q.title} real/>:<strong>{q.title}</strong>}
+ return <div className="picker"><strong>{q.title}</strong>
  {q.count>0&&<><p>{targets.length} / {q.count}{targets.length>0&&' · '+targets.map(i=>s.roster[i].name).join(', ')}</p>
  <div className="targets">{q.people.map(i=><button type="button" disabled={pending} key={i} aria-pressed={targets.includes(i)} onClick={()=>choose(targets.includes(i)?targets.filter(j=>j!==i):[...targets,i].slice(-q.count))}>{targets.includes(i)?'✓ ':''}{s.roster[i].name}{!s.roster[i].alive?' †':''}</button>)}</div></>}
  {!!q.options.length&&<select aria-label={q.title} value={option} onChange={ev=>setOption(ev.target.value)}><option value="">Choisir…</option>{q.options.map(o=><option key={o}>{o}</option>)}</select>}
@@ -127,7 +127,7 @@ function Player({panel}:{panel?:Panel}){
  const [chosen,select]=useState<number[]>([]),[intent,I]=useState(''),[pending,P]=useState(false),[fallback,link]=useState('')
  const sending=useRef(false)
  // Table quittée des yeux en pleine partie : la place reste réservée, l'accueil propose d'y revenir.
- const [resume,keep]=useState(''),[leaving,ask]=useState(false)
+ const [poll,asking]=useState(-1),[resume,keep]=useState(''),[leaving,ask]=useState(false)
  const [stop,go]=useState<Stop>('reglages'),[places,seats]=useState(7)
  const move=(to:Stop)=>{go(to);D(false);ask(false);resetScroll()}
  function clear(){I('');select([])}
@@ -163,7 +163,9 @@ function Player({panel}:{panel?:Panel}){
  }
  const requestGeneration=generation.current
  if(sending.current)return
- if(op){sending.current=true;P(true);while(busy.current)await new Promise(resolve=>setTimeout(resolve,30))}
+ // Ces deux envois se font sans rien fermer ni faire clignoter.
+ const quiet=op==='armed'||op==='smiley'
+ if(op){sending.current=true;if(!quiet)P(true);while(busy.current)await new Promise(resolve=>setTimeout(resolve,30))}
  else if(busy.current)return
  if(requestGeneration!==generation.current){sending.current=false;P(false);return}
  busy.current=true
@@ -186,7 +188,7 @@ function Player({panel}:{panel?:Panel}){
  if(x.left){home();return}
  if(!s&&op==='join')window.history.replaceState(window.history.state,'','/')
  if(op)E(x.notice||'');else if(error.startsWith('Place introuvable')||error.startsWith('Table introuvable'))E('');else if(x.step!==s?.step||error.startsWith('Connexion'))E('');localStorage.botcRoom=x.room
- if(x.me.scene!==s?.me.scene||x.phase!=='Nuit'&&x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();O(false);if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);resetScroll()}};if(x.me.scene!==s?.me.scene||x.phase!=='Nuit'&&x.step!==s?.step||x.room!==s?.room)resetScroll();if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
+ if(x.me.scene!==s?.me.scene||x.phase!=='Nuit'&&x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op&&!quiet){clear();O(false);if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);resetScroll()}};if(x.me.scene!==s?.me.scene||x.phase!=='Nuit'&&x.step!==s?.step||x.room!==s?.room)resetScroll();if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
  if(!s){opened(x.host?x.room:'');go(x.host&&!x.roster.find(q=>q.name===x.me.name)?.place?'invitation':'place')}
  until.current=Date.now()+x.remaining;T(Date.now());set(x);forget()
  }catch{E('Connexion interrompue. Vérifie ton réseau.')}finally{busy.current=false;if(op){sending.current=false;P(false)}}
@@ -200,10 +202,13 @@ function Player({panel}:{panel?:Panel}){
  if(localStorage.botcRoom&&(!c||c===localStorage.botcRoom))send('','',localStorage.botcRoom)
  const hide=()=>{if(document.hidden){window.speechSynthesis?.cancel();O(false);D(false);clear()}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide)},[])
  useEffect(()=>{if(panel||!s||s.phase==='Épilogue')return;const resume=()=>{if(!document.hidden)send()}
- let timer=setInterval(()=>send(),s.phase==="Vote"?900:2000)
+ // Prêt et en attente des autres : on demande plus souvent, pour que le bouton s'allume presque au même instant partout.
+ let timer=setInterval(()=>send(),s.phase==="Vote"||s.masked&&!s.go&&s.me.armed&&['Nuit','Réveil'].includes(s.phase)?900:2000)
  document.addEventListener('visibilitychange',resume)
  return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',resume)}},[s])
  useEffect(()=>{if(panel)return;let t=setInterval(()=>T(Date.now()),500);return()=>clearInterval(t)},[])
+ // Au réveil, chacun ouvre sa carte, indice ou pas : le bouton s'allume ensuite pour tous en même temps.
+ useEffect(()=>{if(!panel&&s?.masked&&!s.demo&&s.phase==='Réveil'&&readStep===s.step&&!s.me.armed)void send('armed',s.me.scene)},[s,readStep])
  const p=s?.me,lobby=s?.phase==='Salon',end=s?.phase==='Épilogue',url=s?location.origin+'/?table='+s.room:'',seconds=Math.max(0,Math.ceil((until.current-now)/1000))
  const err=<>{error&&<p onClick={()=>E('')} role="alert">{error}</p>}{pending&&<div className="pending" role="status">Enregistrement…</div>}</>
  // Bouton retour du téléphone : fermer ce qui est ouvert, sinon reculer d'un écran, sinon demander.
@@ -212,6 +217,7 @@ function Player({panel}:{panel?:Panel}){
  useBack(!panel&&(!!s||!!mode),()=>{
   if(!s){M('');E('');return 'fermé'}
   if(open){O(false);clear();return 'fermé'}
+  if(poll===s.step){asking(-1);clear();return 'fermé'}
   const guide=document.querySelector<HTMLDialogElement>('dialog.guide[open]')
   if(guide){guide.close();return 'fermé'}
   if(document.querySelector('.cardSheet')){document.querySelector<HTMLElement>('.cardSheet .sheetTools .dark')?.click();return 'fermé'}
@@ -244,21 +250,21 @@ function Player({panel}:{panel?:Panel}){
  const label=op==='nom'?'Nommer':op==='shot'?'Confirmer le tir sur':'Valider'
  const names=list.map(i=>s.roster[i].name).join(' et ')
  return <div className="picker">
- {n&&s.masked&&<ChoiceHead title={op==='select'?'Choisis la cible de ton pouvoir.':p.good?'Qui soupçonnes-tu d’être le Démon ?':'Qui veux-tu faire accuser demain ?'} real={op==='select'}/>}
  {op==='select'&&p.role===5&&<p>Tu peux te choisir et choisir les morts. Le résultat concerne la paire entière.</p>}
  <strong aria-live="polite">{list.length} / {amount} · {names||'Aucune cible'}</strong>
  <div className="targets">{s.roster.map((q,i)=>valid(i)&&<button type="button" key={i} aria-pressed={list.includes(i)} disabled={pending} onClick={()=>{
  I(op);select(list.includes(i)?list.filter(j=>j!==i):list.length===amount?[...list.slice(0,-1),i]:[...list,i])
  }}>{list.includes(i)?'✓ ':''}{q.name}{!q.alive?' †':''}</button>)}</div>
  {op==='nom'&&list.length===1&&!s.roster[list[0]].alive&&<p role="status">{names} est déjà parmi les morts. Tu peux quand même proposer ce nom. Si le vote aboutit, personne d’autre ne sera exécuté aujourd’hui.</p>}
- <button className="submit" disabled={pending||list.length!==amount} onClick={()=>send(op,op==='suspect'?s.turn+':'+list[0]:list.join(','))}>{list.length===amount?label+' '+names:'Choisis '+(amount-list.length)+' cible'+(amount-list.length>1?'s':'')}</button>
+ <button className="submit" disabled={pending||list.length!==amount} onClick={()=>send(op,list.join(','))}>{list.length===amount?label+' '+names:'Choisis '+(amount-list.length)+' cible'+(amount-list.length>1?'s':'')}</button>
  {list.length>0&&<button className="dark" onClick={clear}>Effacer la sélection</button>}
  </div>}
  const dawn=s.phase==='Réveil'
  const nextLabel=dawn?'Passer au jour':talking?'Passer aux nominations':def?'Passer au vote':s.botNom?'Laisser un bot accuser quelqu’un':'Passer sans nommer'
  const unread=dawn&&p.alive&&readStep!==s.step&&!p.pass
+ const sync=dawn&&s.masked&&!s.demo
  const pass=<div className="advance">
- <button className={p.pass?'dark':''} disabled={pending||s.paper&&dawn&&!p.paged} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'C’est noté ✓ · Annuler':nextLabel}</button>
+ <button className={p.pass?'dark':''} disabled={pending||s.paper&&dawn&&!p.paged||sync&&!s.go&&!p.pass} onClick={()=>talking&&s.masked&&!p.pass?(clear(),asking(s.step)):send('pass',p.pass?'no':'yes')}>{p.pass?'C’est noté ✓ · Annuler':sync&&!s.go?p.armed||readStep===s.step?'On attend tout le monde · '+s.armed+' / '+s.roster.length:'Ouvre d’abord ta carte':nextLabel}</button>
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} ont confirmé{p.pass?' · En attente du groupe':''}</div></div>
  const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'OK ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':q.abstained?'Abstention':'—')+(q.counted?' ✓':''):q.alive?'En vie':q.ghost?'1 voix':'0 voix'}</span></div>
  const mine=!!(s.choices.length||s.actions.length)
@@ -266,7 +272,7 @@ function Player({panel}:{panel?:Panel}){
  const hunch=s.masked&&n&&!p.rode&&!mine
  const canAct=mine||hunch
  const page=()=>send('page',p.scene)
- const reveal=<><HoldCard key={scene} fresh={(n||dawn)&&s.turn===1&&(panel?panel.first:opening.current===scene)} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div className="cardLevels"><span>Joueur : {levelName(p.role)}</span><span>Table : {levels[impact[p.role]-1]}</span></div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
+ const reveal=<><HoldCard key={scene} fresh={(n||dawn)&&s.turn===1&&(panel?panel.first:opening.current===scene)} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}} extra={!panel&&s.masked&&(talking||nom||def||v)&&<SmileyBar send={i=>send('smiley',String(i))}/>}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div className="cardLevels"><span>Joueur : {levelName(p.role)}</span><span>Table : {levels[impact[p.role]-1]}</span></div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
  {!p.alive&&<p>{p.undead?'Le cercle te croit parmi les morts, mais tu es toujours en jeu.':'Tu as rejoint les morts.'} {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.map((z,i)=><p key={i}>{typo(z)}</p>)}
  {s.paper&&dawn&&<Gazette pages={p.pages} busy={pending} right={page} done={p.paged} more={false}/>}
@@ -275,10 +281,15 @@ function Player({panel}:{panel?:Panel}){
  {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
  </HoldCard>
  {open&&canAct&&<PrivateChoices close={()=>{O(false);clear()}}>
+ {n&&s.masked?<NightPick key={p.scene+(s.actions[0]?.id||'')} s={s} send={send} pending={pending}/>:<>
  {s.actions?.map(q=><Action key={s.step+q.id+(q.id==='guess'?s.news.length:0)} q={q} s={s} send={send} pending={pending}/>)}
  {s.choices.length>0&&buttons('select',i=>s.choices.includes(i))}
- {hunch&&buttons('suspect',i=>s.roster[i].name!==p.name)}
- </PrivateChoices>}</>
+ </>}
+ </PrivateChoices>}
+ {poll===s.step&&talking&&!p.pass&&<PrivateChoices close={()=>{asking(-1);clear()}}><div className="picker">
+ <div className="choiceHead"><strong>Qui est le Démon, d’après toi ?</strong><small>Personne ne verra ta réponse. Si un nom sort du lot, la rumeur circulera.</small></div>
+ <div className="targets">{s.roster.map((q,i)=><button type="button" key={i} aria-pressed={chosen[0]===i} disabled={pending||q.name===p.name} onClick={()=>select([i])}>{q.name}{!q.alive?' †':''}</button>)}</div>
+ <button className="submit" disabled={pending||!chosen.length} onClick={()=>send('whisper',String(chosen[0]))}>{chosen.length?'Valider':'Choisis un nom'}</button></div></PrivateChoices>}</>
  const voiceButton=<button className="link" aria-pressed={voice} disabled={!narrator} onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue au Mystique.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
  const voiceOptions=<details className="voiceOptions"><summary>Voix du narrateur</summary>{narrator?<><label>Voix française<select value={narrator.voiceURI} onChange={e=>{speechSynthesis.cancel();setSpeaker(e.target.value);localStorage.setItem('hotelVoice',e.target.value)}}>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label>
  <label>Débit · {Math.round(rate*100)} %<input type="range" min=".75" max="1.25" step=".01" value={rate} onChange={e=>{setRate(+e.target.value);localStorage.setItem('hotelRate',e.target.value)}}/></label>
@@ -350,14 +361,14 @@ function Player({panel}:{panel?:Panel}){
  :<div className="phaseContent">
  <h2 className="screenTitle">{title}</h2>
  <Guide state={s} pc={!!panel}/>
- {talking?<><p className="morning" role="status">{typo(s.morning||dayNote)}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{pass}</>:
+ {talking?<><p className="morning" role="status">{typo(s.morning||dayNote)}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.masked&&!panel&&<p className="hint">Des smileys t’attendent sous ta carte.</p>}{pass}</>:
  end?<><p>{dayNote}</p>{circle}{s.masked&&<Prizes people={s.roster} paper={s.paper}/>}{quit}</>:
  <>
  {(n||dawn)&&<>
  {s.turn>1&&<p>{s.news.filter(x=>x.startsWith('Aucune exécution')||x.startsWith('On exécute ')).at(-1)}</p>}
  {n&&!s.masked&&<p>Le cercle fait silence. Consulte ta carte en privé et vérifie si un esprit te répond.</p>}
  {n&&s.masked&&<>
- {p.rode?s.paper?<Gazette pages={p.pages} busy={pending} right={page} done={p.paged}/>:<p>Ton choix est fait. Garde le silence, le jour se lève quand tout le monde a choisi.</p>:<p>Fais monter la cabine, lis ta carte et touche « Faire mon choix ». Tout le monde a un choix à faire.</p>}
+ {p.rode?s.paper?<Gazette pages={p.pages} busy={pending} right={page} done={p.paged}/>:<p>Ton choix est fait. Garde le silence, le jour se lève quand tout le monde a choisi.</p>:<p>Fais monter la cabine, lis ta carte et touche « Faire mon choix ». Tout le monde touche {s.slots===3?'trois':'deux'} noms, puis valide en même temps.</p>}
  <div className="progress" aria-live="polite">{s.aboard} / {s.roster.length} sont prêts pour le réveil.{p.rode&&(p.paged||!s.paper)?' Garde un œil sur ta carte.':''}</div>
  </>}
  {!p.alive&&<p>Tu as rejoint les morts. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
@@ -366,7 +377,7 @@ function Player({panel}:{panel?:Panel}){
  </>}
  {(def||nom||v)&&<>
  <div className="score"><span>{s.total} vivants</span><em>✦</em><span>{v?'Vote sur '+s.nom:'Jour '+s.turn}</span></div>
- {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).map((x,i)=><p key={i}>{typo(x)}</p>)}
+ {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).flatMap(x=>x.split(/ (?=Les bruits de couloir)/)).map((x,i)=><p key={i} className={x.startsWith('Les bruits de couloir')?'rumor':undefined}>{typo(x)}</p>)}
   {v&&s.demo&&<>
  {p.counted||!p.alive&&!p.ghost?<><p>{p.counted?'Ton tour est déjà passé.':'Tu as déjà utilisé ta dernière voix.'}</p>
  <button disabled={pending} onClick={()=>send('ballot','no')}>Voir le résultat</button></>:<>
@@ -391,6 +402,7 @@ function Player({panel}:{panel?:Panel}){
  {s.paper&&!n&&!dawn&&!end&&<details className="pastime"><summary>Lire la gazette de l’hôtel</summary><Gazette pages={p.pages} busy={pending} right={page}/></details>}
  </div>}
  {!end&&<div className="cardDock">{reveal}</div>}
+ {!panel&&<SmileySky list={s.smileys}/>}
  </main>
 }
 

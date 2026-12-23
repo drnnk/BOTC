@@ -1,0 +1,49 @@
+// Nuit en un seul passage, bruits de couloir et smileys.
+const test=require('node:test'),assert=require('node:assert/strict')
+const {game,run,localViews,smileys}=require('../lib/game.ts')
+let g
+const N=['Léa','Tom','Zoé','Max','Inès'],call=(i,op='',v='')=>run(g,'k'+i,op,v,g.step),view=i=>localViews(g)[i]
+function table(cast,mask=0){
+ g=game(false,mask,0);g.masked=true
+ N.forEach((n,i)=>call(i,'join',n));N.forEach((_,i)=>call(i,'ready'))
+ g.players.forEach((p,i)=>{p.role=p.shown=cast[i];p.notes=[];p.extra={}})
+}
+const dawn=()=>{while(g.phase!=='Discussion')N.forEach((_,i)=>call(i,'pass','yes'))}
+const night2=()=>{dawn();while(g.phase!=='Nuit')N.forEach((_,i)=>g.phase==='Discussion'?call(i,'whisper',String((i+1)%5)):call(i,'pass','yes'))}
+const first=()=>{call(0,'select','3,4');call(3,'select','2|4');for(const i of [1,2,4])call(i,'suspect','1:'+(i+1)%5)}
+test('Nuit : Sélénite et Dernier Témoin choisissent avec tout le monde, personne n’y revient',()=>{
+ table([5,8,9,17,21]);first();assert.equal(g.phase,'Réveil');night2()
+ assert.equal(view(0).needed,2);assert.equal(view(1).needed,1)
+ call(0,'select','2,4');call(1,'select','4|3');call(3,'select','2');call(2,'suspect','2:3')
+ assert.equal(view(0).phase,'Nuit','la nuit attend le dernier choix')
+ call(4,'select','1')
+ assert.equal(g.phase,'Réveil');assert.equal(g.players[1].alive,false)
+ assert.match(g.players[1].notes[0],/Inès : Masque cornu/);assert.match(g.players[0].notes[0],/Zoé et Inès · Démon \? Oui/)
+})
+test('Nuit : Dernier Témoin vivant, son choix ne lui apprend rien',()=>{
+ table([5,8,9,17,21]);first();night2()
+ call(0,'select','2,3');call(1,'select','4');call(3,'select','2');call(2,'suspect','2:3');call(4,'select','2')
+ assert.equal(g.phase,'Réveil');assert.equal(g.players[1].notes.length,0)
+})
+test('Nuit : « Valider » attend que tout le monde soit prêt, et une durée minimale',()=>{
+ table([5,8,9,17,21]);const s=view(0).me.scene
+ for(const i of [0,1,2,3])call(i,'armed',s)
+ g.began=0;assert.equal(view(0).go,false);assert.equal(view(0).armed,4)
+ call(4,'armed',s);assert.equal(view(2).go,true)
+ g.began=Date.now();assert.equal(view(2).go,false,'trop tôt')
+ call(0,'armed','Nuit9');assert.equal(view(0).me.armed,true)
+})
+function talk(votes){table([5,8,9,17,21]);first();dawn();votes.forEach((v,i)=>call(i,'whisper',String(v)));return g.news.at(-1)}
+test('Bruits de couloir : un nom qui sort du lot, aucun chiffre',()=>{const t=talk([3,3,3,0,0]);assert.equal(g.phase,'Nominations');assert.doesNotMatch(t,/louche/)
+ assert.match(talk([3,3,3,2,0]),/^Les nominations sont ouvertes\. Les bruits de couloir disent que Max est louche\.$/)})
+test('Bruits de couloir : égalité ou petit écart, on ne dit rien',()=>{for(const v of [[3,3,4,4,0],[1,2,3,4,0],[3,3,4,2,0]])assert.equal(talk(v),'Les nominations sont ouvertes.')})
+test('Bruits de couloir : pas sur soi, et rien ne fuit',()=>{table([5,8,9,17,21]);first();dawn();assert.throws(()=>call(2,'whisper','2'));call(2,'whisper','3');assert(!JSON.stringify(view(0)).includes('whisper'))})
+test('Smileys : le jour seulement, espacés, en retard et sans nom',()=>{
+ table([5,8,9,17,21]);call(0,'smiley','1');assert.equal(g.smileys.length,0,'la nuit, rien')
+ first();dawn();const t=Date.now();call(2,'smiley','3');assert.equal(g.smileys.length,1)
+ const e=view(0).smileys[0];assert.equal(e.i,3);assert(e.wait>1500&&e.wait<=5000);assert.deepEqual(Object.keys(e).sort(),['i','n','wait'])
+ assert(!JSON.stringify(localViews(g)).includes('"smiles":[0'),'l’expéditeur reste secret')
+ assert.match(call(2,'smiley','3').notice,/cinq secondes/);assert.equal(g.smileys.length,1)
+ call(1,'smiley','9');call(1,'smiley','x');assert.equal(g.smileys.length,1)
+ g.phase='Épilogue';assert.deepEqual(view(0).roster[2].smiles,[0,0,0,1,0,0]);assert.equal(smileys.length,6)
+})

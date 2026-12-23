@@ -135,7 +135,7 @@ export function drawerRise(from:number,pace=1,speed=0){
 
 const Up=()=><svg aria-hidden="true" viewBox="0 0 16 8" width="16" height="8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7L8 2L14 7"/></svg>
 
-export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{preview?:boolean,fresh?:boolean,seat?:number,children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
+export function HoldCard({children,extra,onRead,onChoose,preview,seat=0,fresh=false}:{extra?:ReactNode,preview?:boolean,fresh?:boolean,seat?:number,children:ReactNode,onRead:()=>void,onChoose?:()=>void}){
  const trigger=useRef<HTMLButtonElement>(null)
  const sheet=useRef<HTMLDivElement>(null)
  // At rest, the roof of the cabin shows at the bottom. The sheet takes over from exactly there.
@@ -343,6 +343,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{
  <button type="button" aria-label="Glisse vers le bas pour masquer" className="sheetGrip" {...controls}><Dial needle={needle}/></button>
  <div className="liftGate" aria-hidden="true" ref={gate}><HalfGate/><HalfGate/></div>
  <div className="secretScroll"><aside>{children}</aside></div>
+ {extra}
  <div className="sheetTools">
  {onChoose&&<button type="button" onClick={()=>{reset();onChoose()}}>Faire mon choix</button>}
  <button type="button" className="dark" onClick={()=>settle(false)}>Masquer</button>
