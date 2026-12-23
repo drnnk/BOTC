@@ -237,9 +237,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{
    document.removeEventListener('visibilitychange',reset)
   }
  },[])
- const controls={
-  onPointerDown(e:React.PointerEvent<HTMLButtonElement>){
-   if(!e.isPrimary||e.button!==0||drag.current)return
+ function grab(id:number,y:number,t:number){
    clearTimeout(timer.current)
    const frame=trigger.current?.closest('.phoneGlass')
    const framed=frame&&getComputedStyle(frame).transform!=='none'
@@ -250,26 +248,78 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{
    progress.current=start
    if(sheet.current)sheet.current.style.transform=offset()
    aim()
-   drag.current={id:e.pointerId,y:e.clientY,start,travel,samples:[{t:e.timeStamp,y:e.clientY}]}
-   e.currentTarget.setPointerCapture(e.pointerId)
+   drag.current={id,y,start,travel,samples:[{t,y}]}
    setState('dragging')
+ }
+ function pull(y:number,t:number){
+  const d=drag.current!
+  d.samples.push({t,y})
+  if(d.samples.length>40)d.samples.shift()
+  progress.current=drawerPosition(d.start,d.y-y,d.travel)
+  if(sheet.current)sheet.current.style.transform=offset()
+  aim()
+ }
+ // easy : from anywhere on the card, 60 px down are enough. The handle still wants a third of the way.
+ function release(y:number,t:number,easy=false){
+  const d=drag.current!
+  d.samples.push({t,y})
+  const speed=flickSpeed(d.samples,t)
+  const opens=drawerOpens(drawerPosition(d.start,d.y-y,d.travel),d.start,speed)
+  settle(opens&&!(easy&&!isFlick(speed)&&y-d.y>=60),false,isFlick(speed)?speed:0)
+ }
+ // Card open: a swipe down anywhere on it brings it back, unless its text still has to scroll up first.
+ const hand=useRef({grab,pull,release,settle})
+ useEffect(()=>{hand.current={grab,pull,release,settle}})
+ const shown=state!=='closed'
+ useEffect(()=>{
+  const el=sheet.current
+  if(!shown||!el)return
+  const touchId=-2
+  let from:{x:number,y:number}|null=null,mine=false
+  const start=(e:TouchEvent)=>{
+   mine=false;from=null
+   if(e.touches.length!==1||drag.current||(e.target as Element).closest('.sheetGrip,input'))return
+   if((e.target as Element).closest('.secretScroll')&&el.querySelector('.secretScroll')!.scrollTop>1)return
+   from={x:e.touches[0].clientX,y:e.touches[0].clientY}
+  }
+  const move=(e:TouchEvent)=>{
+   if(!from)return
+   const {clientX:x,clientY:y}=e.touches[0]
+   if(!mine){
+    if(x===from.x&&y===from.y)return
+    if(y<=from.y||Math.abs(x-from.x)>y-from.y||!e.cancelable){from=null;return}
+    mine=true;hand.current.grab(touchId,y,e.timeStamp)
+   }
+   e.preventDefault()
+   if(drag.current?.id===touchId)hand.current.pull(y,e.timeStamp)
+  }
+  const end=(e:TouchEvent)=>{
+   if(mine&&drag.current?.id===touchId){
+    if(e.type==='touchcancel')hand.current.settle(true)
+    else hand.current.release(e.changedTouches[0].clientY,e.timeStamp,true)
+   }
+   mine=false;from=null
+  }
+  el.addEventListener('touchstart',start,{passive:true});el.addEventListener('touchmove',move,{passive:false})
+  el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)
+  return ()=>{el.removeEventListener('touchstart',start);el.removeEventListener('touchmove',move);el.removeEventListener('touchend',end);el.removeEventListener('touchcancel',end)}
+ },[shown])
+ const controls={
+  onPointerDown(e:React.PointerEvent<HTMLButtonElement>){
+   if(!e.isPrimary||e.button!==0||drag.current)return
+   grab(e.pointerId,e.clientY,e.timeStamp)
+   e.currentTarget.setPointerCapture(e.pointerId)
   },
   onPointerMove(e:React.PointerEvent<HTMLButtonElement>){
    const d=drag.current
    if(!d||d.id!==e.pointerId)return
    if(e.pointerType==='mouse'&&!(e.buttons&1)){reset();return}
-   d.samples.push({t:e.timeStamp,y:e.clientY})
-   if(d.samples.length>40)d.samples.shift()
-   progress.current=drawerPosition(d.start,d.y-e.clientY,d.travel)
-   if(sheet.current)sheet.current.style.transform=offset()
-   aim()
+   pull(e.clientY,e.timeStamp)
   },
   onPointerUp(e:React.PointerEvent<HTMLButtonElement>){
    const d=drag.current
    if(!d||d.id!==e.pointerId)return
-   d.samples.push({t:e.timeStamp,y:e.clientY})
-   const speed=flickSpeed(d.samples,e.timeStamp)
-   settle(drawerOpens(drawerPosition(d.start,d.y-e.clientY,d.travel),d.start,speed),false,isFlick(speed)?speed:0)
+   release(e.clientY,e.timeStamp)
   },
   onPointerCancel:reset,
   onLostPointerCapture(e:React.PointerEvent<HTMLButtonElement>){if(drag.current?.id===e.pointerId)reset()},

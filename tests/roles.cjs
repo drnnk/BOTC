@@ -132,7 +132,9 @@ test('Carte des votes de 5 à 15 places, étiquettes hors des jetons',()=>{
  const html=renderToStaticMarkup(React.createElement(VoteMap,{roster,votes:[{day:1,target:0,voters:roster.map((_,j)=>j)}]}))
  const dots=[...html.matchAll(/<circle cx="([^"]+)" cy="([^"]+)"/g)]
  const boxes=[]
- for(const [,x,y,side,width] of html.matchAll(/<text x="([^"]+)" y="([^"]+)" text-anchor="([^"]+)"[^>]+textLength="([^"]+)"/g)){
+ for(const [,x,y,side,rest] of html.matchAll(/<text x="([^"]+)" y="([^"]+)" text-anchor="([^"]+)"([^>]*)/g)){
+ // Un prénom court garde sa largeur naturelle : au pire, toute la place prévue.
+ const width=rest.match(/textLength="([^"]+)"/)?.[1]??(n>=14?56:66)
  const l=Number(x)-(side==='end'?+width:side==='middle'?+width/2:0),r=l+Number(width),mid=Number(y)-6
  for(const [,a,b] of dots)assert(Math.hypot(Math.max(l-a,0,a-r),Math.max(0,Math.abs(b-mid)-11))>=21)
  for(const [left,right,h] of boxes)assert(left>=r||right<=l||Math.abs(h-mid)>=23)

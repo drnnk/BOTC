@@ -52,6 +52,8 @@ export default defineConfig(async ({ command }) => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    // Numéro de version : voir lib/build.ts.
+    define: { __BUILD__: JSON.stringify(command === "build" ? Date.now().toString(36) : "") },
     server: {
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }

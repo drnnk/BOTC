@@ -1,5 +1,9 @@
 import {env} from 'cloudflare:workers'
 import {game,run} from '../../../lib/game'
+import {build} from '../../../lib/build'
+// Seule la version en ligne est donnée ici, pour que l'appli sache si elle est à jour.
+export const dynamic='force-dynamic'
+export function GET(){return Response.json({build},{headers:{'Cache-Control':'no-store'}})}
 export async function POST(req:Request){
  try{
  const {key,op,value,step,room,demo,mask,places}=await req.json() as {key:string,op:string,value:string,step:number,room:string,demo:boolean,mask?:number,places?:number}
@@ -14,7 +18,7 @@ export async function POST(req:Request){
  g.masked=true
  const data=run(g,key,op,value,step)
  await db.prepare('INSERT INTO rooms VALUES(?,?,0,?)').bind(code,JSON.stringify(g),Number.MAX_SAFE_INTEGER).run()
- return Response.json({...data,room:code})
+ return Response.json({...data,room:code,build})
  }
  if(!/^[A-F0-9]{7}$/.test(room))throw Error('Vérifie le code de la table.')
  for(let i=0;i<30;i++){
@@ -29,7 +33,7 @@ export async function POST(req:Request){
  const r=await db.prepare('UPDATE rooms SET body=?,rev=rev+1,expires=? WHERE code=? AND rev=?').bind(body,g.phase==='Épilogue'?Date.now()+21600000:g.players.length?Number.MAX_SAFE_INTEGER:0,room,row.rev).run()
  if(!r.meta.changes)continue
  }
- return Response.json({...data,room})
+ return Response.json({...data,room,build})
  }
  throw Error('Table occupée. Réessaie.')
  }catch(e){return Response.json({error:e instanceof Error&&!e.message.includes('D1')?e.message:'Connexion à la table impossible.'})}

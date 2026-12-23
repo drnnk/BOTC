@@ -37,7 +37,7 @@ export function lesson(mode:string,s?:State,pc=false):Lesson{
  case 'Nominations':return [p.pass?waiting:!p.alive||p.nominated?'Passe pour laisser les autres proposer un suspect.':'Propose un suspect ou passe.',
  'Pour accuser, touche « Nommer une personne », choisis un nom puis confirme. Explique tes raisons à voix haute. Nommer ouvre un débat, sans donner automatiquement ta voix.',
  'Chaque vivant peut nommer une fois par jour. Chaque personne peut être nommée une fois par jour. Tu peux te nommer ou nommer un mort. Une exécution sur un mort consomme celle du jour.',
- s.botNom?'En solo, « Passer » conclut les nominations. L’autre bouton laisse un joueur simulé proposer une accusation.':'Si personne ne veut nommer, tout le monde appuie sur « Passer ». Si quelqu’un nomme, tu pourras voter même si tu avais passé.',
+ s.botNom?'En solo, « Passer sans nommer » conclut les nominations. L’autre bouton laisse un joueur simulé proposer une accusation.':'Si personne ne veut nommer, tout le monde appuie sur « Passer sans nommer ». Si quelqu’un nomme, tu pourras voter même si tu avais passé.',
  votes,s.block?'Si vous clôturez maintenant, '+s.block+' est en tête avec '+s.high+' voix.':'Si vous clôturez maintenant, personne ne sera exécuté.',dead]
  case 'Défense':return [p.pass?waiting:p.name===s.nom?'C’est à toi de te défendre.':'Écoute la défense de '+s.nom+'.',
  'La personne qui accuse explique ses soupçons. La personne nommée répond, donne un alibi ou conteste les indices. Elle peut mentir. Laissez-la terminer.',

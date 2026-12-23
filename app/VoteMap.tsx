@@ -1,5 +1,7 @@
 import {useState} from 'react'
 
+// Largeur approchée d'un prénom : on ne resserre que ceux qui déborderaient, jamais on n'étire.
+const wide=(t:string)=>[...t].reduce((w,c)=>w+(/[MWÆŒ@]/i.test(c)?14:/[ijlt.' ’]/i.test(c)?6:10),0)
 type Ballot={day:number,target:number,voters:number[]}
 export function VoteMap({votes,roster}:{votes:Ballot[],roster:{name:string}[]}){
  const [index,choose]=useState(-1)
@@ -9,6 +11,7 @@ export function VoteMap({votes,roster}:{votes:Ballot[],roster:{name:string}[]}){
   const t=2*Math.PI*j/roster.length
   return {x:Math.sin(t),y:-Math.cos(t),name:p.name}
  })
+ const room=points.length>=14?56:66
  const dest=points[target],names=voters.map(j=>points[j].name).join(', ')
  return <figure className="voteMap">
  <div className="orn">Jour {day} · Vote {i+1}</div>
@@ -38,7 +41,7 @@ export function VoteMap({votes,roster}:{votes:Ballot[],roster:{name:string}[]}){
    <title>{name}</title>
    <circle cx={126*x} cy={126*y} r="18" stroke={accused?'#ff8b89':yes?'#ffe9a8':'#997b87'} strokeWidth={accused?3:1.5} fill={accused?'#961932':yes?'#ffdb8d':'#2e1b31'}/>
    <text x={126*x} y={126*y+6} fontSize="18" fontWeight="bold" fill={yes&&!accused?'#341224':'#fff4df'}>{j+1}</text>
-   <text x={tx} y={ty+6} textAnchor={side?(x<0?'end':'start'):'middle'} fontSize="19" textLength={Math.min(points.length>=14?56:66,Array.from(short).length*11)} lengthAdjust="spacingAndGlyphs" fill={accused?'#ffa4a3':yes?'#ffe6a5':'#d7c3d4'}>{short}</text>
+   <text x={tx} y={ty+6} textAnchor={side?(x<0?'end':'start'):'middle'} fontSize="17" {...(wide(short)>room?{textLength:room,lengthAdjust:'spacingAndGlyphs' as const}:{})} fill={accused?'#ffa4a3':yes?'#ffe6a5':'#d7c3d4'}>{short}</text>
   </g>
  })}
  </svg>

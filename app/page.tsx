@@ -10,6 +10,8 @@ import {MusicPanel,useMusic,duckMusic} from './Music'
 import {momentOf} from '../lib/music'
 import {Icon} from './Icon'
 import {Gazette,Prizes,openBook} from './Gazette'
+import {useBack} from './useBack'
+import {renew,useFresh} from './useFresh'
 import {Arrivals,Count,LobbyBar,Steps,waitingFor,type Stop} from './Lobby'
 import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
 import {testTable,localViews,localMove,run} from '../lib/game'
@@ -168,8 +170,9 @@ function Player({panel}:{panel?:Panel}){
  try{
  let key=localStorage.botcKey||(localStorage.botcKey=crypto.randomUUID())
  const r=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,value,step:s?.step||0,room,demo,mask,places}),signal:AbortSignal.timeout(9000)})
- const x=await r.json() as View & {error?:string,left?:boolean}
+ const x=await r.json() as View & {error?:string,left?:boolean,build?:string}
  if(requestGeneration!==generation.current)return
+ if(!op&&renew(x.build,x.phase==='Salon'))return
  if(x.error){
  if(x.error.startsWith('Place introuvable')||x.error.startsWith('Table introuvable')){
  const missing=x.error.startsWith('Place')
@@ -181,7 +184,7 @@ function Player({panel}:{panel?:Panel}){
  }
  E(x.error);if(!s&&op!=='join')localStorage.removeItem('botcRoom');return}
  if(x.left){home();return}
- if(!s&&op==='join')window.history.replaceState(null,'','/')
+ if(!s&&op==='join')window.history.replaceState(window.history.state,'','/')
  if(op)E(x.notice||'');else if(error.startsWith('Place introuvable')||error.startsWith('Table introuvable'))E('');else if(x.step!==s?.step||error.startsWith('Connexion'))E('');localStorage.botcRoom=x.room
  if(x.me.scene!==s?.me.scene||x.phase!=='Nuit'&&x.step!==s?.step){O(false);D(false);readAt(-1);clear()}else if(op){clear();O(false);if(op==='select'||op==='pass'||op==='shot'){O(false);D(false);resetScroll()}};if(x.me.scene!==s?.me.scene||x.phase!=='Nuit'&&x.step!==s?.step||x.room!==s?.room)resetScroll();if(x.news.length>last.current){speak(x.news.slice(last.current).join(' '));last.current=x.news.length}
  if(!s){opened(x.host?x.room:'');go(x.host&&!x.roster.find(q=>q.name===x.me.name)?.place?'invitation':'place')}
@@ -189,8 +192,8 @@ function Player({panel}:{panel?:Panel}){
  }catch{E('Connexion interrompue. Vérifie ton réseau.')}finally{busy.current=false;if(op){sending.current=false;P(false)}}
  }
  function forget(){localStorage.removeItem('botcLast');keep('')}
- function pause(){const room=s!.room;home();localStorage.botcLast=room;keep(room)}
- function home(){ask(false);generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(null,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F('');link('');O(false);V(false);resetScroll()}
+ function pause(){ask(false);const room=s!.room;home();localStorage.botcLast=room;keep(room)}
+ function home(){ask(false);generation.current++;localStorage.removeItem('botcRoom');window.history.replaceState(window.history.state,'','/');talk.current=false;window.speechSynthesis?.cancel();last.current=0;clear();set(null);M('');E('');C('');F('');link('');O(false);V(false);resetScroll()}
  useEffect(()=>{if(panel)return;mount(true);const c=new URLSearchParams(location.search).get('table')?.toUpperCase()
  if(c){C(c);M('join')}
  keep(localStorage.botcLast||'')
@@ -203,6 +206,26 @@ function Player({panel}:{panel?:Panel}){
  useEffect(()=>{if(panel)return;let t=setInterval(()=>T(Date.now()),500);return()=>clearInterval(t)},[])
  const p=s?.me,lobby=s?.phase==='Salon',end=s?.phase==='Épilogue',url=s?location.origin+'/?table='+s.room:'',seconds=Math.max(0,Math.ceil((until.current-now)/1000))
  const err=<>{error&&<p onClick={()=>E('')} role="alert">{error}</p>}{pending&&<div className="pending" role="status">Enregistrement…</div>}</>
+ // Bouton retour du téléphone : fermer ce qui est ouvert, sinon reculer d'un écran, sinon demander.
+ const lobbyBack=useRef<()=>void>(()=>{})
+ useFresh(!panel,!s&&!mode)
+ useBack(!panel&&(!!s||!!mode),()=>{
+  if(!s){M('');E('');return 'fermé'}
+  if(open){O(false);clear();return 'fermé'}
+  const guide=document.querySelector<HTMLDialogElement>('dialog.guide[open]')
+  if(guide){guide.close();return 'fermé'}
+  if(document.querySelector('.cardSheet')){document.querySelector<HTMLElement>('.cardSheet .sheetTools .dark')?.click();return 'fermé'}
+  if(tableStep===s.step){spread(-1);return 'fermé'}
+  if(drawer){D(false);return 'fermé'}
+  if(lobby){lobbyBack.current();return !s.demo&&s.total>1&&(!s.host&&stop!=='invitation'||s.host&&stop==='reglages')?'question':'fermé'}
+  if(end){home();return 'fermé'}
+  if(intent==='nom'){clear();return 'fermé'}
+  ask(true);return 'question'
+ })
+ // En partie, rien n'est perdu : on parle de pause, pas de départ. Au salon, la place est vraiment libérée, on le dit.
+ const leaveBox=<div className="leaveVeil"><div className="leaveBox" role="alertdialog" aria-modal="true" aria-label={lobby?'Quitter la table':'Faire une pause'}>
+ <strong>{lobby?'Quitter la table ?':'Une petite pause ?'}</strong><p>{lobby?'Ta place sera libérée.':'Ta place est gardée, tu retrouves la partie quand tu veux.'}</p>
+ <div><button autoFocus disabled={pending} onClick={()=>ask(false)}>{lobby?'Rester':'Continuer'}</button><button className="dark" disabled={pending} onClick={()=>lobby?send('leave'):pause()}>{lobby?'Quitter':'Faire une pause'}</button></div></div></div>
  if(!s||!p)return <main className="cover"><div className="front">
  <Palace compact={!!mode}/>
  {mounted&&mode!=='create'&&<Guide key={mode} mode={mode}/>}
@@ -232,7 +255,7 @@ function Player({panel}:{panel?:Panel}){
  {list.length>0&&<button className="dark" onClick={clear}>Effacer la sélection</button>}
  </div>}
  const dawn=s.phase==='Réveil'
- const nextLabel=dawn?'Passer au jour':talking?'Passer aux nominations':def?'Passer au vote':s.botNom?'Laisser un bot accuser quelqu’un':'Passer'
+ const nextLabel=dawn?'Passer au jour':talking?'Passer aux nominations':def?'Passer au vote':s.botNom?'Laisser un bot accuser quelqu’un':'Passer sans nommer'
  const unread=dawn&&p.alive&&readStep!==s.step&&!p.pass
  const pass=<div className="advance">
  <button className={p.pass?'dark':''} disabled={pending||s.masked&&dawn&&!p.paged} onClick={()=>send('pass',p.pass?'no':'yes')}>{p.pass?'C’est noté ✓ · Annuler':nextLabel}</button>
@@ -276,11 +299,12 @@ function Player({panel}:{panel?:Panel}){
  if(lobby){
  const at:Stop=s.host||stop==='invitation'?stop:'place'
  const back=()=>s.demo?exit():at==='place'&&s.host?move('invitation'):at==='place'?exit():at==='invitation'&&s.host?move('reglages'):at==='invitation'?move('place'):exit()
+ lobbyBack.current=back
  const wait=waitingFor(s.roster,s.places,p.name)
  const levelChoice=(action:React.ReactNode)=><Extensions mask={s.mask} busy={pending} change={s.host?v=>send('extensions',String(v)):undefined}>{action}</Extensions>
  return <main className="play lobby">
  <LobbyBar title={hotel} back={back} busy={pending} music={s.host&&<button type="button" className={'link iconButton musicToggle'+(music.on?'':' off')} aria-pressed={music.on} aria-label={music.on?'Couper la musique':'Lancer la musique'} onClick={music.toggle}><Icon name="music"/></button>} menu={<button type="button" className="link iconButton" aria-expanded={drawer} aria-label={drawer?'Fermer le menu':'Menu'} onClick={()=>{D(!drawer);resetScroll()}}><Icon name={drawer?'close':'menu'}/></button>}/>
- {leaving&&<div className="leaveBox" role="alertdialog" aria-label="Quitter la table"><p>Quitter la table ? Ta place sera libérée.</p><div><button className="dark" disabled={pending} onClick={()=>ask(false)}>Rester</button><button disabled={pending} onClick={()=>send('leave')}>Quitter</button></div></div>}
+ {leaving&&leaveBox}
  {err}
  {drawer?<section className="drawer"><RoleGuide mask={s.mask}/><Install/><Guide state={s}/><TravellerSheet size={s.places||Math.max(5,s.total)}/>{musicBox}{voiceButton}{voiceOptions}<Rules mask={s.mask}/>{quit}</section>
  :s.demo?<section><h2>Partie d’essai</h2><p>Les six autres joueurs sont simulés.</p>{levelChoice(<><label>Rôle à tester<select value={s.practice} disabled={pending} onChange={e=>send('practice',e.target.value)}><option value="-1">Au hasard</option>{roles.map((r,i)=>available(s.mask).includes(i)&&<option key={i} value={i}>{r} · {levelName(i)}</option>)}</select></label>
@@ -307,7 +331,7 @@ function Player({panel}:{panel?:Panel}){
  const dayNote=s.news.at(-1)||'',table=tableStep===s.step
  const title=talking?'Jour '+s.turn:dawn?'Réveil '+s.turn:n?'Nuit '+s.turn:s.phase
  return <main className={'stage '+(talking?'sun':'moon')} key={scene}>
- {err}
+ {err}{leaving&&leaveBox}
  <div className="topbar"><div className="stagebar"><div className="stageTitle"><strong>{title}</strong><small>{s.demo?'Démo · ':''}{s.roster.filter(q=>q.alive).length} / {s.roster.length} en vie</small></div>
  <MiniTable people={s.roster} name={p.name} nom={v||def?s.nom:''} vote={v} day={talking||dawn} open={table} toggle={()=>spread(table?-1:s.step)}/>
  <button aria-expanded={drawer} className="link iconButton" aria-label={drawer?'Fermer le menu':'Menu'} onClick={()=>{D(!drawer);O(false);clear()}}><Icon name={drawer?'close':'menu'}/></button></div>
@@ -358,9 +382,10 @@ function Player({panel}:{panel?:Panel}){
  {!p.alive&&<p>Tu as rejoint les morts. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta dernière voix.'}</p>}
  {p.alive&&!p.nominated&&<><button aria-expanded={intent==='nom'} onClick={()=>{clear();if(intent!=='nom')I('nom')}}>{intent==='nom'?'Annuler la nomination':'Nommer une personne'}</button>{intent==='nom'&&buttons('nom',i=>!s.roster[i].accused)}</>}</>}
 
- {nom&&s.votes?.at(-1)?.day===s.turn&&intent!=='nom'&&<VoteMap votes={s.votes} roster={s.roster}/>}
- {nom&&s.botNom&&<button disabled={pending} onClick={()=>send('skip')}>Passer</button>}
+ {/* « Passer » reste collé à « Nommer » : nommer n'est jamais obligatoire. Le schéma du dernier vote vient après. */}
+ {nom&&s.botNom&&<button disabled={pending} onClick={()=>send('skip')}>Passer sans nommer</button>}
  {!v&&pass}
+ {nom&&s.votes?.at(-1)?.day===s.turn&&intent!=='nom'&&<VoteMap votes={s.votes} roster={s.roster}/>}
  </>}
  </>}
  {s.masked&&!n&&!dawn&&!end&&<details className="pastime"><summary>Lire la gazette de l’hôtel</summary><Gazette pages={p.pages} busy={pending} right={page}/></details>}

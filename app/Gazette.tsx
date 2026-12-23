@@ -48,6 +48,7 @@ export function Gazette({pages,busy,right,done=false,more=true}:{pages:number,bu
  return <section className="gazette" aria-label="La gazette de l’hôtel">
  <Dial at={floor/5}/>
  <strong className="gazetteName">La gazette de l’hôtel</strong><small>Pour l’ambiance, aucun indice ici.</small>
+ {!rest&&<p className="rule">Lis l’histoire, la réponse est dedans. Une bonne réponse fait monter la cabine d’un étage.</p>}
  {rest?<p>Page lue. La cabine est {floors[floor]}.</p>:!page?<p>…</p>:<>
  <h3>{page[0]}</h3><p className="tale">{page[1]}</p><p className="ask">{page[2]}</p>
  <div className="answers">{order.map(i=><button type="button" key={i} className={'dark'+(picked!==null&&i===3?' good':picked===i?' bad':'')} disabled={busy||picked!==null} onClick={()=>answer(i)}>{page[i]}</button>)}</div>
