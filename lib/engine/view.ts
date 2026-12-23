@@ -7,6 +7,7 @@ import {planned, roleNames} from './night-full'
 import {choices, need} from './night-basic'
 import {actions} from './day-powers'
 import {GATHER} from './settings'
+import {canUndo} from './undo'
 
 export function layout(g: Game) {
   return JSON.stringify(g.players.map(p => [p.name, p.place]))
@@ -94,6 +95,7 @@ export function view(g: Game, x: Player, notice = '') {
       nominated: x.nominated,
       shot: x.shot,
       rode: x.rode === g.turn,
+      undo: canUndo(g, x),
       armed: armed(g, x),
       paged: x.paged === scene(g),
       pages: x.pages || 0,

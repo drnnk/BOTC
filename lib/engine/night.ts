@@ -11,6 +11,7 @@ export function night(g: Game) {
   g.high = g.botNoms = 0
   for (const x of g.players) {
     x.targets = []
+    x.tally = null
     x.nominated = x.accused = x.counted = x.hand = false
   }
   if (g.ext) startFullNight(g)

@@ -37,11 +37,12 @@ const asks: Record<string, string> = {
   n71: 'Qui veux-tu tuer cette nuit ?'
 }
 // La nuit, le même panneau pour tout le monde : même grille de noms, même nombre de touches, même bouton allumé au même moment.
-// Un pouvoir prend les premières touches, un nom sans importance complète.
+// Chaque nom touché va dans une case. Les premières servent au pouvoir (✦), les autres au soupçon (?), et chacune a sa croix pour se corriger.
+// Les deux sortes ont la même taille et la même couleur : seuls le signe et le mouvement changent. De loin, rien ne dit qui a un pouvoir.
 export function NightPick({s, send, pending}: {s: View; send: (op: string, value: string) => void; pending: boolean}) {
   const p = s.me,
     self = s.roster.findIndex(q => q.name === p.name)
-  const [picked, pick] = useState<number[]>([]),
+  const [cells, fill] = useState<(number | undefined)[]>([]),
     [role, name] = useState(''),
     [skip, pass] = useState(false)
   const power: Quiz | undefined =
@@ -52,53 +53,40 @@ export function NightPick({s, send, pending}: {s: View; send: (op: string, value
   const act = skip ? undefined : power,
     real = act?.count || 0,
     size = Math.max(s.slots, real)
+  const all = Array.from({length: size}, (_, k) => cells[k]),
+    free = all.indexOf(undefined),
+    // La case que remplira le prochain nom. Tout est plein : c'est la dernière qui change.
+    next = free < 0 ? size - 1 : free
   const mine = (k: number) => k < real
-  const can = (i: number, k: number) => (mine(k) ? act!.people.includes(i) : i !== self)
-  const step = Math.min(picked.length, size - 1),
-    wantsRole = !!act?.options.length || s.names.length > 0
-  const full = picked.length === size && (!wantsRole || !!role)
+  const can = (i: number) => (mine(next) ? act!.people.includes(i) : i !== self)
+  const wantsRole = !!act?.options.length || s.names.length > 0,
+    full = free < 0 && (!wantsRole || !!role)
   // Prêt une fois, prêt pour la nuit : changer d'avis ne fait pas attendre les autres. Redemandé à chaque nouvelle si l'envoi s'est perdu.
   useEffect(() => {
     if (full && !p.armed) send('armed', p.scene)
   }, [full, s])
-  const tap = (i: number) => {
-    const at = picked.indexOf(i)
-    if (at >= 0) pick(picked.slice(0, at))
-    else if (picked.length < size) pick([...picked, i])
-    else pick([...picked.slice(0, -1), i])
-  }
+  const put = (k: number, i: number | undefined) => fill(all.map((c, j) => (j === k ? i : c)))
+  const tap = (i: number) => (all.includes(i) ? put(all.indexOf(i), undefined) : put(next, i))
   // Un nom de soupçon ne change rien à la partie, et on le dit : il fait seulement bouger tous les doigts pareil.
-  const title = mine(step)
+  const title = mine(next)
     ? asks[act!.id] || act!.title
     : p.good
       ? 'Sur qui as-tu des soupçons ?'
       : 'Sur qui veux-tu faire peser les soupçons ?'
   const count = size === 3 ? 'trois' : 'deux'
-  const hint = mine(step)
-    ? real === size
-      ? 'Tous ces noms comptent.'
-      : (real > 1 ? 'Tes ' + real + ' premiers noms comptent. ' : 'Ce nom compte. ') +
-        (p.good ? 'Ensuite, tu diras sur qui tu as des soupçons' : 'Ensuite, tu diras sur qui faire peser les soupçons') +
-        ', juste pour ne pas te faire repérer.'
+  const hint = mine(next)
+    ? 'C’est ton pouvoir : ' + (real > 1 ? 'ces noms comptent' : 'ce nom compte') + ' vraiment.'
     : real
-      ? 'Ça ne change rien à la partie. Tout le monde touche ' + count + ' noms, pour que personne ne se fasse repérer.'
-      : 'Touche ' + count + ' noms. Ça ne change rien à la partie, c’est juste pour que personne ne se fasse repérer.'
-  const said = (from: number, to: number) =>
-    picked
-      .slice(from, to)
-      .map(i => s.roster[i].name)
-      .join(' et ')
-  const rest = picked.slice(real)
+      ? 'Rien à voir avec ton pouvoir. Tout le monde le fait, pour que personne ne se fasse repérer.'
+      : 'Touche ' + count + ' noms. Sans effet sur la partie : tout le monde le fait, pour que personne ne se fasse repérer.'
   function submit() {
-    if (!act && !skip) send('suspect', s.turn + ':' + picked.join(':'))
-    else if (power!.id === 'base') send('select', picked.slice(0, real).join(',') + (rest.length ? '|' + rest.join(':') : ''))
-    else
-      send(
-        'action',
-        JSON.stringify({id: power!.id, targets: picked.slice(0, real), option: act?.options.length ? role : '', skip, guess: rest})
-      )
+    const targets = all.slice(0, real),
+      guess = all.slice(real)
+    if (!act && !skip) send('suspect', s.turn + ':' + all.join(':'))
+    else if (power!.id === 'base') send('select', targets.join(',') + (guess.length ? '|' + guess.join(':') : ''))
+    else send('action', JSON.stringify({id: power!.id, targets, option: act?.options.length ? role : '', skip, guess}))
   }
-  const label = p.good ? 'Tes soupçons : ' : 'Soupçons sur : '
+  const missing = all.filter(c => c === undefined).length
   return (
     <div className="picker nightPick">
       <div className="choiceHead">
@@ -106,19 +94,23 @@ export function NightPick({s, send, pending}: {s: View; send: (op: string, value
         <small>{hint}</small>
       </div>
       <div className="targets">
-        {s.roster.map((q, i) => (
-          <button
-            type="button"
-            key={i}
-            aria-pressed={picked.includes(i)}
-            disabled={pending || (!picked.includes(i) && !can(i, step))}
-            onClick={() => tap(i)}
-          >
-            {picked.includes(i) ? picked.indexOf(i) + 1 + ' · ' : ''}
-            {q.name}
-            {!q.alive && <Dead />}
-          </button>
-        ))}
+        {s.roster.map((q, i) => {
+          const k = all.indexOf(i)
+          return (
+            <button
+              type="button"
+              key={i}
+              aria-pressed={k >= 0}
+              data-kind={k < 0 ? undefined : mine(k) ? 'pouvoir' : 'soupçon'}
+              disabled={pending || (k < 0 && !can(i))}
+              onClick={() => tap(i)}
+            >
+              {k >= 0 && <i>{mine(k) ? '✦' : '?'}</i>}
+              {q.name}
+              {!q.alive && <Dead />}
+            </button>
+          )
+        })}
       </div>
       {wantsRole && (
         <select aria-label={act?.options.length ? act.title : 'Son rôle, d’après toi'} value={role} onChange={e => name(e.target.value)}>
@@ -128,10 +120,22 @@ export function NightPick({s, send, pending}: {s: View; send: (op: string, value
           ))}
         </select>
       )}
-      <p className="recap" aria-live="polite">
-        <span>{real ? 'Ton choix : ' + (said(0, real) || '…') : label + (said(0, size) || '…')}</span>
-        <span>{real && real < size ? label + (said(real, size) || '…') : '\u00a0'}</span>
-      </p>
+      <div className="cells" aria-live="polite">
+        {all.map((i, k) => (
+          <button
+            type="button"
+            key={k + ':' + i}
+            data-kind={mine(k) ? 'pouvoir' : 'soupçon'}
+            disabled={pending || i === undefined}
+            aria-label={i === undefined ? undefined : 'Annuler ' + s.roster[i].name}
+            onClick={() => put(k, undefined)}
+          >
+            <small>{mine(k) ? '✦ Pouvoir' : '? Soupçon'}</small>
+            <b>{i === undefined ? '…' : s.roster[i].name}</b>
+            <em>{i === undefined ? '' : '✕'}</em>
+          </button>
+        ))}
+      </div>
       {power?.optional && (
         <button
           type="button"
@@ -139,7 +143,7 @@ export function NightPick({s, send, pending}: {s: View; send: (op: string, value
           disabled={pending}
           onClick={() => {
             pass(!skip)
-            pick([])
+            fill([])
             name('')
           }}
         >
@@ -148,7 +152,7 @@ export function NightPick({s, send, pending}: {s: View; send: (op: string, value
       )}
       <button type="button" className={'submit' + (full && s.go ? ' lit' : '')} disabled={pending || !full || !s.go} onClick={submit}>
         {!full
-          ? 'Choisis ' + (picked.length < size ? size - picked.length + ' nom' + (size - picked.length > 1 ? 's' : '') : 'un rôle')
+          ? 'Choisis ' + (missing ? missing + ' nom' + (missing > 1 ? 's' : '') : 'un rôle')
           : s.go
             ? 'Valider'
             : 'On attend tout le monde · ' + s.armed + ' / ' + s.roster.length}

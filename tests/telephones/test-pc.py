@@ -11,7 +11,7 @@ with sync_playwright() as p:
     g.click('text=Afficher les rôles');g.wait_for_timeout(1500);n=g.locator('.sheetTools >> text=Faire mon choix').count();ok('« Faire mon choix » chez les cinq',n==5,n);g.screenshot(path='/tmp/mystique/c0.png')
     for i in range(5):B(i).locator('.sheetTools >> text=Faire mon choix').click();g.wait_for_timeout(250)
     ok('Cinq panneaux ouverts en même temps',g.locator('.nightPick').count()==5,g.locator('.nightPick').count())
-    F=g.evaluate("[...document.querySelectorAll('.board')].map(b=>{const o=b.getBoundingClientRect();return [...b.querySelectorAll('.nightPick button,.nightPick .recap')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.x-o.x),Math.round(r.y-o.y),Math.round(r.width),Math.round(r.height)].join()}).join('|')})")
+    F=g.evaluate("[...document.querySelectorAll('.board')].map(b=>{const o=b.getBoundingClientRect();return [...b.querySelectorAll('.nightPick button,.nightPick .cells')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.x-o.x),Math.round(r.y-o.y),Math.round(r.width),Math.round(r.height)].join()}).join('|')})")
     ok('Panneaux identiques au pixel près',len(set(F))==1,F);g.screenshot(path='/tmp/mystique/c1.png')
     for i in range(5):
         for k in range(2):B(i).locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').first.click();g.wait_for_timeout(120)

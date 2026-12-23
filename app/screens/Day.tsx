@@ -14,12 +14,10 @@ import {CANDLES} from '../../lib/engine/settings'
 export function Discussion() {
   const {s, send} = useSession(),
     news = s.news.at(-1) || ''
+  // Autant de minutes que de vivants, moins deux. Un simple repère.
+  const minutes = Math.max(1, s.total - 2)
   const advice =
-    'Une bougie par minute, ' +
-    (s.total > 3 ? s.total - 2 + ' conseillées' : 'une seule conseillée') +
-    ' à ' +
-    s.total +
-    ' vivants. Juste pour se repérer.'
+    'Parlez environ ' + (minutes > 1 ? minutes + ' minutes' : 'une minute') + '.\nRien ne se passe à la fin, c’est juste un repère.'
   return (
     <>
       <Headline text={s.morning || news} />
@@ -28,7 +26,7 @@ export function Discussion() {
         (s.call >= 0 ? (
           <Gather key={'retour' + s.step} left={s.call} end={() => void send()} />
         ) : (
-          <Candles key={s.step} elapsed={s.plea} count={Math.max(1, s.total - 2)} text={advice} />
+          <Candles key={s.step} elapsed={s.plea} count={minutes} text={advice} />
         ))}
       <Advance />
       {s.turn === 1 ? (
@@ -112,7 +110,7 @@ export function Defense() {
           count={CANDLES}
           text={
             (s.nom === p.name ? 'C’est à toi de te défendre.' : 'La parole est à ' + s.nom + '.') +
-            ' Une bougie par minute, juste pour se repérer.'
+            '\nUne bougie par minute. Rien ne se passe à la fin.'
           }
         />
       )}

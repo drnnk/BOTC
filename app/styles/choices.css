@@ -366,21 +366,110 @@ button.submit,
 }
 
 /* La nuit, un seul panneau pour tous. Hauteurs fixes : rien ne bouge d'un joueur à l'autre. */
+
 .nightPick .choiceHead {
   min-height: 128px;
 }
-.nightPick .recap {
+/* Les cases : à quoi sert chaque nom touché, avec sa croix. */
+.nightPick .cells {
   display: grid;
-  gap: 4px;
-  margin: 8px 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  font-size: 14px;
-  line-height: 20px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 12px 0;
 }
-.nightPick .recap span {
-  display: block;
+.nightPick .cells button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+  margin: 0;
+  padding: 8px 12px;
+  text-align: left;
+  color: #fff0c8;
+  background: #2b1a40;
+  border: 1px solid #e4ba82;
+  box-shadow: none;
+}
+.nightPick .cells button:disabled {
+  opacity: 1;
+  border-style: dashed;
+  border-color: #5a2440;
+  color: #3a1430;
+  background: none;
+}
+.nightPick .cells small {
+  font-size: 12px;
+  line-height: 16px;
+  margin: 0;
+  color: #d9c6ee;
+}
+.nightPick .cells button:disabled small {
+  color: #5a2440;
+}
+.nightPick .cells b {
+  grid-row: 2;
+  font: 700 16px/24px var(--display);
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nightPick .cells em {
+  grid-row: 1/3;
+  grid-column: 2;
+  font:
+    400 20px/24px system-ui,
+    sans-serif;
+}
+.nightPick .targets i {
+  display: inline-block;
+  margin-right: 8px;
+  font:
+    700 16px/24px system-ui,
+    sans-serif;
+}
+/* Le pouvoir tombe comme un coup de tampon. Le soupçon hésite. */
+.nightPick .targets [data-kind='pouvoir'] {
+  animation: tampon 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.nightPick .targets [data-kind='soupçon'] {
+  animation: doute 0.5s ease-in-out;
+}
+@keyframes tampon {
+  0% {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 0 #ffe1a0;
+  }
+  55% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 4px #ffe1a0;
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 16px #ffe1a000;
+  }
+}
+@keyframes doute {
+  0% {
+    transform: none;
+    box-shadow: 0 0 0 0 #ffe1a0;
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 16px #ffe1a000;
+  }
+  20% {
+    transform: rotate(-4deg);
+  }
+  45% {
+    transform: rotate(3deg);
+  }
+  70% {
+    transform: rotate(-2deg);
+  }
 }
 .nightPick .submit.lit {
   animation: lit 0.9s ease-in-out 3;
@@ -392,6 +481,7 @@ button.submit,
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .nightPick .targets [data-kind],
   .nightPick .submit.lit {
     animation: none;
   }

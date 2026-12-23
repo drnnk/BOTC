@@ -1,6 +1,6 @@
 import {Prizes} from '../parts/Gazette'
 import {Headline} from '../parts/Headline'
-import {Roster} from '../parts/Roster'
+import {Revealed} from '../parts/Roster'
 import {Story} from '../parts/Story'
 import {useSession} from '../session'
 
@@ -11,7 +11,7 @@ export function End() {
     <>
       <Headline text={s.news.at(-1) || ''} />
       <h3>Grand salon</h3>
-      <Roster />
+      <Revealed />
       {s.masked && (
         <>
           <Story people={s.roster} votes={s.votes} />

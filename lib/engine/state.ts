@@ -82,6 +82,7 @@ export function seat(key: string, name: string, bot = false) {
     pages: 0,
     hunches: 0, // soupçons de la nuit
     hits: 0, // dont justes
+    tally: null as [number, number] | null, // soupçons et réussites d'avant cette nuit, pour pouvoir annuler
     whisper: -1, // nom soufflé avant les nominations
     armed: '', // prêt pour cet écran
     smiled: 0,

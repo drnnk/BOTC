@@ -27,7 +27,7 @@ with sync_playwright() as p:
         ouvre(h);
         if i==0:ok('La nuit aussi, les smileys sont là',h.locator('.smileyBar').count()==1)
         h.locator('.sheetTools >> text=Faire mon choix').tap();h.wait_for_timeout(300)
-        F.append(h.evaluate("[...document.querySelectorAll('.nightPick button,.nightPick select,.nightPick .recap')].map(e=>{const r=e.getBoundingClientRect();return [e.className.replace('targets',''),r.x|0,r.y|0,r.width|0,r.height|0].join()})"));Q.append(h.locator('.nightPick strong').first.inner_text())
+        F.append(h.evaluate("[...document.querySelectorAll('.nightPick button,.nightPick select,.nightPick .cells')].map(e=>{const r=e.getBoundingClientRect();return [e.className.replace('targets',''),r.x|0,r.y|0,r.width|0,r.height|0].join()})"));Q.append(h.locator('.nightPick strong').first.inner_text())
         if i<2:h.screenshot(path=f'/tmp/mystique/p{i}.png')
     ok('Même panneau au pixel près chez les cinq',all(f==F[0] for f in F),[[a for a,b in zip(f,F[0]) if a!=b] for f in F]);print('    ',Q)
     S=lambda h:h.locator('.nightPick .submit')
@@ -44,13 +44,23 @@ with sync_playwright() as p:
             if i not in allume and S(h).is_enabled():allume[i]=time.time()
         P[0].wait_for_timeout(60)
     ok('« Valider » s’allume partout presque ensemble (écart ≤ 2,5 s)',len(allume)==5 and max(allume.values())-min(allume.values())<=2.5,round(max(allume.values())-min(allume.values()),2) if allume else '');print('     écart',round(max(allume.values())-min(allume.values()),2),'s · délai',round(min(allume.values())-debut,1),'s');P[0].screenshot(path='/tmp/mystique/p3.png')
+    # Se tromper : une croix par case, puis « refaire mon choix » après avoir validé
+    h=P[1];C=h.locator('.nightPick .cells button');nom=C.nth(1).inner_text();C.first.tap();h.wait_for_timeout(250)
+    ok('La croix n’efface que sa case',C.first.is_disabled() and C.nth(1).inner_text()==nom,C.all_inner_texts());h.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').last.tap();h.wait_for_timeout(250);ok('… et on peut revalider sans attendre les autres',S(h).is_enabled())
+    D=[]
     for i,h in enumerate(P):
         S(h).tap();h.wait_for_timeout(500)
+        if i<4:
+            ferme(h);u=h.locator('button:has-text("Je me suis trompé")');ok(f'{N[i]} : « Je me suis trompé » proposé',u.count()==1);D.append(h.evaluate("(()=>{const r=[...document.querySelectorAll('button')].find(b=>b.innerText.includes('trompé')).getBoundingClientRect();return [r.x|0,r.width|0,r.height|0].join()})()"))
+        if i==2:
+            h.screenshot(path='/tmp/mystique/p9.png');u.tap();h.wait_for_selector('.nightPick');h.wait_for_timeout(400);ok('Annulé : cases vides, à refaire',all(x.endswith('…') for x in h.locator('.cells button').all_inner_texts()) and u.count()==0 and P[0].locator('.nightPick').count()==0,h.locator('.cells button').all_inner_texts());h.screenshot(path='/tmp/mystique/p10.png')
+            for _ in range(2):h.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').last.tap();h.wait_for_timeout(150)
+            S(h).tap();h.wait_for_timeout(500);ferme(h)
         if i<4:ok('… la nuit attend la dernière validation',T(h)=='Nuit 1')
     for _ in range(12):
         P[0].wait_for_timeout(600)
         if all(T(h)=='Réveil 1' for h in P):break
-    ok('Réveil partout',all(T(h)=='Réveil 1' for h in P),[T(h) for h in P]);A=lambda h:h.locator('.advance button')
+    ok('« Je me suis trompé » : même bouton pour tous',len(set(D))==1,D);ok('Réveil partout',all(T(h)=='Réveil 1' for h in P),[T(h) for h in P]);A=lambda h:h.locator('.advance button')
     ok('Réveil : il faut d’abord ouvrir sa carte',all(A(h).is_disabled() and 'Ouvre d’abord' in A(h).inner_text() for h in P),[A(h).inner_text() for h in P])
     for i,h in enumerate(P):
         ouvre(h);h.wait_for_timeout(300);ferme(h)

@@ -255,3 +255,67 @@ test('Smileys de jour : refermer sa carte en envoie toujours un, et des fantôme
     Date.now = vrai
   }
 })
+
+test('Se tromper : chacun peut refaire son choix tant que la nuit n’est pas jouée', () => {
+  const {presets} = require('../lib/script.ts')
+  let annules = 0
+  for (const {mask} of presets)
+    for (let essai = 0; essai < 12; essai++) {
+      const n = 5 + (essai % 5),
+        p = game(false, mask, 0)
+      p.masked = true
+      for (let i = 0; i < n; i++) run(p, 'k' + i, 'join', 'P' + i, p.step)
+      for (let i = 0; i < n; i++) run(p, 'k' + i, 'ready', '', p.step)
+      const vue = i => localViews(p)[i]
+      const choisir = (i, d) => {
+        const v = vue(i),
+          autre = (i + d) % n
+        if (v.choices.length)
+          return run(
+            p,
+            'k' + i,
+            'select',
+            [...v.choices]
+              .slice(d === 1 ? 0 : -v.needed)
+              .slice(0, v.needed)
+              .join(',') +
+              '|' +
+              autre,
+            p.step
+          )
+        const q = v.actions[0]
+        if (!q) return run(p, 'k' + i, 'suspect', p.turn + ':' + autre, p.step)
+        const noms = d === 1 ? q.people.slice(0, q.count) : q.count ? q.people.slice(-q.count) : []
+        return run(
+          p,
+          'k' + i,
+          'action',
+          JSON.stringify({id: q.id, targets: noms, option: q.options[0] || '', skip: false, guess: [autre]}),
+          p.step
+        )
+      }
+      const finir = (i, d) => {
+        for (let k = 0; k < 3 && !vue(i).me.rode && p.phase === 'Nuit'; k++) choisir(i, d)
+      }
+      for (let i = 0; i < n - 1; i++) {
+        finir(i, 1)
+        assert.ok(vue(i).me.rode && vue(i).me.undo, 'annulable')
+        const avant = [p.players[i].hunches, p.players[i].hits]
+        run(p, 'k' + i, 'undo', vue(i).me.scene, p.step)
+        annules++
+        assert.ok(!vue(i).me.rode && !vue(i).me.undo && vue(i).me.armed, 'à refaire, sans faire attendre les autres')
+        assert.equal(p.players[i].path.filter(s => s.t === p.turn).length, 0, 'le bilan oublie')
+        assert.ok(p.players[i].hunches <= avant[0] && p.players[i].hits <= avant[1])
+        finir(i, 2)
+        assert.equal(p.players[i].path.filter(s => s.t === p.turn).length, 1, 'un seul soupçon gardé')
+        assert.ok(p.players[i].hunches <= 1)
+      }
+      finir(n - 1, 1)
+      // Un rôle changé en pleine nuit (Voleur de corps) peut encore poser une question : la nuit a quand même commencé.
+      assert.ok(p.phase !== 'Nuit' || p.ext?.open, 'la nuit se joue dès que le dernier a choisi')
+      const etape = p.step
+      run(p, 'k0', 'undo', 'Nuit' + p.turn, p.step)
+      assert.equal(p.step, etape, 'trop tard pour annuler')
+    }
+  assert.ok(annules > 200)
+})

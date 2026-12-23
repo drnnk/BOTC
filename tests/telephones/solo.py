@@ -40,4 +40,7 @@ with sync_playwright() as p:
         g.wait_for_timeout(450)
         if g.locator('.tally').count():g.tap('.tally');g.wait_for_timeout(150)
     ok('La partie va jusqu’au bout',T()=='Épilogue',(T(),vus[-8:]));ok('Nuit, réveil, jour, nominations, défense et vote sont passés',all(any(v.startswith(k) for v in vus) for k in ('Nuit','Réveil','Jour','Nominations','Défense','Vote')),vus)
+    g.wait_for_timeout(900);J=g.locator('.revealed > details > summary');ok('Fin : tous les joueurs se touchent',J.count()==7 and not g.locator('.revealed .bio').first.is_visible(),J.count());g.screenshot(path='/tmp/mystique/fin1.png')
+    J.nth(2).tap();g.wait_for_timeout(500);ouvert=g.locator('.revealed > details[open] .bio');role=J.nth(2).locator('strong').inner_text();ok('… et son pouvoir s’explique',ouvert.count()==1 and role in ouvert.inner_text() and len(ouvert.inner_text())>60,role);J.nth(2).scroll_into_view_if_needed();g.screenshot(path='/tmp/mystique/fin2.png')
+    J.nth(4).tap();g.wait_for_timeout(400);ok('Une seule carte ouverte à la fois',g.locator('.revealed > details[open]').count()==1)
     ok('Aucune erreur',not E,E);print(sum(R),'/',len(R));b.close()

@@ -980,3 +980,46 @@ body:has(.stage.dawn):before {
   font-size: 14px;
   line-height: 20px;
 }
+
+/* La fin : on touche un joueur, sa carte s'ouvre. */
+.revealed > details > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  text-align: left;
+  color: #fff0c8;
+}
+.revealed > details > summary:before {
+  content: none;
+}
+.revealed > details > summary:after {
+  content: '＋';
+  visibility: visible;
+}
+.revealed > details[open] > summary:after {
+  content: '−';
+}
+.revealed summary strong[data-camp='bien'] {
+  color: #cdb4ff;
+}
+.revealed summary strong[data-camp='mal'] {
+  color: #ff97a8;
+}
+.revealed .bio {
+  margin: 0;
+  padding-bottom: 16px;
+  border: 0;
+}
+.revealed .bio strong {
+  color: #ffd98a;
+  font-size: 20px;
+}
+.revealed .bio small {
+  display: block;
+  color: #d9c6ee;
+}
+.plea p {
+  white-space: pre-line;
+}

@@ -6,7 +6,12 @@ import {useSession} from '../session'
 
 // La nuit. Tout le monde lit et fait la même chose, pouvoir ou pas.
 export function Night() {
-  const {s, p, send, pending} = useSession()
+  const {s, p, send, pending, panels} = useSession()
+  // Même bouton pour tous, pouvoir ou pas. La fenêtre de choix se rouvre aussitôt.
+  async function redo() {
+    await send('undo', p.scene)
+    panels.setChoosing(true)
+  }
   const done = p.rode && (p.paged || !s.paper)
   return (
     <>
@@ -26,6 +31,11 @@ export function Night() {
             <Gazette pages={p.pages} busy={pending} right={() => send('page', p.scene)} done={p.paged} />
           ) : (
             <p>Ton choix est fait. Garde le silence, le jour se lève quand tout le monde a choisi.</p>
+          )}
+          {p.undo && (
+            <button type="button" className="dark" disabled={pending} onClick={redo}>
+              Je me suis trompé : refaire mon choix
+            </button>
           )}
           <div className="progress" aria-live="polite">
             {s.aboard} / {s.roster.length} sont prêts pour le réveil.{done ? ' Garde un œil sur ta carte.' : ''}

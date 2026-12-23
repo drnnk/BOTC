@@ -10,6 +10,7 @@ import {choices, clues, lateNight, need, resolveNight} from './night-basic'
 import {actions, autoDay, act} from './day-powers'
 import {GATHER, isDay, smileys} from './settings'
 import {check, kill, works} from './life'
+import {canUndo, takeBack} from './undo'
 import {layout, view} from './view'
 
 function tick(g: Game) {
@@ -127,10 +128,12 @@ export function run(g: Game, key: string, op: string, value: string, step: numbe
     if (turn !== g.turn || !seen.length || seen.some(p => !p || p === x)) throw Error('Choix invalide.')
     if (x.rode !== g.turn && !choices(g, x).length && !(g.ext && actions(g, x).length)) {
       x.rode = g.turn
+      x.tally = [x.hunches || 0, x.hits || 0]
       hunch(g, x, q)
       trace(g, x, 'n', picks)
     }
   }
+  if (op === 'undo' && value === scene(g) && canUndo(g, x)) takeBack(g, x)
   if (g.masked && op === 'armed' && value === scene(g)) x.armed = value
   if (op === 'smiley' && value.startsWith('auto:')) {
     // Carte refermée sans rien envoyer : un smiley part quand même. Lire sa carte et plaisanter se ressemblent, il y a toujours un alibi.

@@ -55,6 +55,8 @@ export function useCall({
     const w = was.current
     was.current = {ready: on ? ready : -1, mine, calling, open}
     if (w.ready < 0 && !w.open && !on) return
+    // Les nominations sont passées : l'annonce n'a plus rien à faire là.
+    if (w.open && !open) say('')
     let text = '',
       rings = 0
     if (open && !w.open && w.ready >= 0) {
