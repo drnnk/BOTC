@@ -5,11 +5,11 @@ const mix=<T,>(a:T[])=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=ran
 const ids=(n:number)=>Array.from({length:n},(_,i)=>i)
 function seat(key:string,name:string,bot=false){return {place:0,extra:{} as Extra,key,name,bot,ready:bot,role:-1,shown:-1,alive:true,ghost:true,notes:[] as string[],targets:[] as number[],shot:false,virgin:false,accused:false,nominated:false,hand:false,counted:false,pass:false,rode:0,paged:'',pages:0,hunches:0,hits:0}}
 type P=ReturnType<typeof seat>
-export function game(demo=false,mask=0,places=0){return {places,ext:null as ExtraState|null,demo,mask:validMask(mask)?mask:0,foolUsed:false,minionNom:false,demonVote:false,votes:[] as {day:number,target:number,voters:number[]}[],players:[] as P[],phase:'Salon',step:0,turn:0,until:0,news:[] as string[],poison:-1,guard:-1,master:-1,red:-1,executed:-1,dead:-1,block:-1,high:0,nom:-1,cursor:0,next:0,extended:false,masked:false,botNoms:0,botHistory:[] as number[],practice:-1,late:false,marks:[] as string[]}}
+export function game(demo=false,mask=0,places=0){return {places,ext:null as ExtraState|null,demo,mask:validMask(mask)?mask:0,foolUsed:false,minionNom:false,demonVote:false,votes:[] as {day:number,target:number,voters:number[]}[],players:[] as P[],phase:'Salon',step:0,turn:0,until:0,news:[] as string[],poison:-1,guard:-1,master:-1,red:-1,executed:-1,dead:-1,block:-1,high:0,nom:-1,cursor:0,next:0,extended:false,masked:false,botNoms:0,botHistory:[] as number[],practice:-1,late:false,paper:false,marks:[] as string[]}}
 type G=ReturnType<typeof game>
-// Nuit masquée : chacun fait un choix et lit une page, pouvoir ou non. Rien ne distingue celui qui agit, et le jour attend tout le monde.
+// Nuit masquée : chacun fait un choix, pouvoir ou non. Avec la gazette (paper), chacun lit aussi une page. Rien ne distingue celui qui agit, et le jour attend tout le monde.
 const scene=(g:G)=>(['Nuit','Dernier regard'].includes(g.phase)?'Nuit':g.phase)+g.turn
-const aboard=(g:G,x:P)=>x.bot||x.rode===g.turn&&x.paged===scene(g)
+const aboard=(g:G,x:P)=>x.bot||x.rode===g.turn&&(!g.paper||x.paged===scene(g))
 const settled=(g:G)=>!g.masked||g.players.every(x=>aboard(g,x))
 const alive=(g:G)=>g.players.filter(x=>x.alive)
 const good=(x:P)=>x.extra?.good??isGood(x.role)
@@ -327,7 +327,7 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  if(good(x)){x.hunches=(x.hunches||0)+1;if(demon(q))x.hits=(x.hits||0)+1}
  }
  }
- if(g.masked&&op==='page'&&!['Salon','Épilogue'].includes(g.phase)&&x.pages<999){x.pages=(x.pages||0)+1;if(value===scene(g))x.paged=value}
+ if(g.paper&&op==='page'&&!['Salon','Épilogue'].includes(g.phase)&&x.pages<999){x.pages=(x.pages||0)+1;if(value===scene(g))x.paged=value}
  if(step===g.step){
  if(g.ext&&op==='action')executeMix(g,x,value)
  if(g.phase==='Salon'&&g.places){
@@ -398,7 +398,7 @@ function view(g:G,x:P,notice=''){
  const a=g.players
  const end=g.phase==='Épilogue',v=g.phase==='Vote',nighttime=['Nuit','Dernier regard'].includes(g.phase)
  const visible=(p:P)=>nighttime&&g.ext?g.ext.before[a.indexOf(p)]:p.alive||nighttime&&a[g.dead]===p
- return {places:g.places||0,layout:g.places&&g.phase==='Salon'?layout(g):'',actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?nightNews(g.dead>=0?[a[g.dead].name]:[]):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&botTargets(g).length>0,readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:g.ext?nighttime&&g.ext.queue.indexOf(a.indexOf(x))>0:nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,masked:!!g.masked,aboard:nighttime&&g.masked?a.filter(q=>aboard(g,q)).length:0,
+ return {places:g.places||0,layout:g.places&&g.phase==='Salon'?layout(g):'',actions:g.ext?actions(g,x):[],host:a[0]===x,morning:g.ext&&g.phase==='Discussion'?morning(g):g.phase==='Discussion'?nightNews(g.dead>=0?[a[g.dead].name]:[]):'',mask:g.mask??0,votes:g.votes??[],botNom:g.demo&&g.botNoms===0&&botTargets(g).length>0,readyCount:a.filter(p=>p.pass||p.bot).length,notice,practice:g.practice??-1,needed:need(g,x),waiting:g.ext?nighttime&&g.ext.queue.indexOf(a.indexOf(x))>0:nighttime&&!g.late&&g.turn>1&&g.phase==='Nuit'&&x.alive&&[5,13,26].includes(x.shown),phase:nighttime?'Nuit':g.phase,turn:g.turn,news:g.news,step:g.step,remaining:g.until-Date.now(),demo:g.demo,masked:!!g.masked,paper:!!g.paper,aboard:nighttime&&g.masked?a.filter(q=>aboard(g,q)).length:0,
  roster:a.map(q=>({hits:end?q.hits||0:0,hunches:end?q.hunches||0:0,pages:end?q.pages||0:0,place:q.place||0,name:q.name,role:end?q.role:-1,alive:visible(q),ready:q.ready,ghost:q.ghost,accused:q.accused,hand:v&&q.hand,abstained:v&&!g.demo&&q.pass,counted:v&&q.counted})),
  me:{name:x.name,undead:!!x.extra?.hidden,role:end?x.role:x.shown,good:x.extra?.good??isGood(x.shown),alive:visible(x),notes:x.notes,ready:x.ready,pass:x.pass,hand:x.hand,ghost:x.ghost,counted:x.counted,nominated:x.nominated,shot:x.shot,rode:x.rode===g.turn,paged:x.paged===scene(g),pages:x.pages||0,scene:scene(g),targets:nighttime?x.targets.map(j=>a[j].name):[]},
  choices:choices(g,x),total:a.filter(visible).length,block:a[g.block]?.name||'',high:g.high,extended:g.extended,

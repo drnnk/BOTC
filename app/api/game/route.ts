@@ -4,6 +4,8 @@ import {build} from '../../../lib/build'
 // Seule la version en ligne est donnée ici, pour que l'appli sache si elle est à jour.
 export const dynamic='force-dynamic'
 export function GET(){return Response.json({build},{headers:{'Cache-Control':'no-store'}})}
+// La gazette de l'hôtel est gardée de côté : passer à true la remet dans les nouvelles parties.
+const GAZETTE=false
 export async function POST(req:Request){
  try{
  const {key,op,value,step,room,demo,mask,places}=await req.json() as {key:string,op:string,value:string,step:number,room:string,demo:boolean,mask?:number,places?:number}
@@ -16,6 +18,7 @@ export async function POST(req:Request){
  const code=crypto.randomUUID().slice(0,7).toUpperCase()
  const g=game(demo===true,mask,demo===true?0:Number.isInteger(places)&&places!>=5&&places!<=15?places:5)
  g.masked=true
+ g.paper=GAZETTE
  const data=run(g,key,op,value,step)
  await db.prepare('INSERT INTO rooms VALUES(?,?,0,?)').bind(code,JSON.stringify(g),Number.MAX_SAFE_INTEGER).run()
  return Response.json({...data,room:code,build})

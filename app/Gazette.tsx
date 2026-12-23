@@ -62,11 +62,11 @@ export function Gazette({pages,busy,right,done=false,more=true}:{pages:number,bu
 type Guest={name:string,hits:number,hunches:number,pages:number}
 const names=(l:string[])=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l.at(-1)
 // Le palmarès de la soirée, une fois les rôles révélés.
-export function Prizes({people}:{people:Guest[]}){
+export function Prizes({people,paper}:{people:Guest[],paper:boolean}){
  const nose=Math.max(...people.map(p=>p.hits)),reader=Math.max(...people.map(p=>p.pages))
  const sharp=people.filter(p=>p.hits===nose),avid=people.filter(p=>p.pages===reader)
- if(!reader)return null
+ if(!(paper?reader:people.some(p=>p.hunches)))return null
  return <div className="prizes"><h3>Palmarès de l’hôtel</h3>
  <p>{nose?'Meilleur flair : '+names(sharp.map(p=>p.name))+'. '+(nose>1?nose+' nuits':'Une nuit')+' à soupçonner le Démon.':'La nuit, personne du Bien n’a soupçonné le Démon.'}</p>
- <p>Plus fidèle lecteur de la gazette : {names(avid.map(p=>p.name))}. {reader} page{reader>1?'s':''} bien lue{reader>1?'s':''}.</p></div>
+ {paper&&<p>Plus fidèle lecteur de la gazette : {names(avid.map(p=>p.name))}. {reader} page{reader>1?'s':''} bien lue{reader>1?'s':''}.</p>}</div>
 }

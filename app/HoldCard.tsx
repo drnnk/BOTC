@@ -259,13 +259,15 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{
   if(sheet.current)sheet.current.style.transform=offset()
   aim()
  }
- // easy : from anywhere on the card, 60 px down are enough. The handle still wants a third of the way.
- function release(y:number,t:number,easy=false){
+ // from : the gesture began on the card itself, at that height. 60 px down are enough, less near the bottom edge.
+ // Browsers swallow the first pixels of a gesture, so d.y is not its real start. The handle still wants a third of the way.
+ function release(y:number,t:number,from?:number){
   const d=drag.current!
   d.samples.push({t,y})
   const speed=flickSpeed(d.samples,t)
   const opens=drawerOpens(drawerPosition(d.start,d.y-y,d.travel),d.start,speed)
-  settle(opens&&!(easy&&!isFlick(speed)&&y-d.y>=60),false,isFlick(speed)?speed:0)
+  const down=from!==undefined&&!isFlick(speed)&&y-from>=Math.min(60,Math.max(24,(window.innerHeight-from)/2))
+  settle(opens&&!down,false,isFlick(speed)?speed:0)
  }
  // Card open: a swipe down anywhere on it brings it back, unless its text still has to scroll up first.
  const hand=useRef({grab,pull,release,settle})
@@ -296,7 +298,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{
   const end=(e:TouchEvent)=>{
    if(mine&&drag.current?.id===touchId){
     if(e.type==='touchcancel')hand.current.settle(true)
-    else hand.current.release(e.changedTouches[0].clientY,e.timeStamp,true)
+    else hand.current.release(e.changedTouches[0].clientY,e.timeStamp,from!.y)
    }
    mine=false;from=null
   }
