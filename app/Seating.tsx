@@ -1,3 +1,4 @@
+import {Dead,Skull} from './Icon'
 import {distribution} from '../lib/script'
 function seatAngle(size:number,height:number,i:number){
  // Approximate equal arc lengths, so the end seats don't bunch together.
@@ -68,10 +69,10 @@ export function TownSquare({people,name}:{people:{name:string,alive:boolean,ghos
  const t=seatAngle(size,height,i)
  const status=p.alive?'En vie':p.ghost?'Parmi les morts, une voix':'Parmi les morts, plus de voix'
  return <div key={i} className={'life '+(p.alive?'living':p.ghost?'voteLeft':'spent')} aria-label={p.name+' · '+status} style={{left:50+38*Math.sin(t)+'%',top:50-100*(height-58)/2/height*Math.cos(t)+'%'}}>
- <b>{i+1}</b><span>{p.name===name?'Toi':p.name}</span></div>
+ <b>{p.alive?i+1:<Skull/>}</b><span>{p.name===name?'Toi':p.name}</span></div>
  })}
  </div>
  <div className="lifeKey"><span><i className="living"/>En vie</span><span><i className="voteLeft"/>Mort · 1 voix</span><span><i className="spent"/>Mort · 0 voix</span></div>
- {people.map((p,i)=><div className="seat" key={i}><span>{i+1} · {p.name}{p.name===name?' (toi)':''}</span><span>{p.alive?'En vie':p.ghost?'† 1 voix':'† 0 voix'}</span></div>)}
+ {people.map((p,i)=><div className="seat" key={i}><span>{i+1} · {p.name}{p.name===name?' (toi)':''}</span><span>{p.alive?'En vie':p.ghost?'1 voix':'0 voix'}{!p.alive&&<Dead/>}</span></div>)}
  </div></details>
 }

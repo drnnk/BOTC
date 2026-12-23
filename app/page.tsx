@@ -8,15 +8,16 @@ import Install from './Install'
 import {VoteMap} from './VoteMap'
 import {MusicPanel,useMusic,duckMusic} from './Music'
 import {momentOf} from '../lib/music'
-import {Icon} from './Icon'
+import {Icon,Dead,Skull} from './Icon'
 import {Gazette,Prizes,openBook} from './Gazette'
 import {NightPick} from './NightPick'
+import {Candle} from './Candle'
 import {SmileyBar,SmileySky} from './Smileys'
 import {useBack} from './useBack'
 import {renew,useFresh} from './useFresh'
 import {Arrivals,Count,LobbyBar,Steps,waitingFor,type Stop} from './Lobby'
 import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
-import {testTable,localViews,localMove,run} from '../lib/game'
+import {testTable,localViews,localMove,run,PLEA} from '../lib/game'
 type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
 import {Coin,RoleGuide,Power} from './RoleGuide'
 function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:string,value:string)=>void,pending:boolean}){
@@ -24,7 +25,7 @@ function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:st
  const submit=(skip=false)=>send('action',JSON.stringify({id:q.id,targets,option,skip}))
  return <div className="picker"><strong>{q.title}</strong>
  {q.count>0&&<><p>{targets.length} / {q.count}{targets.length>0&&' · '+targets.map(i=>s.roster[i].name).join(', ')}</p>
- <div className="targets">{q.people.map(i=><button type="button" disabled={pending} key={i} aria-pressed={targets.includes(i)} onClick={()=>choose(targets.includes(i)?targets.filter(j=>j!==i):[...targets,i].slice(-q.count))}>{targets.includes(i)?'✓ ':''}{s.roster[i].name}{!s.roster[i].alive?' †':''}</button>)}</div></>}
+ <div className="targets">{q.people.map(i=><button type="button" disabled={pending} key={i} aria-pressed={targets.includes(i)} onClick={()=>choose(targets.includes(i)?targets.filter(j=>j!==i):[...targets,i].slice(-q.count))}>{targets.includes(i)?'✓ ':''}{s.roster[i].name}{!s.roster[i].alive&&<Dead/>}</button>)}</div></>}
  {!!q.options.length&&<select aria-label={q.title} value={option} onChange={ev=>setOption(ev.target.value)}><option value="">Choisir…</option>{q.options.map(o=><option key={o}>{o}</option>)}</select>}
  <button disabled={pending||targets.length!==q.count||!!q.options.length&&!option} onClick={()=>submit()}>Confirmer</button>
  {q.optional&&<button className="dark" disabled={pending} onClick={()=>submit(true)}>Passer</button>}</div>
@@ -255,7 +256,7 @@ function Player({panel}:{panel?:Panel}){
  <strong aria-live="polite">{list.length} / {amount} · {names||'Aucune cible'}</strong>
  <div className="targets">{s.roster.map((q,i)=>valid(i)&&<button type="button" key={i} aria-pressed={list.includes(i)} disabled={pending} onClick={()=>{
  I(op);select(list.includes(i)?list.filter(j=>j!==i):list.length===amount?[...list.slice(0,-1),i]:[...list,i])
- }}>{list.includes(i)?'✓ ':''}{q.name}{!q.alive?' †':''}</button>)}</div>
+ }}>{list.includes(i)?'✓ ':''}{q.name}{!q.alive&&<Dead/>}</button>)}</div>
  {op==='nom'&&list.length===1&&!s.roster[list[0]].alive&&<p role="status">{names} est déjà parmi les morts. Tu peux quand même proposer ce nom. Si le vote aboutit, personne d’autre ne sera exécuté aujourd’hui.</p>}
  <button className="submit" disabled={pending||list.length!==amount} onClick={()=>send(op,list.join(','))}>{list.length===amount?label+' '+names:'Choisis '+(amount-list.length)+' cible'+(amount-list.length>1?'s':'')}</button>
  {list.length>0&&<button className="dark" onClick={clear}>Effacer la sélection</button>}
@@ -267,14 +268,14 @@ function Player({panel}:{panel?:Panel}){
  const pass=<div className="advance">
  <button className={p.pass?'dark':''} disabled={pending||s.paper&&dawn&&!p.paged||sync&&!s.go&&!p.pass} onClick={()=>talking&&s.masked&&!p.pass?(clear(),asking(s.step)):send('pass',p.pass?'no':'yes')}>{p.pass?'C’est noté ✓ · Annuler':sync&&!s.go?p.armed||readStep===s.step?'On attend tout le monde · '+s.armed+' / '+s.roster.length:'Ouvre d’abord ta carte':nextLabel}</button>
  <div className="progress" aria-live="polite">{s.readyCount} / {s.roster.length} ont confirmé{p.pass?' · En attente du groupe':''}</div></div>
- const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive?' †':''}</span><span>{lobby?(q.ready?'OK ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':q.abstained?'Abstention':'—')+(q.counted?' ✓':''):q.alive?'En vie':q.ghost?'1 voix':'0 voix'}</span></div>
+ const row=(q:View['roster'][number],i:number)=><div className="seat" key={i}><span>{i+1} · {q.name}{q.name===p.name?' (toi)':''}{!q.alive&&<Dead/>}</span><span>{lobby?(q.ready?'OK ✓':'En attente'):end?roles[q.role]:v?(q.hand?'Main levée':q.abstained?'Abstention':'—')+(q.counted?' ✓':''):q.alive?'En vie':q.ghost?'1 voix':'0 voix'}</span></div>
  const mine=!!(s.choices.length||s.actions.length)
  // Sans pouvoir à utiliser, on désigne un soupçon : même bouton, même panneau, mêmes gestes.
  const hunch=s.masked&&n&&!p.rode&&!mine
  const canAct=mine||hunch
  const page=()=>send('page',p.scene)
  const reveal=<><HoldCard key={scene} fresh={(n||dawn)&&s.turn===1&&(panel?panel.first:opening.current===scene)} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}} extra={s.masked&&(talking||nom||def||v)&&<SmileyBar send={i=>send('smiley',String(i))}/>}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div className="cardLevels"><span>Joueur : {levelName(p.role)}</span><span>Table : {levels[impact[p.role]-1]}</span></div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
- {!p.alive&&<p>{p.undead?'Le cercle te croit parmi les morts, mais tu es toujours en jeu.':'Tu as rejoint les morts.'} {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
+ {!p.alive&&<p className="gone"><Skull/>{p.undead?'Le cercle te croit parmi les morts, mais tu es toujours en jeu.':'Tu as rejoint les morts.'} {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
  {p.notes.map((z,i)=><p key={i}>{typo(z)}</p>)}
  {s.paper&&dawn&&<Gazette pages={p.pages} busy={pending} right={page} done={p.paged} more={false}/>}
  <PrivateGuide state={s}/>
@@ -289,7 +290,7 @@ function Player({panel}:{panel?:Panel}){
  </PrivateChoices>}
  {poll===s.step&&talking&&!p.pass&&<PrivateChoices close={()=>{asking(-1);clear()}}><div className="picker">
  <div className="choiceHead"><strong>Qui est le Démon, d’après toi&nbsp;?</strong><small>Personne ne verra ta réponse. Si un nom sort du lot, la rumeur circulera.</small></div>
- <div className="targets">{s.roster.map((q,i)=><button type="button" key={i} aria-pressed={chosen[0]===i} disabled={pending||q.name===p.name} onClick={()=>select([i])}>{q.name}{!q.alive?' †':''}</button>)}</div>
+ <div className="targets">{s.roster.map((q,i)=><button type="button" key={i} aria-pressed={chosen[0]===i} disabled={pending||q.name===p.name} onClick={()=>select([i])}>{q.name}{!q.alive&&<Dead/>}</button>)}</div>
  <button className="submit" disabled={pending||!chosen.length} onClick={()=>send('whisper',String(chosen[0]))}>{chosen.length?'Valider':'Choisis un nom'}</button></div></PrivateChoices>}</>
  const voiceButton=<button className="link" aria-pressed={voice} disabled={!narrator} onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue au Mystique.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
  const voiceOptions=<details className="voiceOptions"><summary>Voix du narrateur</summary>{narrator?<><label>Voix française<select value={narrator.voiceURI} onChange={e=>{speechSynthesis.cancel();setSpeaker(e.target.value);localStorage.setItem('hotelVoice',e.target.value)}}>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label>
@@ -342,7 +343,7 @@ function Player({panel}:{panel?:Panel}){
  }
  const dayNote=s.news.at(-1)||'',table=tableStep===s.step
  const title=talking?'Jour '+s.turn:dawn?'Réveil '+s.turn:n?'Nuit '+s.turn:s.phase
- return <main className={'stage '+(talking?'sun':'moon')} key={scene}>
+ return <main className={'stage '+(talking?'sun':'moon')+(!p.alive&&!end?' departed':'')} key={scene}>
  {err}{leaving&&leaveBox}
  <div className="topbar"><div className="stagebar"><div className="stageTitle"><strong>{title}</strong><small>{s.demo?'Démo · ':''}{s.roster.filter(q=>q.alive).length} / {s.roster.length} en vie</small></div>
  <MiniTable people={s.roster} name={p.name} nom={v||def?s.nom:''} vote={v} day={talking||dawn} open={table} toggle={()=>spread(table?-1:s.step)}/>
@@ -361,6 +362,7 @@ function Player({panel}:{panel?:Panel}){
  <Rules mask={s.mask}/>{quit}{!panel&&!quit&&<button className="link" onClick={pause}>Retour à l’accueil · ta place est gardée</button>}</section>
  :<div className="phaseContent">
  <h2 className="screenTitle">{title}</h2>
+ {!p.alive&&!end&&<div className="ghostBanner" role="status"><Skull/><div><strong>Tu as rejoint les morts</strong><p>Tu peux parler et gagner avec ton équipe. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p></div></div>}
  <Guide state={s} pc={!!panel}/>
  {talking?<><p className="morning" role="status">{typo(s.morning||dayNote)}</p>{!dayNote.startsWith('Phase jour.')&&dayNote!==s.morning&&<p>{dayNote}</p>}{s.masked&&<p className="hint">Des smileys t’attendent sous ta carte.</p>}{pass}</>:
  end?<><p>{dayNote}</p>{circle}{s.masked&&<Prizes people={s.roster} paper={s.paper}/>}{quit}</>:
@@ -372,13 +374,13 @@ function Player({panel}:{panel?:Panel}){
  {p.rode?s.paper?<Gazette pages={p.pages} busy={pending} right={page} done={p.paged}/>:<p>Ton choix est fait. Garde le silence, le jour se lève quand tout le monde a choisi.</p>:<p>Fais monter la cabine, lis ta carte et touche « Faire mon choix ». Tout le monde touche {s.slots===3?'trois':'deux'} noms, puis valide en même temps.</p>}
  <div className="progress" aria-live="polite">{s.aboard} / {s.roster.length} sont prêts pour le réveil.{p.rode&&(p.paged||!s.paper)?' Garde un œil sur ta carte.':''}</div>
  </>}
- {!p.alive&&<p>Tu as rejoint les morts. Tu peux toujours discuter et gagner avec ton équipe. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix pour toute la partie.':'Tu as utilisé ta dernière voix.'}</p>}
  {s.paper&&dawn?!p.paged&&<p>Ouvre ta carte. Tes indices et une page de la gazette t’y attendent.</p>:unread&&<p>Tes indices de la nuit sont sur ta carte.</p>}
  {dawn&&pass}
  </>}
  {(def||nom||v)&&<>
  <div className="score"><span>{s.total} vivants</span><em>✦</em><span>{v?'Vote sur '+s.nom:'Jour '+s.turn}</span></div>
  {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).flatMap(x=>x.split(/ (?=Les bruits de couloir)/)).map((x,i)=><p key={i} className={x.startsWith('Les bruits de couloir')?'rumor':undefined}>{typo(x)}</p>)}
+  {def&&s.plea>=0&&<Candle key={s.step} left={s.plea} total={PLEA} name={s.nom} mine={s.nom===p.name}/>}
   {v&&s.demo&&<>
  {p.counted||!p.alive&&!p.ghost?<><p>{p.counted?'Ton tour est déjà passé.':'Tu as déjà utilisé ta dernière voix.'}</p>
  <button disabled={pending} onClick={()=>send('ballot','no')}>Voir le résultat</button></>:<>
@@ -391,7 +393,6 @@ function Player({panel}:{panel?:Panel}){
  {!p.counted&&(p.alive||p.ghost)&&<button className="dark" aria-pressed={p.pass} disabled={pending||p.pass} onClick={()=>send('abstain')}>{p.pass?'Abstention ✓':'M’abstenir'}</button>}
  <p>{s.roster.filter(q=>q.counted&&q.hand).length} voix comptées · seuil {Math.ceil(s.total/2)}</p>{s.roster.map(row)}</>}
  {nom&&<><p>Seuil · {Math.ceil(s.total/2)} voix. {s.high?s.block?s.block+' en tête avec '+s.high+' voix.':'Égalité à '+s.high+' voix.':'Aucune exécution prévue.'}</p>
- {!p.alive&&<p>Tu as rejoint les morts. Tu ne peux plus nommer. {p.ghost?'Il te reste une voix.':'Tu as utilisé ta dernière voix.'}</p>}
  {p.alive&&!p.nominated&&<><button aria-expanded={intent==='nom'} onClick={()=>{clear();if(intent!=='nom')I('nom')}}>{intent==='nom'?'Annuler la nomination':'Nommer une personne'}</button>{intent==='nom'&&buttons('nom',i=>!s.roster[i].accused)}</>}</>}
 
  {/* « Passer » reste collé à « Nommer » : nommer n'est jamais obligatoire. Le schéma du dernier vote vient après. */}
@@ -472,7 +473,7 @@ function Simulator(){
  <div className="boards" key={round+':'+first.step}>{views.map((v,i)=>{
  const active=v.phase==='Nuit'?!v.me.rode:show&&v.actions.some(q=>q.id==='last')
  return <div className={'board'+(active?' active':'')} key={i}>
- <div className="phoneShell"><div className="phoneGlass"><div className="phoneNotch" aria-hidden="true"><i/></div><div className="seatTitle"><strong>{table.phase==='Salon'?(v.roster[i].place||'—'):i+1} · {v.me.name}{v.me.alive?'':' †'}</strong>
+ <div className="phoneShell"><div className="phoneGlass"><div className="phoneNotch" aria-hidden="true"><i/></div><div className="seatTitle"><strong>{table.phase==='Salon'?(v.roster[i].place||'—'):i+1} · {v.me.name}{!v.me.alive&&<Dead/>}</strong>
  <span>{active?'À toi':v.phase==='Vote'?v.me.hand?'✓ Pour':v.me.pass?'✓ Abstention':'—':v.phase!=='Nuit'&&v.me.pass?'✓ OK':''}</span>
  </div>
  <div className="screen"><Player panel={{first:opening.current===v.step,seat:i,show,view:v,move:(op,value)=>move(i,op,value)}}/></div><div className="phoneHome" aria-hidden="true"/></div></div></div>

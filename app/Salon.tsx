@@ -1,3 +1,4 @@
+import {skull} from './Icon'
 import {useEffect,useId,useRef} from 'react'
 export const hotel='Le Mystique'
 const majors=['Le Mat','Le Bateleur','La Papesse','L’Impératrice','L’Empereur','Le Pape','L’Amoureux','Le Chariot','La Force','L’Hermite','La Roue de Fortune','La Justice','Le Pendu','L’Arcane sans nom','Tempérance','Le Diable','La Maison Dieu','L’Étoile','La Lune','Le Soleil','Le Seuil','Le Monde']
@@ -32,7 +33,8 @@ export function MiniTable({people,name,nom,vote,day,open,toggle}:{people:Seat[],
  const t=2*Math.PI*i/people.length,hand=vote&&p.hand,self=p.name===name,accused=p.name===nom
  return <g key={i} transform={'translate('+(80*Math.sin(t)).toFixed(1)+' '+(-80*Math.cos(t)).toFixed(1)+')'}>
  {(self||accused)&&<path d="M0 -23L23 0L0 23L-23 0Z" fill={accused?'#e0607f':'#b592f5'}/>}
- <circle r={people.length>10?11:14} fill={p.alive?'#f4d28d':p.ghost?'#dcc9f4':'#231731'} stroke={hand?'#88efd4':'#170e2a'} strokeWidth={hand?7:4}/>
+ {p.alive?<circle r={people.length>10?11:14} fill="#f4d28d" stroke={hand?'#88efd4':'#170e2a'} strokeWidth={hand?7:4}/>
+  :<><circle r={people.length>10?16:21} fill="#170e2a" stroke={hand?'#88efd4':'none'} strokeWidth="6"/><path d={skull} fill={p.ghost?'#f1ebff':'#8c80a6'} fillRule="evenodd" transform={'scale('+(people.length>10?1.2:1.6)+') translate(-12 -11.5)'}/></>}
  </g>})}
  </svg></button>
 }
@@ -90,7 +92,8 @@ export function Salon({people,name,title,nom,vote,day,open=true,close}:{people:S
  {(self||candidate)&&<path d="M0 -25L23 -4L0 17L-23 -4Z" fill={candidate?'#bf526d':'#ac85ef'} stroke="#ffedbc"/>}
  <circle cy="-4" r="17" stroke={hand?'#88efd4':'#d5a774'} strokeWidth={hand?4:1} fill="#170e2a"/>
  <circle cy="-4" r="14" fill={color}/>
- <text x="0" y="1" textAnchor="middle" fontSize="16" fontWeight="bold" fill={p.alive||p.ghost?'#291536':'#d2badf'}>{i+1}</text>
+ {p.alive?<text x="0" y="1" textAnchor="middle" fontSize="16" fontWeight="bold" fill="#291536">{i+1}</text>
+  :<path d={skull} fill={p.ghost?'#291536':'#d2badf'} fillRule="evenodd" transform="translate(0 -4) scale(.92) translate(-12 -11.5)"/>}
  <rect x={-w/2} y="14" width={w} height="18" rx="4" fill="#170e2a"/>
  <text y="27" textAnchor="middle" fill={self?'#ffde98':'#fff1df'} fontSize="13">{label.length>(dense?6:9)?label.slice(0,dense?5:8)+'…':label}</text>
  </g>})}

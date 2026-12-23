@@ -10,6 +10,7 @@ Conteur automatique en français pour Blood on the Clocktower. Projet non offici
 - Tests avec `npx tsx --test tests/*.cjs` (rôles, et trame graphique). Compilation avec `npm run build`.
 - Nuit : tout le monde choisit en une seule fois (`early`, `plan` dans `lib/game.ts`), avec le même panneau (`app/NightPick.tsx`) et un bouton « Valider » allumé pour tous en même temps (`together`).
 - Bruits de couloir : avant les nominations, chacun désigne son Démon en secret. Une phrase sort seulement si un nom a au moins deux voix d'avance (`rumor`).
+- Plaidoirie : une bougie d'une minute (`app/Candle.tsx`, `PLEA` dans `lib/game.ts`), purement indicative.
 - Smileys : `app/Smileys.tsx`, sous la carte, le jour, sans nom, 2 à 5 secondes de retard, révélés à la fin.
 - Gazette de l'hôtel (gardée de côté, `GAZETTE=false` dans `app/api/game/route.ts` ; `true` la remet dans les nouvelles parties) : une histoire par ligne dans `gazette/*.txt` (Titre|Histoire|Question|Bonne réponse|Fausse|Fausse), puis `node scripts/gazette.cjs`. `tests/gazette.cjs` vérifie la longueur et l'absence de mots du jeu.
 - Nuit masquée (`masked`) : chaque joueur fait un choix et lit une page, pour que ni le temps ni les gestes ne trahissent un pouvoir. Le test PC garde l'ancienne nuit, plus rapide.
