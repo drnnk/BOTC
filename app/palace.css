@@ -4,6 +4,8 @@
    Espaces : 4 8 12 16 24 32 48 64.   Textes : 12 14 16 20 24 32 48.
    Boutons : 48 de haut au moins.     Arrondis : 4 8 16 24. */
 :root{--ink:#160e2b;--brass:#cca474;--cream:#fff0c8;--lavender:#d8bfff;--line:#e4ba8245;--wine:#462464;--display:Georgia,"Times New Roman",serif;color-scheme:dark}
+/* Tirer la page vers le bas ne la recharge pas : en pleine partie, c'est toujours un geste involontaire. */
+html,body{overscroll-behavior-y:none}
 body{background:#0e0920;color:#f6ebde;font:16px/1.48 var(--display)}
 body:before{background:radial-gradient(ellipse at 50% 35%,#48286780,transparent 74%),url(/constellation.svg) repeat center/490px auto;opacity:.65;filter:none}
 main.cover,main.play,main.stage,main.stage.sun,.lab .stage,.guide,.lab .play{background:linear-gradient(180deg,#29184166,#160e2bec 67%),url(/constellation.svg) center top/510px auto,#160e2b;color:#f8eddf;box-shadow:0 0 0 1px #b084584f,0 0 64px #080413aa}
