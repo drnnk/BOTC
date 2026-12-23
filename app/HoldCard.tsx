@@ -141,7 +141,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{
  // At rest, the roof of the cabin shows at the bottom. The sheet takes over from exactly there.
  const shaft=useRef<HTMLSpanElement>(null)
  const foot=()=>shaft.current?.offsetHeight||48
- // Until the card has been read, the lift shivers in its shaft: something is waiting behind.
+ // On the first screen of the game, the lift shivers in its shaft until it has been pulled once.
  const [seen,see]=useState(false)
  const drag=useRef<{id:number,y:number,start:number,travel:number,samples:{t:number,y:number}[]}|null>(null)
  const progress=useRef(0)
@@ -282,7 +282,7 @@ export function HoldCard({children,onRead,onChoose,preview,seat=0,fresh=false}:{
   return 'translate3d(0,calc('+rest*100+'% - '+rest*foot()+'px),0)'
  }
  return <>
- <button ref={trigger} className={'holdCard'+(seen||state!=='closed'?'':fresh?' calls again':' calls')} style={{'--late':drawerMotion(seat).delay*6+'ms'} as React.CSSProperties} type="button" aria-label="Glisse vers le haut pour voir ta carte" aria-expanded={state==='open'} {...controls}>
+ <button ref={trigger} className={'holdCard'+(fresh&&!seen&&state==='closed'?' calls':'')} style={{'--late':drawerMotion(seat).delay*6+'ms'} as React.CSSProperties} type="button" aria-label="Glisse vers le haut pour voir ta carte" aria-expanded={state==='open'} {...controls}>
  <span className="pull"><Up/><span>Glisse vers le haut pour voir ta carte</span><Up/></span>
  <span className="shaft" ref={shaft} aria-hidden="true"><span className="cabin"><Dial/><span className="liftGate"><HalfGate/><HalfGate/></span></span></span>
  </button>

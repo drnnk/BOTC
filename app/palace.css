@@ -206,11 +206,10 @@ main.stage:has(>.cardDock){padding-bottom:calc(112px + env(safe-area-inset-botto
 .lab .stage .cardDock button.holdCard{padding:4px 0 0}
 .lab .holdCard .pull{font-size:12px}
 @media(prefers-reduced-motion:no-preference){
- .calls :is(.cabin,.pull){animation:fremir 5s calc(.7s + var(--late,0ms)) 1 backwards}
- .calls .needle{animation:chercher 5s calc(.7s + var(--late,0ms)) 1 backwards}
- .calls .lamp{animation:appeler 5s calc(.7s + var(--late,0ms)) 1 backwards}
- .calls .pull svg{animation:monter 5s calc(.7s + var(--late,0ms)) 1 backwards}
- .calls.again :is(.cabin,.pull,.needle,.lamp,.pull svg){animation-iteration-count:infinite}
+ .calls :is(.cabin,.pull){animation:fremir 5s calc(.7s + var(--late,0ms)) infinite backwards}
+ .calls .needle{animation:chercher 5s calc(.7s + var(--late,0ms)) infinite backwards}
+ .calls .lamp{animation:appeler 5s calc(.7s + var(--late,0ms)) infinite backwards}
+ .calls .pull svg{animation:monter 5s calc(.7s + var(--late,0ms)) infinite backwards}
 }
 /* La cabine force, tremble, monte d'un cran, puis retombe sur ses câbles. */
 @keyframes fremir{
