@@ -15,6 +15,7 @@ Le site s'héberge sur Cloudflare Workers, branché sur ce dépôt : chaque envo
 - Nom du projet : `le-mystique` (doit rester identique à `name` dans `wrangler.jsonc`)
 - Construction : `npm run build`. Déploiement : `npx wrangler deploy`.
 - Base D1 liée sous le nom `DB`. La table se crée toute seule à la première partie.
+- Adresse courte et gratuite : `mystiquehotel.pages.dev`, un projet Cloudflare Pages branché sur ce même dépôt. Il ne contient que le dossier `relais`, qui transmet tout au Worker `le-mystique`. Réglages : dossier racine `relais`, dossier de sortie `public`, aucune commande de construction.
 - Offre gratuite : 100 000 requêtes par jour, soit environ 5 h 30 de jeu à 10 téléphones.
 
 L'ancien hébergement ChatGPT reste compatible : si `.openai/hosting.json` est présent, ses réglages remplacent ceux de `wrangler.jsonc`.
