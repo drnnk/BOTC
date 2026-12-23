@@ -1,24 +1,32 @@
 'use client'
-import {useEffect,useRef,useState} from 'react'
-// La plaidoirie : une bougie qui fond, la même sur tous les téléphones. Elle ne coupe jamais la parole, elle dit seulement qu'il est temps de voter.
-export function Candle({left,total,name,mine}:{left:number,total:number,name:string,mine:boolean}){
- const end=useRef(0),[now,tick]=useState(0)
+import {useEffect,useState,type CSSProperties} from 'react'
+import {CANDLES,PLEA} from '../lib/game'
+// La plaidoirie : huit bougies, une par minute, les mêmes sur tous les téléphones. On voit d'un coup d'œil combien ont brûlé.
+// Purement indicatif : rien ne se lance quand elles s'éteignent.
+export function Candles({elapsed,name,mine}:{elapsed:number,name:string,mine:boolean}){
+ const [start]=useState(elapsed),[ms,tick]=useState(elapsed)
  useEffect(()=>{
-  end.current=Date.now()+left;tick(Date.now())
-  const t=setInterval(()=>tick(Date.now()),250)
+  const zero=Date.now()-start,t=setInterval(()=>tick(Date.now()-zero),500)
   return ()=>clearInterval(t)
  },[])
- const rest=Math.max(0,now?end.current-now:left),s=Math.ceil(rest/1000),part=rest/total,out=s===0,wax=16+92*part
- return <div className={'plea'+(out?' out':s<=10?' last':'')}>
- <svg viewBox="0 0 96 152" width="96" height="152" aria-hidden="true">
- <ellipse className="halo" cx="48" cy={120-wax} rx="44" ry="40"/>
- <path className="dish" d="M12 134H84L76 146H20Z"/>
- <rect className="wax" x="34" y={134-wax} width="28" height={wax} rx="4"/>
- <path className="drip" d={`M34 ${138-wax}v14a4 4 0 0 0 8 0v-8a4 4 0 0 1 8 0v4`}/>
- <path className="wick" d={`M48 ${134-wax}v-8`}/>
- {out?<path className="smoke" d={`M48 ${122-wax}c-8 -12 8 -18 0 -30s8 -18 0 -30`}/>:<path className="flame" style={{transformOrigin:'48px '+(126-wax)+'px'}} d={`M48 ${98-wax}c10 12 12 18 8 25a9 9 0 0 1 -16 0c-4 -7 -2 -13 8 -25Z`}/>}
- </svg>
- <div><strong role="timer" aria-label={s+' secondes'}>{Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}</strong>
- <p role={out?'status':undefined}>{out?'La bougie est éteinte. Place au vote.':mine?'Défends-toi tant que la bougie brûle.':'La parole est à '+name+' tant que la bougie brûle.'}</p></div>
+ const s=Math.floor(ms/1000),burnt=Math.min(CANDLES,Math.floor(ms/PLEA))
+ return <div className="plea">
+ <div className="candles" role="img" aria-label={burnt+' bougie'+(burnt>1?'s':'')+' sur '+CANDLES+' consumée'+(burnt>1?'s':'')}>
+ {Array.from({length:CANDLES},(_,i)=><svg key={i} viewBox="0 0 40 112" className={i<burnt?'burnt':i===burnt?'burning':'waiting'} style={{'--from':(i*PLEA-start)/1000+'s','--burn':PLEA/1000+'s','--part':Math.min(1,Math.max(0,ms/PLEA-i))} as CSSProperties}>
+  <clipPath id={'wax'+i}><rect x="0" y="0" width="40" height="101"/></clipPath>
+  <ellipse className="halo" cx="20" cy="30" rx="20" ry="26"/>
+  <g clipPath={'url(#wax'+i+')'}><g className="melt">
+   <path className="wax" d="M10 40c0-3 3-4 5-3s4 2 6 0 7-2 9 1v74H10Z"/>
+   <path className="shade" d="M25 39c2-2 4-1 5 1v72h-5Z"/>
+   <path className="drip" d="M12 40v11a2.5 2.5 0 0 0 5 0v-6"/><path className="drip late" d="M27 41v18a2 2 0 0 0 4 0V44"/>
+   <path className="wick" d="M20 39v-7"/>
+   <g className="flame"><path className="outer" d="M20 8c7 9 9 14 6 20a7 7 0 0 1-12 0c-3-6-1-11 6-20Z"/><path className="inner" d="M20 18c3 4 4 7 2 10a3 3 0 0 1-4 0c-2-3-1-6 2-10Z"/></g>
+  </g></g>
+  <path className="smoke" d="M20 92c-6-9 6-14 0-23s6-14 0-23"/>
+  <path className="dish" d="M4 101H36L32 109H8Z"/>
+ </svg>)}
+ </div>
+ <strong role="timer">{Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}</strong>
+ <p>{mine?'C’est à toi de te défendre.':'La parole est à '+name+'.'} Une bougie par minute, juste pour se repérer.</p>
  </div>
 }

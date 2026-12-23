@@ -14,13 +14,13 @@ import {NightPick} from './NightPick'
 import {Clues} from './Clue'
 import {Headline} from './Headline'
 import {Story} from './Story'
-import {Candle} from './Candle'
+import {Candles} from './Candle'
 import {SmileyBar,SmileySky} from './Smileys'
 import {useBack} from './useBack'
 import {renew,useFresh} from './useFresh'
 import {Arrivals,Count,LobbyBar,Steps,waitingFor,type Stop} from './Lobby'
 import {roles,category,available,editions,isGood,roleBits,roleBit,flag,has,levels,impact,levelName,presets,presetIndex} from '../lib/script'
-import {testTable,localViews,localMove,run,PLEA} from '../lib/game'
+import {testTable,localViews,localMove,run} from '../lib/game'
 type View=Exclude<ReturnType<typeof run>,{left:boolean}>&{room:string}
 import {Coin,RoleGuide,Power} from './RoleGuide'
 function Action({q,s,send,pending}:{q:View['actions'][number],s:View,send:(op:string,value:string)=>void,pending:boolean}){
@@ -298,7 +298,7 @@ function Player({panel}:{panel?:Panel}){
  </>}
  </PrivateChoices>}
  {poll===s.step&&talking&&!p.pass&&<PrivateChoices close={()=>{asking(-1);clear()}}><div className="picker">
- <div className="choiceHead"><strong>{p.good?'Qui est le Démon, d’après toi\u00a0?':'Qui veux-tu faire accuser\u00a0?'}</strong><small>Personne ne verra ta réponse. Si un nom sort du lot, la rumeur circulera.</small></div>
+ <div className="choiceHead"><strong>{p.good?'Qui est le Démon, d’après toi\u00a0?':'Sur qui veux-tu faire peser les soupçons\u00a0?'}</strong><small>{!p.good&&'Tu ne nommes personne. '}Personne ne verra ta réponse. Si un nom sort du lot, la rumeur circulera.</small></div>
  <div className="targets">{s.roster.map((q,i)=><button type="button" key={i} aria-pressed={chosen[0]===i} disabled={pending||q.name===p.name} onClick={()=>select([i])}>{q.name}{!q.alive&&<Dead/>}</button>)}</div>
  <button className="submit" disabled={pending||!chosen.length} onClick={()=>send('whisper',String(chosen[0]))}>{chosen.length?'Valider':'Choisis un nom'}</button></div></PrivateChoices>}</>
  const voiceButton=<button className="link" aria-pressed={voice} disabled={!narrator} onClick={()=>{talk.current=!voice;V(!voice);if(!voice)speak(s.news.at(-1)||'Bienvenue au Mystique.');else window.speechSynthesis?.cancel()}}>Voix {voice?'✓':'○'}</button>
@@ -389,7 +389,7 @@ function Player({panel}:{panel?:Panel}){
  {(def||nom||v)&&<>
  <div className="score"><span>{s.total} vivants</span><em>✦</em><span>{v?'Vote sur '+s.nom:'Jour '+s.turn}</span></div>
  {s.news.slice(nom&&s.nom&&!s.votes?.length?-2:-1).flatMap(x=>x.split(/ (?=Les bruits de couloir)/)).map((x,i)=><Headline key={i} text={x}/>)}
-  {def&&s.plea>=0&&<Candle key={s.step} left={s.plea} total={PLEA} name={s.nom} mine={s.nom===p.name}/>}
+  {def&&s.plea>=0&&<Candles key={s.step} elapsed={s.plea} name={s.nom} mine={s.nom===p.name}/>}
   {v&&s.demo&&<>
  {p.counted||!p.alive&&!p.ghost?<><p>{p.counted?'Ton tour est déjà passé.':'Tu as déjà utilisé ta dernière voix.'}</p>
  <button disabled={pending} onClick={()=>send('ballot','no')}>Voir le résultat</button></>:<>

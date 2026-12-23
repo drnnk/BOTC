@@ -47,11 +47,10 @@ test('Smileys : tout le temps, espacés, en retard et sans nom',()=>{
  call(1,'smiley','9');call(1,'smiley','x');assert.equal(g.smileys.length,1)
  g.phase='Épilogue';assert.deepEqual(view(0).roster[2].smiles,[0,0,0,1,0,0]);assert.equal(smileys.length,6)
 })
-test('Plaidoirie : une minute, seulement pendant la défense, sans rien déclencher',()=>{
- const {PLEA}=require('../lib/game.ts')
+test('Plaidoirie : le temps écoulé, seulement pendant la défense, sans rien déclencher',()=>{
  talk([1,2,3,4,0]);assert.equal(view(0).plea,-1);call(2,'nom','3');assert.equal(g.phase,'Défense')
- assert(view(0).plea>PLEA-1000&&view(0).plea<=PLEA);g.began-=30000;assert(Math.abs(view(4).plea-30000)<500)
- g.began-=90000;assert.equal(view(1).plea,0);call(0);assert.equal(g.phase,'Défense','la parole n’est jamais coupée')
+ assert(view(0).plea<1000);g.began-=150000;assert(Math.abs(view(4).plea-150000)<500)
+ g.began-=900000;assert(view(1).plea>900000);call(0);assert.equal(g.phase,'Défense','la parole n’est jamais coupée')
 })
 test('Bilan : soupçons gardés avec la vérité du moment, secrets jusqu’à la fin',()=>{
  table([5,8,9,17,21]);call(0,'select','3,4');call(3,'select','2|4');call(1,'suspect','1:4:3');call(2,'suspect','1:0:1');call(4,'suspect','1:0:2');dawn()
