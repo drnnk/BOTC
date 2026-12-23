@@ -353,7 +353,7 @@ export function run(g:G,key:string,op:string,value:string,step:number){
  // Un smiley part sans nom et en retard : rien ne le relie au téléphone qu'on vient de toucher.
  if(op==='smiley'){
  const t=Date.now()
- if(!g.masked||!['Discussion','Nominations','Défense','Vote'].includes(g.phase)||!Number.isInteger(i)||i<0||i>=smileys.length)return view(g,x)
+ if(!g.masked||['Salon','Épilogue'].includes(g.phase)||!Number.isInteger(i)||i<0||i>=smileys.length)return view(g,x)
  if(t-(x.smiled||0)<4500)return view(g,x,'Un smiley toutes les cinq secondes.')
  x.smiled=t;x.smiles=smileys.map((_,k)=>(x!.smiles?.[k]||0)+(k===i?1:0))
  g.smileys=[...(g.smileys||[]).filter(e=>e.at>t-6000),{n:(g.smileys?.at(-1)?.n||0)+1,i,at:t+2000+rand(3000)}]

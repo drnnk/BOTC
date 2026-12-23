@@ -38,8 +38,8 @@ test('Bruits de couloir : un nom qui sort du lot, aucun chiffre',()=>{const t=ta
  assert.match(talk([3,3,3,2,0]),/^Les nominations sont ouvertes\. Les bruits de couloir disent que Max est louche\.$/)})
 test('Bruits de couloir : égalité ou petit écart, on ne dit rien',()=>{for(const v of [[3,3,4,4,0],[1,2,3,4,0],[3,3,4,2,0]])assert.equal(talk(v),'Les nominations sont ouvertes.')})
 test('Bruits de couloir : pas sur soi, et rien ne fuit',()=>{table([5,8,9,17,21]);first();dawn();assert.throws(()=>call(2,'whisper','2'));call(2,'whisper','3');assert(!JSON.stringify(view(0)).includes('whisper'))})
-test('Smileys : le jour seulement, espacés, en retard et sans nom',()=>{
- table([5,8,9,17,21]);call(0,'smiley','1');assert.equal(g.smileys.length,0,'la nuit, rien')
+test('Smileys : tout le temps, espacés, en retard et sans nom',()=>{
+ table([5,8,9,17,21]);call(0,'smiley','1');assert.equal(g.smileys.length,1,'la nuit aussi');g.smileys=[]
  first();dawn();const t=Date.now();call(2,'smiley','3');assert.equal(g.smileys.length,1)
  const e=view(0).smileys[0];assert.equal(e.i,3);assert(e.wait>1500&&e.wait<=5000);assert.deepEqual(Object.keys(e).sort(),['i','n','wait'])
  assert(!JSON.stringify(localViews(g)).includes('"smiles":[0'),'l’expéditeur reste secret')

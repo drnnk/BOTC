@@ -207,6 +207,8 @@ test('Toutes les combinaisons de rôles supplémentaires et compatibilité des s
  for(const i of [5,255,512,-1])assert.equal(call(0,'extensions',i).mask,289)
  assert.equal(call(1,'extensions',511).mask,289)
 })
+// Le texte tel qu'on le lit : chaque phrase est sur sa ligne, donc dans sa balise.
+const seen=html=>html.replace(/<[^>]+>/g,'').replace(/\u00a0/g,' ').replace(/\s+/g,' ')
 test('Guide public : seuls les pouvoirs activés sont affichés, indépendamment du tirage',()=>{
  const React=global.React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
  const {RoleGuide}=require('../app/RoleGuide.tsx'),{available,tasks}=require('../lib/script.ts')
@@ -214,7 +216,7 @@ test('Guide public : seuls les pouvoirs activés sont affichés, indépendamment
  const html=renderToStaticMarkup(React.createElement(RoleGuide,{mask,compact}))
  for(let i=0;i<roles.length;i++){
  assert.equal(html.includes('<strong>'+roles[i]+'</strong>'),available(mask).includes(i))
- if(available(mask).includes(i))assert(html.includes(tasks[i]),roles[i])
+ if(available(mask).includes(i))assert(seen(html).includes(tasks[i]),roles[i])
  }
  }
 })
@@ -430,7 +432,7 @@ test('Les 72 pouvoirs proposent une identité unique dans le cercle',()=>{
  for(const [i,p] of powers.entries()){
 
   const html=renderToStaticMarkup(React.createElement(Power,{i}))
-  assert(html.includes(p.fr),roles[i])
+  assert(seen(html).includes(p.fr),roles[i])
 
  }
 })
@@ -524,7 +526,7 @@ test('Les 72 exemples sont fictifs, accessibles dans les fiches et les cartes',(
  assert.deepEqual(Object.keys(examples).sort(),[...roles].sort())
  for(const [i,name] of roles.entries())for(const privateCard of [true,false]){
   const html=renderToStaticMarkup(React.createElement(Power,{i,privateCard}))
-  assert(html.includes('Exemple fictif')&&html.includes(examples[name]),name)
+  assert(html.includes('Exemple fictif')&&seen(html).includes(seen(examples[name])),name)
  }
  const {situations}=require('../lib/situations.ts')
  for(const id of ['accueil','create','join','Salon','Nuit','Réveil','Discussion','Nominations','Défense','Vote','Épilogue'])assert(situations[id]?.length>70,id)

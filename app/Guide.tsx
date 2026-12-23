@@ -65,11 +65,11 @@ export function Guide({mode='',state,pc=false}:{mode?:string,state?:State,pc?:bo
 export function PrivateGuide({state:s}:{state:State}){
  const p=s.me
  const count=s.needed
- return <div className="privateCoach"><strong>Comment jouer ma carte ?</strong>
+ return <details className="privateCoach"><summary>Comment jouer ma carte ?</summary>
  <p>{p.good?'Tu joues pour le Bien. Cherche le Démon en comparant les indices.':'Tu joues pour le Mal. Protège le Démon et prépare une histoire crédible.'}</p>
  {s.waiting&&<p>Ton pouvoir agit plus tard dans la nuit. Reviens voir ta carte un peu plus tard.</p>}
  {!!(s.choices.length||s.actions.length)&&<p>Touche « Faire mon choix » pour agir. Garde tes choix à l’abri des regards.</p>}
  <p>{s.choices.length?'Touche '+count+' nom'+(count>1?'s':'')+(s.masked?' pour ton pouvoir, complète avec tes soupçons,':'')+' puis vérifie le récapitulatif et valide. Touche à nouveau un nom pour le retirer.':s.actions.length?'Suis la consigne dans le panneau de choix. Sélectionne les noms demandés et complète le menu déroulant s’il apparaît. Confirme seulement après avoir vérifié ton choix.':''+(s.masked&&s.phase==='Nuit'?p.rode?'Ton choix est fait. Garde le silence jusqu’au réveil.':'Ton pouvoir ne demande rien cette nuit. Touche quand même « Faire mon choix » et touche deux noms : ça ne change rien à la partie, mais personne ne se fait repérer.':'Aucun choix à valider sur cette carte pour le moment. Lis tes indices, puis touche « Masquer ».')}</p>
  <p>La tête de mort indique un mort. Si son nom est proposé, il peut être choisi. Garde tes indices privés et raconte seulement ce que tu veux.</p>
- </div>
+ </details>
 }

@@ -1,4 +1,5 @@
 'use client'
+import {Lines} from './Lines'
 import {Arcane,cardName} from './Salon'
 import {Icon} from './Icon'
 import {examples} from '../lib/examples'
@@ -30,7 +31,7 @@ export function RoleGuide({mask,compact=false,hide}:{mask:number,compact?:boolea
 export function Power({i,privateCard=false}:{i:number,privateCard?:boolean}){
  const r=powers[i]
  if(!r)return null
- return <div className="power">{r.fr}
- {privateCard?<div className="fiction"><strong>Exemple fictif</strong><br/>{examples[roles[i]]}</div>:<details className="fiction"><summary>Exemple fictif</summary>{examples[roles[i]]}</details>}
+ return <div className="power"><Lines text={r.fr}/>
+ {privateCard?<div className="fiction"><strong>Exemple fictif</strong><Lines text={examples[roles[i]]}/></div>:<details className="fiction"><summary>Exemple fictif</summary><Lines text={examples[roles[i]]}/></details>}
 </div>
 }

@@ -11,6 +11,7 @@ import {momentOf} from '../lib/music'
 import {Icon,Dead,Skull} from './Icon'
 import {Gazette,Prizes,openBook} from './Gazette'
 import {NightPick} from './NightPick'
+import {Clues} from './Clue'
 import {Candle} from './Candle'
 import {SmileyBar,SmileySky} from './Smileys'
 import {useBack} from './useBack'
@@ -274,13 +275,15 @@ function Player({panel}:{panel?:Panel}){
  const hunch=s.masked&&n&&!p.rode&&!mine
  const canAct=mine||hunch
  const page=()=>send('page',p.scene)
- const reveal=<><HoldCard key={scene} fresh={(n||dawn)&&s.turn===1&&(panel?panel.first:opening.current===scene)} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}} extra={s.masked&&(talking||nom||def||v)&&<SmileyBar send={i=>send('smiley',String(i))}/>}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><div className="cardLevels"><span>Joueur : {levelName(p.role)}</span><span>Table : {levels[impact[p.role]-1]}</span></div><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b><Power i={p.role} privateCard/>
+ const reveal=<><HoldCard key={scene} fresh={(n||dawn)&&s.turn===1&&(panel?panel.first:opening.current===scene)} preview={panel?.show} seat={panel?.seat} onChoose={canAct?()=>{clear();O(true)}:undefined} onRead={()=>{readAt(s.step);O(false);clear()}} extra={s.masked&&<SmileyBar send={i=>send('smiley',String(i))}/>}><Coin i={p.role}/><span className="arcTitle" data-camp={p.good?"bien":"mal"}>{cardName(p.role)}</span><h3>{roles[p.role]}</h3><b>{category(p.role)} · {p.good?'Bien':'Mal'}</b>
  {!p.alive&&<p className="gone"><Skull/>{p.undead?'Le cercle te croit parmi les morts, mais tu es toujours en jeu.':'Tu as rejoint les morts.'} {p.ghost?'Il te reste une voix.':'Tu as utilisé ta voix.'}</p>}
- {p.notes.map((z,i)=><p key={i}>{typo(z)}</p>)}
+ <Clues notes={p.notes} people={s.roster.map(q=>q.name)} turn={s.turn} phase={s.phase} alive={p.alive}/>
+ <Power i={p.role} privateCard/>
  {s.paper&&dawn&&<Gazette pages={p.pages} busy={pending} right={page} done={p.paged} more={false}/>}
  <PrivateGuide state={s}/>
  {p.role===10&&<p>Le jour, ouvre le menu ☰ → Tir du Briseur de sceaux et confirme ta cible.</p>}
  {n&&p.targets.length>0&&<p>Choix · {p.targets.join(', ')}</p>}
+ <div className="cardLevels"><span>Joueur : {levelName(p.role)}</span><span>Table : {levels[impact[p.role]-1]}</span></div>
  </HoldCard>
  {open&&canAct&&<PrivateChoices close={()=>{O(false);clear()}}>
  {n&&s.masked?<NightPick key={p.scene+(s.actions[0]?.id||'')} s={s} send={send} pending={pending}/>:<>
