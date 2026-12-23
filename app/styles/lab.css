@@ -1,0 +1,588 @@
+/* Le Test PC : plusieurs petits téléphones côte à côte. */
+.lab a {
+  display: block;
+  color: #ffdd96;
+  padding: 8px;
+  font-size: 16px;
+}
+.lab {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.labbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px;
+  border-bottom: 1px solid #79502e;
+}
+.labbar button {
+  width: auto;
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 16px;
+}
+.labHelp {
+  font-size: 14px;
+  color: #ecd1aa;
+  padding: 4px;
+}
+.labConfig {
+  overflow: auto;
+  width: min(100%, 520px);
+  margin: 8px auto;
+}
+.boards {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(5, minmax(248px, 1fr));
+  grid-auto-rows: 100%;
+}
+.board {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  min-width: 0;
+}
+.seatTitle span {
+  float: right;
+  font-size: 16px;
+}
+.active .seatTitle {
+  color: white;
+}
+.screen {
+  overflow: auto;
+  flex: 1;
+}
+.lab .stage {
+  padding: 0 12px 12px;
+  font-size: 16px;
+}
+.lab .stage:before {
+  inset: 4px;
+}
+.lab .stagebar {
+  letter-spacing: 0;
+}
+.lab .stage button {
+  font-size: 16px;
+  padding: 8px 8px;
+}
+.lab [role='alert'] {
+  position: static;
+  pointer-events: auto;
+  font-size: 14px;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+}
+.lab .targets {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lab .stage.sun .advance,
+.lab .phaseContent {
+  animation: none;
+}
+.lab .placement {
+  margin-top: 4px;
+}
+.lab .play {
+  padding: 0 4px 12px;
+}
+.lab .play section {
+  padding: 8px;
+}
+.lab .play h2 {
+  font-size: 24px;
+}
+.lab .stage,
+.lab .play {
+  background:
+    linear-gradient(180deg, #29184166, #160e2bec 67%),
+    url(/constellation.svg) center top/510px auto,
+    #160e2b;
+  color: #f8eddf;
+  box-shadow:
+    0 0 0 1px #b084584f,
+    0 0 64px #080413aa;
+}
+.seatTitle {
+  background: linear-gradient(#342149, #231635);
+  color: var(--cream);
+}
+.lab .coach > button:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.35;
+  padding: 8px 12px;
+  margin: 0;
+  text-align: center;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: var(--cream);
+}
+.labbar,
+.labHelp {
+  background: #201433;
+}
+.lab {
+  background: #0f0920;
+}
+.lab .dialKey {
+  gap: 8px;
+  font-size: 10px;
+}
+.lab .board.active .seatTitle {
+  background: #67428b;
+}
+.lab .stage .holdCard {
+  white-space: normal;
+}
+@container gameView (min-width:1000px) {
+  .lab main.stage {
+    width: 100%;
+    gap: 0;
+    align-items: stretch;
+  }
+  .lab main.stage .phaseContent {
+    padding: 4px 0 32px;
+  }
+}
+@media (max-height: 520px) {
+  .lab main.stage .salon {
+    position: relative;
+    top: auto;
+  }
+}
+@media (min-width: 760px) and (hover: hover), (min-width: 1000px) {
+  :is(.phoneView, .lab) .phoneShell {
+    width: 390px;
+    position: relative;
+    border-radius: 49px;
+    background: #07060b;
+    box-shadow:
+      0 0 0 9px #08080b,
+      0 0 0 10px #605c65,
+      0 0 0 12px #242127,
+      0 0 0 13px #999099,
+      0 0 0 14px #19151c,
+      0 22px 65px 16px #03010aaa;
+  }
+  :is(.phoneView, .lab) .phoneShell:before,
+  :is(.phoneView, .lab) .phoneShell:after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 58px;
+    left: -17px;
+    top: 24%;
+    background: linear-gradient(90deg, #4c4754, #b0a7b3, #34303b);
+    border-radius: 3px 0 0 3px;
+    box-shadow: 0 72px #726b78;
+  }
+  :is(.phoneView, .lab) .phoneShell:after {
+    left: auto;
+    right: -17px;
+    top: 30%;
+    height: 88px;
+    box-shadow: none;
+    transform: rotate(180deg);
+  }
+  :is(.phoneView, .lab) .phoneGlass {
+    height: var(--glass);
+    border-radius: inherit;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(#251738, #160e2b);
+    padding: 38px 0 24px;
+    transform: translateZ(0);
+  }
+  :is(.phoneView, .lab) .phoneNotch {
+    display: block;
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 148px;
+    height: 29px;
+    background: #08080b;
+    border-radius: 0 0 20px 20px;
+  }
+  :is(.phoneView, .lab) .phoneHome {
+    display: block;
+    position: absolute;
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 5px;
+    width: 126px;
+    border-radius: 10px;
+    background: #fff5e3;
+  }
+}
+
+.lab .boards {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 24px 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  background:
+    radial-gradient(ellipse, #39204f88, #10091dd9),
+    url(/constellation.svg) center/510px;
+}
+.lab .board {
+  flex: 0 0 clamp(250px, calc((100cqw - 160px) / 5), min(390px, 49cqh));
+  height: min(100cqh, 844px);
+  border: 0;
+  scroll-snap-align: center;
+  justify-content: center;
+}
+.lab .board:first-child {
+  margin-left: auto;
+}
+.lab .board:last-child {
+  margin-right: auto;
+}
+.lab .board .phoneShell {
+  width: 100%;
+  height: min(100%, max(565px, calc((100cqw - 160px) * 0.43)));
+  border-radius: 38px;
+  --glass: 100%;
+}
+.lab .board .phoneGlass {
+  display: flex;
+  flex-direction: column;
+  padding: 34px 0 22px;
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  transform: translateZ(0);
+}
+.lab .board .phoneNotch {
+  transform: translateX(-50%) scale(0.8);
+  transform-origin: top;
+}
+.lab .seatTitle {
+  font-size: 16px;
+  padding: 4px 12px;
+  border: 0;
+  border-bottom: 1px solid #d6ad7655;
+  box-shadow: none;
+}
+.lab .screen {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.lab .screen::-webkit-scrollbar {
+  display: none;
+}
+.lab .screen main.stage {
+  padding-inline: 8px;
+}
+.lab .screen .stagebar {
+  font-size: 10px;
+}
+.lab .screen .stagebar button {
+  font-size: 12px;
+}
+.lab .phoneGlass .secretCurtain {
+  inset: 30px 0 22px;
+}
+.lab .phoneGlass .secretScroll {
+  width: 100%;
+}
+.lab .phoneGlass .secretScroll aside h3 {
+  font-size: 25px;
+}
+/* Simulateur : seul le panneau sous le plateau défile. */
+.lab .screen:has(> main.stage) {
+  container-type: size;
+  overflow: hidden;
+}
+.lab .screen > main.stage {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.lab .screen > main.stage > .topbar {
+  position: relative;
+  flex: none;
+  margin: 0;
+}
+.lab .screen > main.stage .dial {
+  max-height: min(41cqh, 335px);
+}
+.lab .screen > main.stage > :is(.phaseContent, .drawer) {
+  flex: 1 1 0;
+  min-height: 0;
+  align-self: stretch;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #986d48 transparent;
+  padding-bottom: 16px;
+}
+.lab .screen > main.stage:has(> .cardDock) {
+  padding-bottom: 0;
+}
+.lab .screen .cardDock {
+  position: static;
+  flex: none;
+  width: auto;
+  margin: 0 -8px;
+  padding-top: 0;
+  background: #160e2b;
+}
+.lab .stage .cardDock button.holdCard {
+  padding: 4px 0 0;
+}
+.lab .holdCard .pull {
+  font-size: 12px;
+}
+.lab .phoneGlass .secretCurtain.drawerMask {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.lab .phoneGlass .drawerMask.open {
+  pointer-events: auto;
+}
+.lab .screen .stagebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 4px;
+}
+.lab .topbar {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+/* Simulateur : les choix privés restent dans le téléphone concerné. */
+.lab .phoneGlass .choiceVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #0b061bd9;
+}
+.lab .phoneGlass .choiceBox {
+  position: absolute;
+  inset: 40px 8px 28px;
+  z-index: 21;
+  width: auto;
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100% - 68px);
+}
+/* Simulateur : la liste des rôles reste, elle aussi, dans son téléphone. */
+.lab .stage dialog.guide {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 8px 12px;
+  overflow-y: auto;
+}
+.lab main.stage .topbar .salon {
+  position: absolute;
+  top: 100%;
+  margin: 0;
+  padding: 8px 4px 12px;
+  background: radial-gradient(ellipse at 50% 45%, #3d2359, #1c1033 78%);
+  border: 1px solid #ca996e99;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px 6px #0a0416e6;
+  transform-origin: 50% -36px;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.12),
+    opacity 0.16s,
+    visibility 0.3s;
+  left: -2px;
+  right: -2px;
+}
+.labMusic {
+  background: #201433;
+  border-bottom: 1px solid #79502e;
+  padding: 4px 16px;
+}
+.labMusic .musicPanel > button {
+  width: auto;
+  padding: 8px 16px;
+  font-size: 16px;
+}
+.labMusic .musicMoments button {
+  min-height: 48px;
+  font-size: 14px;
+}
+.labMusic .musicPanel {
+  max-width: 1320px;
+  margin: auto;
+  padding-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+}
+.labMusic .musicPanel > button,
+.labMusic .musicPanel > small {
+  margin: 0;
+}
+.labMusic .musicPanel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.labMusic .musicPanel input[type='range'] {
+  width: 180px;
+  margin: 0;
+}
+.labMusic .musicMoments {
+  flex: 1 0 100%;
+}
+/* Nouvelle partie : marges fixes, car un pourcentage écrase le panneau sur un grand écran. */
+.lab .labConfig {
+  padding: 8px 24px 16px;
+  background: #1d1233;
+  border: 1px solid #cb996777;
+  border-radius: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #986d48 transparent;
+}
+.labConfig .backLink {
+  display: block;
+  width: auto;
+  margin: 0;
+  padding: 8px 0;
+  font-size: 16px;
+  color: #ebc88e;
+}
+.lab .phoneGlass .smileySky {
+  position: absolute;
+  z-index: 10000;
+}
+.lab .phoneGlass .smileySky b {
+  font-size: 32px;
+  animation-name: smileyLab;
+}
+@keyframes smileyLab {
+  0% {
+    transform: translate(0, 16px) scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(4px, -60px) scale(1.1);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(-8px, -260px);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(8px, -540px);
+    opacity: 0;
+  }
+}
+.lab .ghostBanner {
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+}
+.lab .ghostBanner .skull {
+  width: 32px;
+  height: 32px;
+}
+.seatTitle strong .deadMark {
+  float: none;
+  font-size: inherit;
+}
+.lab .clueNames {
+  font-size: 24px;
+  line-height: 32px;
+}
+.lab .clueRoles {
+  font-size: 20px;
+  line-height: 24px;
+}
+.lab .clueBig {
+  font-size: 32px;
+  line-height: 40px;
+}
+.lab .clue {
+  padding: 12px 8px;
+}
+.lab .secretScroll aside .arcane {
+  width: 56px;
+}
+.lab .tally .voteMap figcaption {
+  font-size: 20px;
+  line-height: 24px;
+}
+.lab .headline {
+  margin: 12px 0;
+  padding-bottom: 12px;
+}
+.lab .headline > strong {
+  font-size: 32px;
+  line-height: 40px;
+}
+.lab .headline.calm > strong {
+  font-size: 24px;
+  line-height: 32px;
+}
+.lab .headline .skull {
+  width: 32px;
+  height: 32px;
+}
+.lab .screen > main.stage.sun {
+  background: linear-gradient(180deg, #416fb6 0, #4a56a6 34%, #3d2f80 72%, #2f2168);
+  box-shadow:
+    0 0 0 1px #b8d4ff40,
+    0 0 64px #16245a99;
+}
+.lab .screen > main.stage.sun.dawn {
+  background: linear-gradient(180deg, #8a5a86 0, #5e4489 36%, #34256c 76%, #2a1c5b);
+}
+.lab .sun .topbar {
+  background: none;
+  box-shadow: none;
+}
+.lab .departed .topbar {
+  background: #2b2f3b;
+  box-shadow: none;
+}
+.lab .callToast {
+  top: 44px;
+  font-size: 14px;
+  line-height: 20px;
+  padding: 8px 12px;
+}

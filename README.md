@@ -4,32 +4,60 @@
 
 Conteur automatique en français pour Blood on the Clocktower. Projet non officiel.
 
-- Table multijoueur et démo solo
-- Simulation PC de 5 à 15 joueurs dans un onglet via `/?test=5`
-- Node.js 22.13+ et npm. Installation avec `npm ci`, lancement avec `npm run dev`.
-- Tests avec `npx tsx --test tests/*.cjs` (rôles, et trame graphique). Compilation avec `npm run build`.
-- Nuit : tout le monde choisit en une seule fois (`early`, `plan` dans `lib/game.ts`), avec le même panneau (`app/NightPick.tsx`) et un bouton « Valider » allumé pour tous en même temps (`together`).
+- Table à plusieurs téléphones, et démo solo
+- Test PC : de 5 à 15 joueurs dans un seul onglet, via `/?test=5`
+
+## Le plan de la maison
+
+| Dossier | Ce qu'on y trouve |
+| --- | --- |
+| `lib/engine` | Le moteur du jeu, un fichier par moment de la partie. Aucun affichage. |
+| `lib/script.ts` | Les 72 rôles, leurs pouvoirs, les niveaux de difficulté. |
+| `app/screens` | Un fichier par écran : accueil, salon, nuit, jour, fin, menu, Test PC. |
+| `app/card` | La carte secrète et tout ce qui s'y fait : ascenseur, indices, choix, smileys. |
+| `app/table` | La table : petite, grande, choix des places, flèches du vote. |
+| `app/parts` | Les pièces communes : bougies, titres, aide, règles, musique… |
+| `app/hooks` | Ce qui vit en arrière-plan : lien avec la table, bouton retour, narrateur, écran allumé. |
+| `app/styles` | Les styles, un fichier par zone. |
+| `app/api/game` | La porte d'entrée du serveur. Une partie est une ligne dans la base. |
+| `relais` | L'adresse courte, qui transmet tout au vrai site. |
+| `tests` | Les règles et la mise en page. `tests/telephones` : de vraies parties à plusieurs téléphones. |
+
+Trajet d'un geste : l'écran appelle `send` (`app/hooks/useTable.ts`), le serveur passe le geste à `run` (`lib/engine/play.ts`), la partie avance, et `view` (`lib/engine/view.ts`) renvoie seulement ce que ce joueur a le droit de voir.
+
+## Travailler dessus
+
+- Node.js 22.13 ou plus. `npm ci`, puis `npm run dev`.
+- `npm test` vérifie les types, les règles et la mise en page. À lancer avant chaque envoi.
+- `sh tests/telephones/tout.sh http://localhost:5173/` joue de vraies parties dans un navigateur.
+- `npm run format` remet le code en forme.
+- Les rôles ont un numéro, mais le code les appelle par leur nom : `ROLE.masqueCornu`.
+
+## À ne pas casser
+
+- **Une partie en cours survit à une mise en ligne.** Dans `lib/engine/state.ts`, ajouter un champ est sans danger. En renommer un, ou changer le numéro d'un rôle, casse les parties ouvertes.
+- **Rien ne trahit un pouvoir.** La nuit, tout le monde fait un choix, dans le même panneau (`app/card/NightPick.tsx`), et le bouton « Valider » s'allume pour tous en même temps (`lib/engine/masked.ts`). Le Test PC suit les mêmes règles, sans la durée minimale.
+- **Aucune phrase n'accorde un prénom.** L'appli ne sait pas qui est une femme ou un homme.
+- **La trame.** Toutes les tailles suivent l'échelle décrite en haut de `app/styles/base.css`. `tests/trame.cjs` échoue si une valeur en sort.
+
+## Quelques règles de l'appli
+
 - Bruits de couloir : avant les nominations, chacun désigne son Démon en secret. Une phrase sort seulement si un nom a au moins deux voix d'avance (`rumor`).
-- Bilan de fin : `trace` (`lib/game.ts`) garde chaque soupçon, `app/Story.tsx` en tire les titres et le tableau. Rien n'est envoyé aux téléphones avant la fin.
-- Discussion : bougies conseillées (vivants moins deux), signal à chaque personne prête (`app/Gather.tsx`, `lib/bell.ts`), une minute à partir de la moitié (`GATHER` dans `lib/game.ts`). L'écran reste allumé pendant la partie (`app/useLit.ts`).
-- Plaidoirie : huit bougies, une par minute (`app/Candle.tsx`, `PLEA` et `CANDLES` dans `lib/game.ts`), purement indicative.
-- Smileys : `app/Smileys.tsx`, sous la carte, à tout moment, sans nom, 2 à 5 secondes de retard, révélés à la fin.
-- Gazette de l'hôtel (gardée de côté, `GAZETTE=false` dans `app/api/game/route.ts` ; `true` la remet dans les nouvelles parties) : une histoire par ligne dans `gazette/*.txt` (Titre|Histoire|Question|Bonne réponse|Fausse|Fausse), puis `node scripts/gazette.cjs`. `tests/gazette.cjs` vérifie la longueur et l'absence de mots du jeu.
-- Nuit masquée (`masked`) : chaque joueur fait un choix et lit une page, pour que ni le temps ni les gestes ne trahissent un pouvoir. Le test PC garde l'ancienne nuit, plus rapide.
-- Mise en page : toutes les tailles suivent la trame décrite en haut de `app/palace.css`. `tests/trame.cjs` échoue si une valeur en sort.
-- Logo : `node scripts/logo.cjs` régénère `public/favicon.svg` et les icônes de téléphone.
+- Discussion : des bougies conseillées (vivants moins deux), un signal à chaque personne prête, une minute pour revenir à partir de la moitié (`GATHER`).
+- Plaidoirie : huit bougies, une par minute, purement indicatives (`PLEA`, `CANDLES`).
+- Smileys : sous la carte, sans nom, 2 à 5 secondes de retard, révélés à la fin.
+- Bilan de fin : `trace` garde chaque soupçon, `app/parts/Story.tsx` en tire les titres et le tableau. Rien n'est envoyé aux téléphones avant la fin.
+- Gazette de l'hôtel, gardée de côté : `GAZETTE=false` dans `app/api/game/route.ts`. `true` la remet dans les nouvelles parties. Une histoire par ligne dans `gazette/*.txt` (Titre|Histoire|Question|Bonne réponse|Fausse|Fausse), puis `node scripts/gazette.cjs`.
+- Logo : `node scripts/logo.cjs` régénère les icônes.
 
 ## Mise en ligne
 
-Le site s'héberge sur Cloudflare Workers, branché sur ce dépôt : chaque envoi sur la branche de production le met à jour, que le code vienne de Claude, de ChatGPT ou d'une personne.
+Le site est sur Cloudflare Workers, branché sur ce dépôt : chaque envoi sur `main` le met à jour.
 
-- Nom du projet : `le-mystique` (doit rester identique à `name` dans `wrangler.jsonc`)
-- Construction : `npm run build`. Déploiement : `npx wrangler deploy`.
+- Projet : `le-mystique` (doit rester identique à `name` dans `wrangler.jsonc`). Construction : `npm run build`. Déploiement : `npx wrangler deploy`.
 - Base D1 liée sous le nom `DB`. La table se crée toute seule à la première partie.
-- Adresse courte et gratuite : `mystiquehotel.pages.dev`, un projet Cloudflare Pages branché sur ce même dépôt. Il ne contient que le dossier `relais`, qui transmet tout au Worker `le-mystique`. Réglages : dossier racine `relais`, dossier de sortie `public`, aucune commande de construction.
+- Adresse courte et gratuite : `mystiquehotel.pages.dev`, un projet Cloudflare Pages branché sur ce même dépôt. Il ne contient que le dossier `relais`. Réglages : dossier racine `relais`, dossier de sortie `public`, aucune commande de construction.
 - Offre gratuite : 100 000 requêtes par jour, soit environ 5 h 30 de jeu à 10 téléphones.
-
-L'ancien hébergement ChatGPT reste compatible : si `.openai/hosting.json` est présent, ses réglages remplacent ceux de `wrangler.jsonc`.
 
 Les textes et illustrations du jeu appartiennent à leurs ayants droit respectifs (The Pandemonium Institute). Les traductions françaises sont non officielles.
 

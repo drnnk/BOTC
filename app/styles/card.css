@@ -1,0 +1,770 @@
+/* La carte secrète et l’ascenseur. */
+.privateCoach {
+  border-block: 1px solid #733e2688;
+  text-align: left;
+  margin: 12px 0;
+}
+.privateCoach summary {
+  text-align: center;
+}
+.privateCoach p {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.holdCard,
+.holdCard * {
+  touch-action: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.secretCurtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #ffe7b0;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.fan .arcane {
+  width: 100%;
+  height: auto;
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 4px #110723aa);
+}
+.fan .arcane:first-child {
+  transform: translateX(-49%) rotate(-24deg);
+}
+.fan .arcane:last-child {
+  transform: translateX(49%) rotate(24deg);
+}
+.fan .arcane:nth-child(2) {
+  z-index: 1;
+  transform: translateY(-5%);
+}
+.arcane {
+  display: block;
+  aspect-ratio: 100/165;
+}
+.bio .arcane {
+  flex: 0 0 19%;
+  width: 19%;
+  max-width: 88px;
+  filter: drop-shadow(0 2px 6px #0d0417);
+}
+.secretScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  background: #20142f;
+  border: 3px double #dcaf72;
+  box-shadow: 0 20px 70px #080213;
+}
+.secretScroll aside {
+  margin: 0;
+  line-height: 1.45;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background:
+    linear-gradient(180deg, #40245755, #160d28 360px),
+    url(/constellation.svg) center top/470px auto,
+    #211534;
+  color: #ffeedb;
+  padding: 24px 16px;
+  font-size: 16px;
+}
+.secretScroll aside .arcane {
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 3px 12px #10071f);
+}
+.secretScroll aside h3 {
+  color: #ffe0a2;
+  font-size: clamp(24px, 8vw, 32px);
+  line-height: 1.1;
+  margin: 8px 0;
+}
+.secretScroll aside > b,
+.arcTitle {
+  color: #e8c497;
+  text-transform: uppercase;
+  font:
+    600 12px/1.8 system-ui,
+    sans-serif;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  margin-bottom: 8px;
+}
+.secretScroll .privateCoach {
+  padding-top: 8px;
+  order: 2;
+  color: #f3dfc5;
+  border-color: var(--line);
+}
+.secretScroll aside > p {
+  color: #fff2cf;
+  background: #54367466;
+  border-block: 1px solid #cfa77577;
+  padding: 12px 8px;
+  margin: 8px 0;
+}
+.secretScroll aside:has(> .arcTitle[data-camp='mal']) {
+  background:
+    linear-gradient(180deg, #72204470, #270f24 360px),
+    url(/constellation.svg) center top/470px auto,
+    #38132d;
+}
+
+.cardDock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  margin: auto;
+  width: min(100%, 560px);
+  padding-top: 16px;
+  background: linear-gradient(transparent, #160e2b 16px);
+  pointer-events: none;
+}
+/* Au repos, le toit de la cabine dépasse en bas : c'est lui qu'on tire. Le tiroir reprend exactement au même endroit. */
+.stage .cardDock button.holdCard {
+  pointer-events: auto;
+  display: block;
+  width: min(100%, 480px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 8px 0 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: #f7d99d;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.holdCard .pull {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 24px;
+  font: 500 14px/1.3 var(--display);
+  color: #ffe6b4;
+}
+.holdCard .shaft {
+  display: block;
+  position: relative;
+  height: calc(48px + env(safe-area-inset-bottom, 0px));
+  clip-path: inset(-24px -24px 0);
+}
+.holdCard .cabin {
+  position: absolute;
+  inset: 0 0 -24px;
+  display: grid;
+  grid-template-rows: 48px;
+  place-items: center;
+  overflow: hidden;
+  background: #211432;
+  border-radius: 24px 24px 0 0;
+  box-shadow:
+    inset 0 1px #cb9967aa,
+    0 -4px 20px #0e05194d;
+}
+.holdCard .liftGate {
+  inset: 48px 0 0;
+}
+.holdCard .needle {
+  transform: rotate(-78deg);
+}
+main.stage:has(> .cardDock) {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calls :is(.cabin, .pull) {
+    animation: fremir 5s calc(0.7s + var(--late, 0ms)) infinite backwards;
+  }
+  .calls .needle {
+    animation: chercher 5s calc(0.7s + var(--late, 0ms)) infinite backwards;
+  }
+  .calls .lamp {
+    animation: appeler 5s calc(0.7s + var(--late, 0ms)) infinite backwards;
+  }
+  .calls .pull svg {
+    animation: monter 5s calc(0.7s + var(--late, 0ms)) infinite backwards;
+  }
+}
+/* La cabine force, tremble, monte d'un cran, puis retombe sur ses câbles. */
+@keyframes fremir {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: translateY(-2px);
+  }
+  4% {
+    transform: none;
+  }
+  9% {
+    transform: translateY(-14px);
+  }
+  11% {
+    transform: translateY(-11px);
+  }
+  13% {
+    transform: translateY(-15px);
+  }
+  15% {
+    transform: translateY(-12px);
+  }
+  17% {
+    transform: translateY(-16px);
+  }
+  19% {
+    transform: translateY(-15px);
+    animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333);
+  }
+  22.5% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1);
+  }
+  25% {
+    transform: translateY(-5px);
+    animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333);
+  }
+  27.5% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1);
+  }
+  28.7% {
+    transform: translateY(-1.5px);
+    animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333);
+  }
+}
+@keyframes chercher {
+  0%,
+  4%,
+  30%,
+  100% {
+    transform: rotate(-78deg);
+  }
+  9% {
+    transform: rotate(-54deg);
+  }
+  11% {
+    transform: rotate(-62deg);
+  }
+  13% {
+    transform: rotate(-50deg);
+  }
+  15% {
+    transform: rotate(-59deg);
+  }
+  17%,
+  19% {
+    transform: rotate(-48deg);
+  }
+  22.5% {
+    transform: rotate(-78deg);
+  }
+  25% {
+    transform: rotate(-70deg);
+  }
+  27.5% {
+    transform: rotate(-78deg);
+  }
+}
+@keyframes appeler {
+  0%,
+  5%,
+  7.5%,
+  24%,
+  100% {
+    fill: #6b4a35;
+  }
+  6%,
+  9%,
+  20% {
+    fill: #ffe9a8;
+  }
+}
+@keyframes monter {
+  0%,
+  4%,
+  26%,
+  100% {
+    transform: none;
+  }
+  12%,
+  18% {
+    transform: translateY(-4px);
+  }
+}
+.secretCurtain.drawerMask {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.drawerMask.open {
+  pointer-events: auto;
+  background: #10091ed9;
+}
+.cardSheet {
+  width: min(100%, 480px);
+  height: 100%;
+  margin: auto;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  will-change: transform;
+  background: #211432;
+  padding: 0 16px max(16px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+.drawerMask.closing .cardSheet {
+  pointer-events: none;
+}
+.drawerMask.open .cardSheet {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.cardSheet button.sheetGrip {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  min-height: 48px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.sheetGrip span {
+  width: 50px;
+  height: 4px;
+  border-radius: 9px;
+  background: #edd2a1;
+}
+.cardSheet .secretScroll {
+  flex: 1;
+  margin: 0;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+.cardSheet .sheetTools {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  padding-top: 4px;
+}
+.cardSheet .sheetTools button {
+  margin: 0;
+  flex: 1;
+  font-size: 16px;
+  padding: 8px 4px;
+  min-height: 48px;
+}
+
+/* Le tiroir est l'ascenseur de l'hôtel : cadran d'étage, voyant, grille accordéon. */
+.liftDial {
+  display: block;
+  overflow: visible;
+}
+.liftDial .plate {
+  fill: #160d28;
+  stroke: #cb9967;
+  stroke-width: 1.6;
+}
+.liftDial text {
+  font: 600 9px/1 var(--display);
+  fill: #e8c693;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.liftDial .needle {
+  transform-origin: 60px 43px;
+}
+.liftDial .needle path {
+  fill: #fff0c4;
+}
+.liftDial .lamp {
+  fill: #6b4a35;
+  stroke: #cb9967;
+  stroke-width: 1.2;
+}
+.drawerMask.open .lamp {
+  fill: #ffe9a8;
+  filter: drop-shadow(0 0 5px #ffd27a);
+}
+.cardSheet {
+  position: relative;
+  border-radius: 24px 24px 0 0;
+  box-shadow:
+    inset 0 1px #cb9967aa,
+    0 -4px 20px #0e05194d;
+}
+.liftGate {
+  position: absolute;
+  inset: calc(48px + env(safe-area-inset-top, 0px)) 0 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.liftGate svg {
+  position: absolute;
+  top: 0;
+  left: 0.5px;
+  width: 50%;
+  overflow: visible;
+}
+.liftGate svg:last-child {
+  left: auto;
+  right: 0.5px;
+  transform: scaleX(-1);
+}
+.liftGate rect {
+  fill: #1c1030d9;
+}
+.liftGate path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.liftGate .edge {
+  stroke: #6e4730;
+  stroke-width: 3;
+}
+.liftGate .mesh .edge {
+  stroke-width: 4;
+}
+.liftGate .brass {
+  stroke: #c8925a;
+  stroke-width: 2;
+}
+.liftGate .shine {
+  stroke: #f0c883;
+  stroke-width: 1;
+}
+.liftGate .rivet {
+  stroke: #f6d79c;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.drawerMask.open .fold {
+  transform: scaleX(var(--fold, 0.06));
+}
+.drawerMask.open .mesh {
+  opacity: 0;
+}
+.drawerMask.open .shine {
+  stroke: #c99a5e;
+}
+.cardLevels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawerMask .liftGate {
+    display: none;
+  }
+}
+
+/* Texte centré : lignes équilibrées, jamais un mot seul en dessous. */
+:is(main, dialog, .secretScroll, .choiceBox) :is(p, h2, h3, small) {
+  text-wrap: balance;
+}
+:is(.privateCoach, .fiction, article, .coach ol, .guide) :is(p, li, small) {
+  text-wrap: pretty;
+}
+/* Une barre de défilement prend de la place d'un seul côté et décentre tout. Ici : aucune, ou la même place à gauche. */
+.secretScroll {
+  scrollbar-width: none;
+}
+.secretScroll::-webkit-scrollbar {
+  display: none;
+}
+.secretScroll:after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 24px;
+  margin-top: -24px;
+  background: linear-gradient(transparent, #160d28);
+  pointer-events: none;
+}
+.secretScroll:has(.arcTitle[data-camp='mal']):after {
+  background: linear-gradient(transparent, #270f24);
+}
+.gazette .liftDial {
+  margin: 0 auto 8px;
+}
+/* Smileys : sous la carte pour les envoyer, dans le ciel de tous les téléphones pour les voir. */
+.smileyBar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  flex: none;
+  padding-top: 8px;
+}
+.smileyBar button {
+  min-height: 48px;
+  margin: 0;
+  padding: 0;
+  font-size: 24px;
+  line-height: 32px;
+}
+.smileyBar button:disabled {
+  opacity: 0.45;
+}
+.smileyBar small {
+  grid-column: 1/-1;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: #d8bfff;
+}
+.smileySky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10000;
+}
+.smileySky b {
+  position: absolute;
+  bottom: 0;
+  font-size: 48px;
+  line-height: 1;
+  animation: smileyUp 3.4s ease-out forwards;
+}
+@keyframes smileyUp {
+  0% {
+    transform: translate(0, 24px) scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(8px, -10vh) scale(1.15);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(-12px, -38vh);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(12px, -82vh);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smileySky b {
+    animation: smileyFade 3.4s linear forwards;
+    bottom: 40vh;
+  }
+}
+@keyframes smileyFade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+}
+.departed .cardDock {
+  filter: grayscale(0.85);
+}
+.secretScroll .gone .skull {
+  display: block;
+  margin: 0 auto 4px;
+  width: 32px;
+  height: 32px;
+}
+
+/* L'indice de la nuit : ce qu'on vient chercher sur la carte. Tout le reste est plus petit que lui. */
+.clue {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 16px;
+  padding: 16px 12px;
+  border: 1px solid #e4ba82;
+  border-radius: 8px;
+  background: #0f0822cc;
+  text-align: center;
+}
+.clue > div {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.clue > div + div {
+  border-top: 1px solid #e4ba8233;
+  padding-top: 12px;
+}
+.clueNight {
+  justify-self: center;
+  font:
+    600 14px/20px system-ui,
+    sans-serif;
+  color: #1c1030;
+  background: #e4ba82;
+  border-radius: 16px;
+  padding: 0 12px;
+}
+.clueLabel {
+  font-size: 16px;
+  line-height: 24px;
+  color: #d9c6ee;
+}
+.clueNames {
+  font: 500 32px/40px var(--display);
+  color: #ffd98a;
+  overflow-wrap: anywhere;
+}
+.clueNames b,
+.clueRoles b,
+.clueRows b,
+.oldClues b {
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  text-indent: 0;
+}
+.clueNames b {
+  color: #ffd98a;
+}
+.clueNames small {
+  font-size: 20px;
+  font-weight: 400;
+  color: #d9c6ee;
+}
+.clueRoles {
+  display: grid;
+  font: 500 24px/32px var(--display);
+}
+.clueRoles b[data-camp='bien'] {
+  color: #cdb4ff;
+}
+.clueRoles b[data-camp='mal'] {
+  color: #ff97a8;
+}
+.clueBig {
+  font: 700 48px/48px var(--display);
+  color: #ffd98a;
+}
+.clueText {
+  font-size: 16px;
+  line-height: 24px;
+  color: #ffeedb;
+}
+.clueEcho {
+  font-size: 14px;
+  line-height: 20px;
+  color: #b9a3cf;
+}
+.clueRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+.clueRows li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.clueRows b {
+  color: #ffd98a;
+}
+.clue.team {
+  background: #43182b99;
+  border-color: #c0707f;
+}
+.clue.team .clueNames {
+  font-size: 24px;
+  line-height: 32px;
+}
+.clue.team .clueRoles {
+  font-size: 16px;
+  line-height: 24px;
+}
+.oldClues {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #c9b8e0;
+  text-align: left;
+  display: grid;
+  gap: 4px;
+}
+.oldClues .clueNight {
+  background: none;
+  color: #b9a3cf;
+  padding: 0;
+}
+.oldClues p {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.oldClues p > b {
+  color: #e4ba82;
+  text-align: center;
+}
+/* Même image pour tous, indice ou pas, Bien ou Mal : de loin, les cartes se ressemblent. */
+.secretScroll aside .arcane {
+  width: clamp(64px, 12svh, 96px);
+}
+.clueNames,
+.clueRoles,
+.clueBig,
+.clueLabel,
+.clueText {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.secretScroll .cardLevels {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #b9a3cf;
+  order: 3;
+}
+.secretScroll .privateCoach summary {
+  font-weight: 600;
+  color: #ffe0a2;
+}
+.sun .clueLabel {
+  color: #efe6ff;
+}
+.sun .cardDock {
+  background: linear-gradient(transparent, #2f2168 16px);
+}
+.dawn .cardDock {
+  background: linear-gradient(transparent, #2a1c5b 16px);
+}
+.clueLabel {
+  text-wrap: balance;
+}

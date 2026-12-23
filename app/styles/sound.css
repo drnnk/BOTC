@@ -1,0 +1,94 @@
+/* Musique et narrateur. */
+.voiceOptions label {
+  display: block;
+  margin: 12px auto;
+}
+.voiceOptions select,
+.voiceOptions input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  accent-color: #e4b979;
+}
+.voiceOptions summary {
+  cursor: pointer;
+}
+.play .voiceOptions {
+  margin: 8px auto;
+}
+
+/* Musique : seulement chez le créateur de la table. */
+.musicPanel {
+  text-align: center;
+  padding: 4px 0 12px;
+}
+.musicPanel small {
+  display: block;
+  color: #e5cfea;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 4px auto;
+  max-width: 44ch;
+}
+.musicPanel label {
+  display: block;
+  margin: 8px auto;
+  max-width: 420px;
+  font-size: 16px;
+}
+.musicPanel input[type='range'] {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0;
+  min-height: 32px;
+  accent-color: #e4b979;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.musicMoments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 4px;
+}
+.musicMoments button {
+  margin: 0;
+  padding: 8px 4px;
+  font-size: 16px;
+  line-height: 1.25;
+  min-height: 56px;
+}
+.musicPanel .musicMoments small {
+  font-size: 14px;
+  margin: 0;
+  color: inherit;
+  opacity: 0.8;
+}
+.musicMoments button[aria-pressed='true'] {
+  background: linear-gradient(110deg, #c9945d, #ffe1a0 49%, #d19f68);
+  color: #261335;
+  font-weight: bold;
+}
+.play .musicBox {
+  margin: 8px auto;
+}
+.musicMoments + small,
+.musicPanel details + small {
+  font-size: 12px !important;
+  opacity: 0.7;
+}
+.musicToggle {
+  position: relative;
+}
+.musicToggle.off:after {
+  content: '';
+  position: absolute;
+  inset: 21px 9px auto;
+  height: 1.8px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+.musicToggle.off {
+  opacity: 0.65;
+}

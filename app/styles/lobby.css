@@ -1,0 +1,526 @@
+/* Le salon d’attente : réglages, invitations, places, niveaux. */
+header .link {
+  text-shadow: 0 2px 4px black;
+}
+.qr {
+  background: white;
+  border-radius: 4px;
+}
+.play {
+  padding: 0 16px 24px;
+}
+header {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f5ce86;
+  font-size: 14px;
+  text-shadow:
+    0 2px 6px #000,
+    0 1px 3px #000;
+}
+
+.extensions {
+  margin: 8px 0 12px;
+}
+.extensions label {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  gap: 12px;
+  margin: 12px auto;
+  color: #ffdd98;
+  cursor: pointer;
+}
+.extensions input {
+  appearance: auto;
+  width: 22px;
+  height: 24px;
+  min-height: 0;
+  margin: 4px 0;
+  accent-color: #ad2541;
+  flex: none;
+}
+.extensions small {
+  display: block;
+  line-height: 1.55;
+}
+.extensions button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  font-size: 16px;
+  padding: 12px;
+}
+.extensions button:disabled {
+  opacity: 1;
+}
+.extensions small {
+  font-size: 14px;
+  color: #f3d9b2;
+}
+.extensions .edition {
+  margin: 8px 0;
+  border: 1px solid #be905c88;
+  border-radius: 4px;
+  background: #1a0b20;
+  text-align: left;
+  padding: 0 12px;
+}
+.edition summary {
+  color: #ffe2a2;
+  font-size: 16px;
+}
+.edition summary strong {
+  float: right;
+  color: #ffd595;
+}
+.edition[open] summary:before {
+  content: '− ';
+}
+.edition label {
+  border-top: 1px solid #be905c55;
+  padding-top: 12px;
+}
+.edition input {
+  box-shadow: none;
+  padding: 0;
+}
+.edition input:disabled {
+  opacity: 1;
+}
+.edition button {
+  justify-content: center;
+  margin-top: 12px;
+}
+.edition label small {
+  font-size: 16px;
+}
+
+.extensions .levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 12px auto;
+}
+.levels button[aria-pressed='true'] {
+  outline: 1px solid #ffd78d;
+  outline-offset: 1px;
+}
+.presetInfo {
+  font-size: 16px;
+  margin: 8px auto;
+}
+.levels button small {
+  font-size: 14px;
+}
+.placement {
+  margin: 16px auto;
+  container-type: inline-size;
+}
+.placement p {
+  font-size: 16px;
+}
+.oval {
+  position: relative;
+  width: min(100%, 360px);
+  margin: 16px auto 4px;
+  min-height: 345px;
+}
+.oval:before,
+.oval:after {
+  content: '';
+  position: absolute;
+  inset: 7% 12%;
+  border-radius: 50%;
+  border: 1px solid #d5ab66;
+  box-shadow:
+    inset 0 0 0 5px #1e0a19,
+    inset 0 0 0 6px #a47746,
+    0 5px 18px #09000b;
+}
+.oval:after {
+  inset: 11% 18%;
+  background: none;
+  box-shadow: none;
+  border: 1px dashed #d9b67760;
+  pointer-events: none;
+}
+.oval .chair {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 4px 0;
+  line-height: 1.13;
+  border-radius: 16px;
+  border: 1px dashed #f4c989;
+  background: #21101f;
+  color: #ffdfaa;
+  min-height: 48px;
+  min-width: 40px;
+  box-shadow: 0 2px 6px #13000e;
+  z-index: 1;
+}
+.chair b,
+.chair span {
+  display: block;
+  font-size: 16px;
+}
+.chair span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.oval .felt {
+  position: absolute;
+  inset: 19% 23%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.25;
+  color: #ffdf9a;
+  font-size: clamp(15px, 6cqw, 22px);
+}
+.felt > span {
+  font-size: 32px;
+}
+.felt small,
+.adjacent {
+  font-size: 14px;
+}
+.adjacent {
+  margin-top: 8px;
+  color: #dfb991;
+}
+.adjacent b {
+  display: block;
+  margin-bottom: 4px;
+  color: #fff5da;
+  overflow-wrap: anywhere;
+}
+.rosterPlaces {
+  margin: 8px 0;
+}
+@container (max-width:260px) {
+  .oval {
+    min-height: 410px;
+  }
+  .oval:has(.chair:nth-child(13)) {
+    min-height: 590px;
+  }
+  .adjacent b {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+}
+@container (max-width:290px) {
+  .oval .chair {
+    min-width: 0;
+    padding: 0 0;
+  }
+  .chair b {
+    font-size: 14px;
+  }
+  .chair span {
+    font-size: 12px;
+  }
+  .oval:has(.chair:nth-child(13)) .chair span {
+    font-size: 11px;
+  }
+}
+.edition summary:after {
+  content: none;
+}
+.extensions .levels button {
+  margin: 0;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 4px;
+  font-size: 16px;
+  flex-direction: column;
+  gap: 0;
+  background: linear-gradient(#342149, #231635);
+  color: var(--cream);
+}
+.extensions .levels button[aria-pressed='true'] {
+  background: linear-gradient(110deg, #c9945d, #ffe1a0 49%, #d19f68);
+  color: #261335;
+  box-shadow:
+    inset 0 0 0 3px #dcb47d,
+    inset 0 0 0 4px #56303c88,
+    0 3px 10px #08031466;
+  font-weight: bold;
+}
+main.play {
+  background:
+    linear-gradient(180deg, #29184166, #160e2bec 67%),
+    url(/constellation.svg) center top/510px auto,
+    #160e2b;
+  color: #f8eddf;
+  box-shadow:
+    0 0 0 1px #b084584f,
+    0 0 64px #080413aa;
+  padding-top: 12px;
+}
+main.play > section {
+  background: #1d1233d9;
+  border: 1px solid #cb996777;
+  box-shadow:
+    inset 0 0 0 4px #211433,
+    inset 0 0 0 5px #bf976441;
+}
+.play header {
+  font:
+    500 12px/1.3 system-ui,
+    sans-serif;
+  letter-spacing: 0.08em;
+  height: auto;
+  min-height: 64px;
+}
+.oval:before {
+  background: radial-gradient(ellipse, #4c2862, #1e1434 75%);
+}
+.oval .chair.occupied {
+  opacity: 1;
+  border: 1px solid #c99353;
+  color: #fff2c9;
+  background: #46276a;
+}
+.oval .chair.mine {
+  box-shadow: 0 0 16px #f6b74277;
+  background: #ffdf9a;
+  color: #371329;
+}
+.extensions .levels button[aria-pressed='true'] small {
+  color: #4a2b3f;
+}
+
+/* Sortie du salon : en haut à gauche, sans descendre toute la page. */
+.play header .backLink {
+  width: auto;
+  min-height: 48px;
+  margin: 0 0 0 -8px;
+  padding: 8px;
+  font:
+    500 16px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  color: #ebc88e;
+}
+
+/* Salon : trois écrans courts. */
+.lobbyBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lobbyBar > * {
+  flex: 1;
+}
+.play .lobbyBar > b {
+  align-self: center;
+  margin: 0;
+  padding: 0;
+  line-height: 44px;
+  text-align: center;
+  white-space: nowrap;
+}
+.lobbyBar .backLink {
+  text-align: left;
+}
+.lobbyBar > span {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0;
+  margin-right: -8px;
+}
+.steps {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  list-style: none;
+  margin: 4px 0 12px;
+  padding: 0;
+  font:
+    500 14px/1 system-ui,
+    sans-serif;
+  color: #b9a3cf;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.steps i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 24px;
+  border: 1px solid #8d6f9f;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 12px;
+}
+.steps [aria-current] {
+  color: #ffe0a2;
+}
+.steps [aria-current] i {
+  background: #f0c883;
+  border-color: #f0c883;
+  color: #2b1746;
+  font-weight: 700;
+}
+.steps .done i {
+  border-color: #cb9967;
+  color: #ebc88e;
+}
+main.lobby h2 {
+  margin: 4px 0 8px;
+}
+main.lobby section > p {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.count {
+  margin: 12px 0 16px;
+}
+.count > span {
+  display: block;
+  font-size: 20px;
+  color: #ffe0a2;
+}
+.count > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 8px 0 4px;
+}
+.count button {
+  flex: none;
+  width: 58px;
+  height: 56px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  font:
+    400 32px/1 system-ui,
+    sans-serif;
+}
+.count output {
+  min-width: 76px;
+  font: 600 48px/1 var(--display);
+  color: #ffe0a2;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.count small {
+  font-size: 14px;
+  color: #dcc6ea;
+}
+.extensions {
+  border-block: 0;
+  padding: 0;
+}
+.rolePicker {
+  text-align: center;
+}
+.invite .qr {
+  display: block;
+  width: min(62vw, 230px);
+  height: auto;
+  margin: 4px auto 12px;
+}
+.invite .roomCode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 16px;
+}
+.invite .roomCode b {
+  font:
+    600 32px/1.15 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  color: #ffe0a2;
+}
+.invite .roomCode span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font:
+    500 16px/1 system-ui,
+    sans-serif;
+}
+.invite .roomCode .icon {
+  width: 20px;
+  height: 24px;
+}
+.invite .link {
+  margin: 0;
+  min-height: 48px;
+}
+.arrivals {
+  margin: 4px 0 12px;
+  font-size: 16px;
+}
+.arrivals strong {
+  font-size: 24px;
+  color: #ffe0a2;
+  font-variant-numeric: lining-nums;
+}
+.arrivals ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.arrivals li {
+  padding: 4px 12px;
+  border: 1px solid #cb996777;
+  border-radius: 99px;
+  font-size: 16px;
+  background: #3a2359;
+}
+main.lobby .placement {
+  margin: 0 auto 8px;
+}
+main.lobby .waiting {
+  margin: 8px 0 4px;
+  color: #f3dfc5;
+}
+.oval .chair.mine b {
+  color: inherit;
+}
+.front .count {
+  margin: 8px 0 12px;
+}
+.front .steps {
+  margin: 0 0 12px;
+}
+.extensions button.go {
+  justify-content: center;
+  text-align: center;
+  font-size: 20px;
+  padding: 12px;
+  margin: 12px 0 4px;
+}
+.extensions label:has(select) {
+  display: block;
+  text-align: center;
+}
+.extensions label select {
+  margin: 8px 0 0;
+}
+.extensions .levels {
+  gap: 8px;
+}

@@ -1,0 +1,381 @@
+/* La table : la petite, la grande, les morts et les vivants, les flèches du vote. */
+.voteMap {
+  margin: 16px auto;
+  padding: 16px 0;
+  border-block: 1px solid #bc915755;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.voteMap figcaption {
+  font-size: 24px;
+  color: #ffdf9a;
+  margin-top: 8px;
+}
+.voteMap svg {
+  display: block;
+  width: 100%;
+  max-width: 410px;
+  margin: auto;
+}
+.voteNav {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.voteNav button {
+  font-size: 16px;
+  padding: 8px 4px;
+}
+.parchment {
+  background: linear-gradient(110deg, #eac280, #ffedbc 50%, #efd096);
+  color: #441929;
+  padding: 12px 8px;
+  box-shadow: inset 0 0 15px #8f512861;
+  border: 3px double #793f23;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+.parchment p,
+.parchment small {
+  display: block;
+  color: #441929;
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 8px 0;
+}
+.scrollSheet {
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.parchment table {
+  width: 100%;
+  border-collapse: collapse;
+  /* En toutes lettres : le raccourci « font » ferait perdre les chiffres alignés une fois le fichier compressé. */
+  font-family: Georgia, serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.85;
+  font-variant-numeric: tabular-nums;
+}
+.parchment th,
+.parchment td {
+  padding: 0 0;
+  text-align: center;
+  border-bottom: 1px solid #70391e40;
+}
+.parchment th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: #f5d99f;
+  padding-right: 4px;
+}
+.parchment tbody tr {
+  color: #184979;
+}
+.parchment tbody tr:nth-child(n + 3) {
+  color: #84142c;
+}
+.parchment .current {
+  background: #51162b;
+  color: #ffe5a0;
+}
+.oval .life {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 20%;
+  z-index: 1;
+}
+.life b,
+.lifeKey i {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #000b;
+  border: 2px solid #b48147;
+  font-size: 16px;
+}
+.living b,
+.lifeKey .living {
+  background: radial-gradient(#fff0bd, #ddb06c);
+  color: #43152a;
+}
+.voteLeft b,
+.lifeKey .voteLeft {
+  background: #fffaf0;
+  border: 5px solid #100c10;
+  color: #18091a;
+  outline: 1px solid #a68e80;
+}
+.spent b,
+.lifeKey .spent {
+  background: #100c10;
+  border: 1px solid #947f7b;
+  color: #d4b8a4;
+}
+.life span {
+  display: block;
+  font-size: 14px;
+  background: #1a0919;
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lifeKey {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  margin: 12px auto;
+}
+.lifeKey i {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.lifeKey .voteLeft {
+  border-width: 3px;
+}
+.salon {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.dial {
+  display: block;
+  width: 100%;
+  max-height: min(46svh, 450px);
+  overflow: visible;
+}
+.dialKey {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  color: #ede0f7;
+  font:
+    500 12px/1.4 system-ui,
+    sans-serif;
+  margin-top: 8px;
+}
+.dialKey span:before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border: 1px solid #dab681;
+  background: #f4d28d;
+  vertical-align: baseline;
+  border-radius: 50%;
+}
+.dialKey span:nth-child(2):before {
+  background: #dcc9f4;
+}
+.dialKey span:nth-child(3):before {
+  background: #231731;
+}
+.dialKey.voteKey span:before {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: #ac85ef;
+  margin-right: 8px;
+}
+.dialKey.voteKey .accused:before {
+  background: #e0607f;
+}
+.dialKey.voteKey .hand:before {
+  width: 7px;
+  height: 7px;
+  border: 3px solid #88efd4;
+  border-radius: 50%;
+  background: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial {
+    animation: arcIn 0.45s ease-out;
+  }
+  @keyframes arcIn {
+    from {
+      opacity: 0.3;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@container gameView (min-width:1000px) {
+  main.stage:not(.lab *) .dial {
+    max-height: min(70svh, 575px);
+  }
+}
+.stage .stagebar button.miniTable {
+  display: block;
+  width: 60px;
+  height: 64px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+}
+.miniTable svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.16s ease;
+}
+.miniTable:active svg {
+  transform: scale(0.92);
+}
+.miniTable[aria-expanded='true'] {
+  opacity: 0.55;
+}
+.stage .salon button.dialToggle {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  min-height: 0;
+}
+:is(.dialToggle, .miniTable):focus-visible {
+  outline: 2px solid #ffe3a2;
+  outline-offset: -2px;
+}
+/* La grande table flotte sous la barre : rien ne bouge derrière elle. */
+.stage .topbar .salon {
+  position: absolute;
+  top: 100%;
+  left: 8px;
+  right: 8px;
+  margin: 0;
+  padding: 8px 4px 12px;
+  background: radial-gradient(ellipse at 50% 45%, #3d2359, #1c1033 78%);
+  border: 1px solid #ca996e99;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px 6px #0a0416e6;
+  transform-origin: 50% -36px;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.12),
+    opacity 0.16s,
+    visibility 0.3s;
+}
+.stage.sun .topbar .salon {
+  background: radial-gradient(ellipse at 50% 45%, #5b3350, #231636 80%);
+}
+.stage .topbar .salon.tucked {
+  transform: scale(0.16);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.22s cubic-bezier(0.5, 0, 0.8, 0.5),
+    opacity 0.1s 0.12s,
+    visibility 0.22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .topbar .salon,
+  .stage .topbar .salon.tucked {
+    transition: none;
+  }
+}
+/* Grand écran : la table a sa propre colonne, elle reste entière. */
+@container gameView (min-width:1000px) {
+  .stage:not(.lab *) .stagebar button.miniTable {
+    display: none;
+  }
+  .stage:not(.lab *) .topbar .salon.tucked,
+  .stage.sun:not(.lab *) .topbar .salon {
+    position: sticky;
+    top: 12px;
+    margin: 12px 0;
+    padding: 12px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+  }
+  .stage:not(.lab *) .salon button.dialToggle {
+    pointer-events: none;
+  }
+}
+.life b .skull {
+  width: 24px;
+  height: 24px;
+  display: block;
+  margin: auto;
+}
+
+/* Fin d'un vote : la table en grand, avec les flèches. Un toucher la referme. */
+.tally {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  margin: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #120a26;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  color: var(--cream);
+  cursor: pointer;
+  overflow: auto;
+  white-space: normal;
+}
+.tally .voteMap {
+  width: min(100%, 520px);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.tally .voteMap svg {
+  max-width: none;
+}
+.tally .voteMap figcaption {
+  font: 500 32px/40px var(--display);
+}
+.tallyHint {
+  font:
+    600 16px/24px system-ui,
+    sans-serif;
+  color: #e4ba82;
+}
+.tally g path {
+  animation: arrow 0.6s ease-out backwards;
+}
+@keyframes arrow {
+  0% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tally g path {
+    animation: none;
+  }
+}

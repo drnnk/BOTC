@@ -1,0 +1,422 @@
+/* Les fenêtres de choix, et la liste des rôles. */
+.orn {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f5ce86;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-shadow: 0 2px 6px black;
+}
+.orn:after {
+  transform: rotate(180deg);
+}
+.bio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0;
+}
+.orn:before,
+.orn:after {
+  content: '';
+  height: 1px;
+  width: 23%;
+  background: linear-gradient(90deg, transparent, #e6b461);
+  flex-shrink: 1;
+}
+.orn {
+  overflow-wrap: anywhere;
+}
+.targets button {
+  font-size: 16px;
+  margin: 0 0;
+  padding: 12px 4px;
+  overflow-wrap: anywhere;
+}
+.picker {
+  padding-top: 8px;
+}
+.targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 8px auto;
+}
+.submit {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+aside .targets button[aria-pressed='true'] {
+  color: #351026;
+}
+.guide {
+  border: 3px double #c89b5c;
+  width: min(96vw, 520px);
+  max-width: 96vw;
+  max-height: 90dvh;
+  padding: 0 16px 16px;
+  overscroll-behavior: contain;
+}
+.guide::backdrop {
+  background: #0b0211eb;
+}
+body:has(.guide[open]) {
+  overflow: hidden;
+}
+.guideHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid #986443;
+  padding: 4px 0;
+}
+.guideHead > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffdb95;
+}
+.guideHead button.link {
+  font-size: 16px;
+}
+.guide input {
+  padding: 8px;
+  font-size: 16px;
+  text-align: left;
+}
+.guide p {
+  font-size: 16px;
+  text-align: center;
+}
+.guide .bio {
+  justify-content: start;
+  font-size: 16px;
+}
+.guide strong {
+  color: #ffdc95;
+  font-size: 20px;
+}
+.guide small {
+  display: block;
+  color: #dcc0a1;
+  margin-bottom: 4px;
+}
+
+aside .picker {
+  border-top: 1px solid #92513a;
+  margin-top: 12px;
+}
+aside .picker select {
+  color: #fff3dc;
+}
+aside .picker button {
+  color: #fff1cf;
+}
+.power {
+  margin: 0.5em 0;
+  line-height: 1.45;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.coach {
+  margin: 12px auto;
+  width: 100%;
+  border: 1px solid #dcb07470;
+  border-radius: 8px;
+  color: #ffefcf;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.coach > div {
+  padding: 0 12px 8px;
+  border-top: 1px solid #dcb07455;
+}
+.coach ol {
+  padding-left: 1.45em;
+  margin: 12px 0;
+  list-style: decimal;
+  font-size: 16px;
+  line-height: 1.48;
+}
+.coach li {
+  padding-left: 4px;
+  margin: 0 0 12px;
+}
+.coach li::marker {
+  color: #f4ca80;
+  font-weight: bold;
+}
+.coach button:focus-visible {
+  outline: 2px solid #ffe3a2;
+  outline-offset: 2px;
+}
+.fiction {
+  padding: 8px 12px;
+  margin: 12px auto;
+  border: 1px solid #d5ab675e;
+  background: #d8aa5210;
+  border-radius: 8px;
+  line-height: 1.48;
+  text-transform: none;
+  text-align: left;
+  font-size: 16px;
+  letter-spacing: normal;
+}
+.fiction summary {
+  padding: 0;
+  min-height: 32px;
+  color: inherit;
+  text-align: left;
+}
+.fiction summary:before {
+  content: '＋ ';
+}
+.fiction summary:after {
+  content: none;
+}
+.fiction[open] summary:before {
+  content: '− ';
+}
+.secretScroll .power {
+  display: contents;
+}
+.secretScroll .fiction {
+  border-left: 3px solid #8e3f31;
+  order: 1;
+}
+.choiceBox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(92vw, 460px);
+  max-height: 88svh;
+  overflow: auto;
+  border: 3px double #cb9557;
+  border-radius: 8px;
+  background: #f6dfa9;
+  text-align: center;
+  overscroll-behavior: contain;
+}
+.choiceBox::backdrop {
+  background: #100713fa;
+}
+.choiceBox aside {
+  margin: 0;
+  padding: 12px;
+}
+.choiceBox aside > button:first-child {
+  margin: 0 0 12px;
+}
+.guide {
+  background:
+    linear-gradient(180deg, #29184166, #160e2bec 67%),
+    url(/constellation.svg) center top/510px auto,
+    #160e2b;
+  color: #f8eddf;
+  box-shadow:
+    0 0 0 1px #b084584f,
+    0 0 64px #080413aa;
+}
+.guide input,
+.picker select {
+  border: 1px solid #cba474;
+  border-radius: 4px;
+  background: linear-gradient(#573177, #371f5b);
+  color: #fff3dc;
+  box-shadow:
+    inset 0 0 0 3px #241038,
+    inset 0 0 0 4px #dcb48656,
+    0 4px 10px #0e061644;
+}
+.targets button {
+  background: linear-gradient(#342149, #231635);
+  color: var(--cream);
+}
+.coach > button:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.35;
+  padding: 8px 12px;
+  margin: 0;
+  text-align: center;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: var(--cream);
+}
+button.submit,
+.targets button[aria-pressed='true'] {
+  background: linear-gradient(110deg, #c9945d, #ffe1a0 49%, #d19f68);
+  color: #261335;
+  box-shadow:
+    inset 0 0 0 3px #dcb47d,
+    inset 0 0 0 4px #56303c88,
+    0 3px 10px #08031466;
+  font-weight: bold;
+}
+.front > .coach {
+  margin: 8px 0;
+  border: 0;
+  background: transparent;
+}
+.front > .coach > button:first-child {
+  flex-direction: row;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+  justify-content: center;
+  font-size: 16px;
+}
+.front > .coach > button:first-child b {
+  font: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.front > .coach > button:first-child span {
+  display: none;
+}
+.coach {
+  background: #211533c9;
+  border-color: var(--line);
+}
+.coach > button:first-child b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font:
+    500 14px/1.35 system-ui,
+    sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: #f6cc92;
+}
+.coach > button:first-child {
+  padding: 8px;
+}
+.guide summary {
+  color: #ebc88e;
+}
+.guideHead {
+  background: #201433;
+}
+.guide .bio,
+.bio {
+  align-items: flex-start;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.bio > div {
+  flex: 1;
+  min-width: 0;
+}
+.secretScroll .fiction {
+  background: #201430;
+  color: #dfcfee;
+  border-color: #96704d;
+}
+.secretScroll aside:has(> .arcTitle[data-camp='mal']) .fiction {
+  background: #311125;
+  border-color: #a76570;
+}
+/* Accueil : la question d'abord, le lien détaché dessous. */
+.front > .coach > button:first-child b:before {
+  content: 'Première partie ? ';
+  color: #eee2ff;
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 16px;
+  text-decoration: none;
+}
+.power {
+  text-wrap: balance;
+}
+.fiction {
+  text-wrap: pretty;
+}
+.targets {
+  gap: 8px;
+}
+:is(.guide, .choiceBox) {
+  scrollbar-width: thin;
+  scrollbar-color: #986d48 transparent;
+  scrollbar-gutter: stable both-edges;
+}
+.choiceHead strong,
+.choiceHead small {
+  display: block;
+}
+.choiceHead strong {
+  font-size: 16px;
+  line-height: 24px;
+}
+.choiceHead small {
+  font-size: 14px;
+  line-height: 20px;
+  margin: 0 0 12px;
+}
+
+/* La nuit, un seul panneau pour tous. Hauteurs fixes : rien ne bouge d'un joueur à l'autre. */
+.nightPick .choiceHead {
+  min-height: 128px;
+}
+.nightPick .recap {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.nightPick .recap span {
+  display: block;
+}
+.nightPick .submit.lit {
+  animation: lit 0.9s ease-in-out 3;
+}
+@keyframes lit {
+  50% {
+    filter: brightness(1.25);
+    transform: scale(1.02);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nightPick .submit.lit {
+    animation: none;
+  }
+}
+.choiceBox .submit:not(:disabled) {
+  color: #261335;
+}
+.lines > span {
+  display: block;
+  text-wrap: pretty;
+}
+.fiction .lines {
+  margin-top: 4px;
+}
+.fiction .lines > span {
+  padding-left: 12px;
+  border-left: 2px solid #e4ba8255;
+}
+
+/* Une phrase par ligne, partout où un pouvoir est décrit. */
+.lines {
+  display: grid;
+  gap: 8px;
+  justify-items: inherit;
+}
+.sun .coach {
+  background: #1a1a4acc;
+}

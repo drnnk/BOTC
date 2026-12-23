@@ -1,0 +1,223 @@
+/* LA TRAME. Tout se pose dessus : textes, marges, boutons. tests/trame.cjs le vérifie.
+   Axe : un seul, au milieu. Rien de centré ne s'en écarte, même avec une barre de défilement.
+   Marge : 16 px de chaque côté du téléphone.
+   Espaces : 4 8 12 16 24 32 48 64.   Textes : 12 14 16 20 24 32 48.
+   Boutons : 48 de haut au moins.     Arrondis : 4 8 16 24. */
+
+/* Le socle : couleurs, textes, boutons, champs. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  text-align: center;
+}
+body:before {
+  content: '';
+  position: fixed;
+  inset: -40px;
+  z-index: -1;
+}
+main {
+  width: min(100%, 560px);
+  margin: auto;
+  min-height: 100svh;
+}
+h2,
+h3 {
+  font-weight: 400;
+  margin: 12px auto;
+  line-height: 1.04;
+  color: #ffdf9a;
+}
+h2 {
+  font-size: 32px;
+}
+h3 {
+  font-size: 24px;
+  margin-top: 24px;
+}
+b {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f5ce86;
+  font-size: 14px;
+}
+button,
+input,
+summary {
+  font: inherit;
+  cursor: pointer;
+  min-height: 48px;
+}
+button,
+input {
+  width: 100%;
+  margin: 4px auto;
+  padding: 12px;
+  font-size: 20px;
+}
+input {
+  text-align: center;
+  cursor: text;
+}
+input::placeholder {
+  color: #decab6;
+}
+.link,
+summary {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 12px 0;
+  font-size: 16px;
+  margin: 0;
+}
+details {
+  border-top: 1px solid #d5ab6745;
+}
+article {
+  text-align: left;
+}
+[role='alert'] {
+  color: #ffb1ab;
+}
+summary:before {
+  content: '✧\a0\a0';
+}
+summary:after {
+  content: '✧\a0\a0';
+  visibility: hidden;
+}
+section {
+  border: 3px double #be905c;
+  background: linear-gradient(160deg, #2c1029ef, #100615 70%);
+  padding: 24px 6% 8px;
+  padding-inline: 16px;
+}
+button:disabled {
+  opacity: 0.55;
+}
+aside {
+  background: #f6dfa9;
+  color: #34192e;
+  overflow-wrap: anywhere;
+}
+p {
+  margin: 12px auto;
+  overflow-wrap: anywhere;
+}
+summary {
+  list-style: none;
+  font-size: 16px;
+}
+
+select {
+  display: block;
+  width: 100%;
+  margin: 8px 0 16px;
+  padding: 12px;
+  font: inherit;
+}
+.pending,
+[role='alert'] {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  z-index: 5;
+  background: #210d20;
+  border: 1px solid #dcb671;
+  max-width: 95vw;
+  width: max-content;
+  pointer-events: none;
+}
+button[disabled] {
+  cursor: default;
+}
+aside button.dark {
+  color: #fff1cf;
+}
+aside button:disabled {
+  background: #472638;
+  opacity: 1;
+}
+
+:root {
+  --ink: #160e2b;
+  --brass: #cca474;
+  --cream: #fff0c8;
+  --lavender: #d8bfff;
+  --line: #e4ba8245;
+  --wine: #462464;
+  --display: Georgia, 'Times New Roman', serif;
+  color-scheme: dark;
+}
+/* Tirer la page vers le bas ne la recharge pas : en pleine partie, c'est toujours un geste involontaire. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+body {
+  background: #0e0920;
+  color: #f6ebde;
+  font: 16px/1.48 var(--display);
+}
+body:before {
+  background:
+    radial-gradient(ellipse at 50% 35%, #48286780, transparent 74%),
+    url(/constellation.svg) repeat center/490px auto;
+  opacity: 0.65;
+  filter: none;
+}
+button,
+input,
+select {
+  border: 1px solid #cba474;
+  border-radius: 4px;
+  background: linear-gradient(#573177, #371f5b);
+  color: #fff3dc;
+  box-shadow:
+    inset 0 0 0 3px #241038,
+    inset 0 0 0 4px #dcb48656,
+    0 4px 10px #0e061644;
+}
+button.dark {
+  background: linear-gradient(#342149, #231635);
+  color: var(--cream);
+}
+button.link {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: var(--cream);
+}
+button:active {
+  filter: brightness(1.24);
+}
+details {
+  border-color: var(--line);
+}
+summary {
+  color: #ebc88e;
+}
+.icon {
+  display: block;
+}
+button.go {
+  background: linear-gradient(110deg, #c9945d, #ffe1a0 49%, #d19f68);
+  color: #261335;
+  box-shadow:
+    inset 0 0 0 3px #dcb47d,
+    inset 0 0 0 4px #56303c88,
+    0 3px 10px #08031466;
+  font-weight: 700;
+}
+button.go:disabled {
+  background: #2a1a44;
+  color: #b7a2c9;
+  box-shadow:
+    inset 0 0 0 3px #211433,
+    inset 0 0 0 4px #8d6f4f66;
+}

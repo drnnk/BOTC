@@ -1,0 +1,28 @@
+import {Prizes} from '../parts/Gazette'
+import {Headline} from '../parts/Headline'
+import {Roster} from '../parts/Roster'
+import {Story} from '../parts/Story'
+import {useSession} from '../session'
+
+// La fin : qui gagne, qui était qui, et le bilan des soupçons.
+export function End() {
+  const {s, panel, home} = useSession()
+  return (
+    <>
+      <Headline text={s.news.at(-1) || ''} />
+      <h3>Grand salon</h3>
+      <Roster />
+      {s.masked && (
+        <>
+          <Story people={s.roster} votes={s.votes} />
+          <Prizes people={s.roster} paper={s.paper} />
+        </>
+      )}
+      {!panel && (
+        <button className="link" onClick={home}>
+          Nouvelle partie
+        </button>
+      )}
+    </>
+  )
+}

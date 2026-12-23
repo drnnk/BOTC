@@ -1,0 +1,136 @@
+/* Sur ordinateur : le cadre de téléphone. */
+.gameView {
+  container: gameView / inline-size;
+  width: 100%;
+  margin-inline: auto;
+}
+.viewSwitch {
+  display: none;
+}
+@media (min-width: 760px) and (hover: hover), (min-width: 1000px) {
+  .gameView.phoneView {
+    max-width: 390px;
+  }
+  button.viewSwitch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 6;
+    width: auto;
+    min-height: 48px;
+    margin: 0;
+    padding: 8px 16px;
+    font: 16px/1.2 var(--display);
+    color: var(--cream);
+  }
+  .phoneView main.stage {
+    padding-inline: 16px;
+  }
+  .phoneView .palace h1 {
+    font-size: 24px;
+  }
+  .phoneView .secretScroll,
+  .phoneView .choiceBox {
+    max-width: 374px;
+  }
+}
+@media (min-width: 760px) and (max-width: 1560px) {
+  .gameView:not(.phoneView) .viewSwitch {
+    position: relative;
+    inset: auto;
+    margin: 8px auto;
+  }
+}
+
+.phoneNotch,
+.phoneHome {
+  display: none;
+}
+@media (min-width: 760px) and (hover: hover), (min-width: 1000px) {
+  body:has(.phoneView) {
+    --glass: min(844px, 100dvh - 56px);
+    --usable: calc(var(--glass) - 62px);
+    overflow: hidden;
+  }
+  .gameView.phoneView {
+    height: 100dvh;
+    display: grid;
+    align-items: center;
+  }
+  .phoneNotch i {
+    position: absolute;
+    background: #222126;
+    width: 52px;
+    height: 5px;
+    border-radius: 6px;
+    left: 48px;
+    top: 10px;
+    box-shadow: inset 0 1px 2px #000;
+  }
+  .phoneNotch i:after {
+    content: '';
+    position: absolute;
+    left: 65px;
+    top: -2px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 64% 38%, #53618a, #121928 36%, #05050a);
+    box-shadow: 0 0 0 1px #232129;
+  }
+  .phoneView .phoneScroll {
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    touch-action: pan-y pinch-zoom;
+  }
+  .phoneView .phoneScroll::-webkit-scrollbar {
+    display: none;
+  }
+  .phoneView main,
+  .phoneView main.stage {
+    min-height: 100%;
+  }
+  .phoneView .dial {
+    max-height: calc(var(--usable) * 0.46);
+  }
+  .phoneView .stagebar {
+    padding-block: 4px;
+    letter-spacing: 0;
+    font-size: 12px;
+  }
+  .phoneView .pending,
+  .phoneView [role='alert'] {
+    top: 42px;
+    max-width: 370px;
+  }
+  body:has(.phoneView) .secretCurtain {
+    width: 390px;
+    height: var(--usable);
+    margin: auto;
+    top: 14px;
+    overflow: hidden;
+  }
+  body:has(.phoneView) :is(.choiceBox, dialog.guide) {
+    max-width: 374px;
+    max-height: calc(var(--usable) - 18px);
+    top: 14px;
+  }
+  body:has(.phoneView) :is(.choiceBox, dialog.guide)::backdrop {
+    background: #0b061bbf;
+    clip-path: inset(calc((100dvh - var(--glass, min(844px, 100dvh - 56px))) / 2) calc(50% - 195px) round 49px);
+  }
+}
+@media (min-width: 760px) and (hover: hover), (min-width: 1000px) {
+  .phoneView .cardDock {
+    bottom: 24px;
+  }
+}
+.phoneView .stage {
+  --edge: 16px;
+}
