@@ -2,6 +2,7 @@
 // La fenêtre des choix secrets. Elle se referme dès que l’écran est quitté.
 import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
+import {MusicToggle} from '../parts/Sound'
 
 export function PrivateChoices({children, close}: {children: ReactNode; close: () => void}) {
   const box = useRef<HTMLDialogElement>(null)
@@ -50,6 +51,7 @@ export function PrivateChoices({children, close}: {children: ReactNode; close: (
                 </button>
                 {children}
               </aside>
+              <MusicToggle corner />
             </dialog>
           </>,
           host

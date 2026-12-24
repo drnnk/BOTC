@@ -8,7 +8,7 @@ import {LeaveBox, Notices} from '../parts/Notices'
 import {QR} from '../parts/QR'
 import {RoleGuide} from '../parts/RoleGuide'
 import {Rules} from '../parts/Rules'
-import {MusicBox, VoiceButton, VoiceOptions} from '../parts/Sound'
+import {MusicBox, MusicToggle, VoiceButton, VoiceOptions} from '../parts/Sound'
 import {closeGuide, resetScroll, useSession} from '../session'
 import {Seating, TravellerSheet} from '../table/Seating'
 import {hotel} from '../../lib/hotel'
@@ -198,19 +198,7 @@ export function Lobby({stop, go}: {stop: Stop; go: (to: Stop) => void}) {
         title={hotel}
         back={back}
         busy={pending}
-        music={
-          s.host && (
-            <button
-              type="button"
-              className={'link iconButton musicToggle' + (music.on ? '' : ' off')}
-              aria-pressed={music.on}
-              aria-label={music.on ? 'Couper la musique' : 'Lancer la musique'}
-              onClick={music.toggle}
-            >
-              <Icon name="music" />
-            </button>
-          )
-        }
+        music={<MusicToggle />}
         menu={
           <button
             type="button"

@@ -11,6 +11,7 @@ import {Gazette} from '../parts/Gazette'
 import {PrivateGuide} from '../parts/Guide'
 import {Skull} from '../parts/Icon'
 import {Coin, Power} from '../parts/RoleGuide'
+import {MusicToggle} from '../parts/Sound'
 import {cardName} from '../parts/Tarot'
 import {useSession} from '../session'
 import {useRef} from 'react'
@@ -49,6 +50,7 @@ export function PrivateCard({scene, fresh}: {scene: string; fresh: boolean}) {
           if (parting.current !== null) void send('smiley', 'auto:' + parting.current)
           parting.current = null
         }}
+        corner={<MusicToggle corner />}
         extra={s.masked && <SmileyBar day={isDay(s.phase)} parting={parting} send={i => send('smiley', String(i))} />}
       >
         <Coin i={p.role} />

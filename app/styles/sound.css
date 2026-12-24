@@ -90,5 +90,24 @@
   transform: rotate(-45deg);
 }
 .musicToggle.off {
-  opacity: 0.65;
+  opacity: 0.8;
+}
+/* Carte ouverte ou fenêtre de choix : le même bouton, dans le coin en haut à droite. */
+.cardSheet .musicToggle.corner,
+.choiceBox .musicToggle.corner {
+  position: absolute;
+  z-index: 3;
+  top: env(safe-area-inset-top, 0px);
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: #ebc88e;
+}
+.choiceBox .musicToggle.corner {
+  position: fixed;
 }

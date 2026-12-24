@@ -287,13 +287,13 @@ const carte = (p: any) =>
     .evaluate((e: any) => e.click())
 async function partie({regarde, geste, clic}: any) {
   await regarde('repos')
-  if (await clic('.stagebar .iconButton')) {
+  if (await clic('.stagebar .iconButton[aria-expanded]')) {
     await geste(p => p.evaluate(() => document.querySelectorAll('details').forEach(d => (d.open = true))))
     await regarde('menu ouvert')
     await clic('.guideButton')
     await regarde('rôles')
     await geste(p => p.evaluate(() => (document.querySelector('dialog.guide[open]') as any)?.close()))
-    await clic('.stagebar .iconButton')
+    await clic('.stagebar .iconButton[aria-expanded]')
   }
   if (await clic('.miniTable')) {
     await regarde('table')
@@ -377,7 +377,7 @@ async function labo({regarde, geste, clic}: any) {
   await regarde('rôles')
   await clic('.labbar button:text("rôles")')
   for (let k = 0; k < 2; k++) {
-    await clic('.board .stagebar .iconButton', k)
+    await clic('.board .stagebar .iconButton[aria-expanded]', k)
     await clic('.board .miniTable', k + 1)
   }
   await regarde('menus')

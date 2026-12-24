@@ -8,6 +8,7 @@ import {drawerFall, drawerMotion, drawerOpens, drawerPosition, drawerRise, flick
 export function HoldCard({
   children,
   extra,
+  corner,
   onRead,
   onChoose,
   onClose,
@@ -16,6 +17,7 @@ export function HoldCard({
   fresh = false
 }: {
   extra?: ReactNode
+  corner?: ReactNode
   onClose?: () => void
   preview?: boolean
   fresh?: boolean
@@ -311,6 +313,7 @@ export function HoldCard({
                 <HalfGate />
                 <HalfGate />
               </div>
+              {corner}
               <div className="secretScroll">
                 <aside>{children}</aside>
               </div>

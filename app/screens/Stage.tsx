@@ -7,6 +7,7 @@ import {Gazette} from '../parts/Gazette'
 import {Guide} from '../parts/Guide'
 import {Icon, Skull} from '../parts/Icon'
 import {LeaveBox, Notices} from '../parts/Notices'
+import {MusicToggle} from '../parts/Sound'
 import {Defense, Discussion, Nominations, Vote} from './Day'
 import {End} from './End'
 import {Menu} from './Menu'
@@ -103,17 +104,20 @@ export function Stage() {
             open={table}
             toggle={() => setTableStep(table ? -1 : s.step)}
           />
-          <button
-            aria-expanded={drawer}
-            className="link iconButton"
-            aria-label={drawer ? 'Fermer le menu' : 'Menu'}
-            onClick={() => {
-              panels.setDrawer(!drawer)
-              panels.closeChoices()
-            }}
-          >
-            <Icon name={drawer ? 'close' : 'menu'} />
-          </button>
+          <div className="stageTools">
+            <MusicToggle />
+            <button
+              aria-expanded={drawer}
+              className="link iconButton"
+              aria-label={drawer ? 'Fermer le menu' : 'Menu'}
+              onClick={() => {
+                panels.setDrawer(!drawer)
+                panels.closeChoices()
+              }}
+            >
+              <Icon name={drawer ? 'close' : 'menu'} />
+            </button>
+          </div>
         </div>
         <Salon
           people={s.roster}

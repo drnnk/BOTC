@@ -173,6 +173,12 @@ main.stage {
   grid-column: 3;
   justify-self: end;
 }
+.stageTools {
+  display: flex;
+}
+.stage .stagebar .stageTools .musicToggle {
+  margin: 0;
+}
 .stageTitle {
   text-align: left;
   min-width: 0;

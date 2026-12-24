@@ -1,3 +1,4 @@
+import {Icon} from './Icon'
 import {MusicPanel} from './Music'
 import {useSession} from '../session'
 // Les réglages du son, dans le menu : la musique chez l'hôte, le narrateur chez qui veut.
@@ -8,6 +9,21 @@ export function MusicBox() {
       <summary>Musique de la séance</summary>
       <MusicPanel music={music} />
     </details>
+  ) : null
+}
+// Couper ou relancer la musique d'une seule touche, sur tous les écrans du téléphone qui la diffuse.
+export function MusicToggle({corner = false}: {corner?: boolean}) {
+  const {s, panel, music} = useSession()
+  return !panel && s.host ? (
+    <button
+      type="button"
+      className={'link iconButton musicToggle' + (music.on ? '' : ' off') + (corner ? ' corner' : '')}
+      aria-pressed={music.on}
+      aria-label={music.on ? 'Couper la musique' : 'Lancer la musique'}
+      onClick={music.toggle}
+    >
+      <Icon name="music" />
+    </button>
   ) : null
 }
 export function VoiceButton() {
