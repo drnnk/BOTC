@@ -1,6 +1,7 @@
 import {Fragment} from 'react'
-import {Lines} from '../parts/Lines'
-import {isGood, roles} from '../../lib/script'
+import {sentences} from '../parts/Lines'
+import {ROLE_HINT, RoleLink, withRoles} from '../parts/RoleLink'
+import {roles} from '../../lib/script'
 // Un indice se lit d'un coup d'œil : la nuit, puis les noms en grand, puis ce qu'on apprend. Le reste s'efface.
 export type Clue = {
   over?: string
@@ -78,9 +79,7 @@ const Names = ({list, join}: {list: string[]; join?: string}) => (
 const Roles = ({list}: {list: string[]}) => (
   <strong className="clueRoles">
     {list.map((x, i) => (
-      <b key={i} data-camp={isGood(roles.indexOf(x)) ? 'bien' : 'mal'}>
-        {x}
-      </b>
+      <RoleLink key={i} i={roles.indexOf(x)} big />
     ))}
   </strong>
 )
@@ -97,12 +96,21 @@ function Body({c}: {c: Clue}) {
           {c.rows.map(([a, b], i) => (
             <li key={i}>
               <b>{a}</b>
-              <span>{b.replace(' †', ' · mort')}</span>
+              <span>{withRoles(b.replace(' †', ' · mort'))}</span>
             </li>
           ))}
         </ul>
       )}
-      {c.text && (c.echo ? <span className="clueEcho">{c.text}</span> : <Lines className="clueText" text={c.text} />)}
+      {c.text &&
+        (c.echo ? (
+          <span className="clueEcho">{withRoles(c.text)}</span>
+        ) : (
+          <span className="lines clueText">
+            {sentences(c.text).map((x, i) => (
+              <span key={i}>{withRoles(x.replace(/ ([:;?!»])/g, '\u00a0$1'))} </span>
+            ))}
+          </span>
+        ))}
     </>
   )
 }
@@ -133,6 +141,8 @@ export function Clues({
     .sort((a, b) => Number(!!a.echo) - Number(!!b.echo))
   const team = all.filter(z => !z.night),
     old = all.filter(z => z.night && z.night !== now)
+  // Un seul rappel, sous le premier indice qui nomme un rôle.
+  const hint = notes.some(z => roles.some(r => z.includes(r)))
   const none = phase !== 'Nuit' && alive && !fresh.length
   return (
     <>
@@ -159,13 +169,14 @@ export function Clues({
           ))}
         </section>
       ))}
+      {hint && <span className="roleHint">{ROLE_HINT}</span>}
       {old.length > 0 && (
         <section className="oldClues">
           <span className="clueNight">Nuits d’avant</span>
           {old.map((z, i) => (
             <p key={i}>
               <b>{z.night}</b>
-              <span>{z.text.replace(/ ([:;?!»])/g, '\u00a0$1')}</span>
+              <span>{withRoles(z.text.replace(/ ([:;?!»])/g, '\u00a0$1'))}</span>
             </p>
           ))}
         </section>

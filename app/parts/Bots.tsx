@@ -1,5 +1,5 @@
 import {useSession} from '../session'
-import {roles} from '../../lib/script'
+import {RoleLink, withRoles} from './RoleLink'
 // Bêta : à une table complétée par des bots, ce que chacun d'eux annonce. Un bot du Mal ment.
 const plain = (t: string) => {
   const s = t.replace(/\.$/, '')
@@ -31,13 +31,21 @@ export function BotTalk({only}: {only?: string}) {
               <p>réfléchit…</p>
             ) : (
               <>
-                <p>{t.role < 0 ? '« Je garde mon rôle pour moi. »' : <>« Je suis {roles[t.role]}. »</>}</p>
+                <p>
+                  {t.role < 0 ? (
+                    '« Je garde mon rôle pour moi. »'
+                  ) : (
+                    <>
+                      « Je suis <RoleLink i={t.role} />. »
+                    </>
+                  )}
+                </p>
                 {t.clues.length > 0 && (
                   <ul>
                     {t.clues.map(split).map((c, k) => (
                       <li key={k}>
                         <small>Nuit {c.night}</small>
-                        <span>{c.text}</span>
+                        <span>{withRoles(c.text)}</span>
                       </li>
                     ))}
                   </ul>
@@ -48,7 +56,13 @@ export function BotTalk({only}: {only?: string}) {
           </article>
         )
       })}
-      {!only && <small>Un bot du Mal ment. Un bot du Bien peut avoir un faux indice.</small>}
+      {!only && (
+        <small>
+          Touche un rôle pour voir sa carte.
+          <br />
+          Un bot du Mal ment. Un bot du Bien peut avoir un faux indice.
+        </small>
+      )}
     </section>
   )
 }

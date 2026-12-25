@@ -789,3 +789,74 @@ main.stage:has(> .cardDock) {
 .clueLabel {
   text-wrap: balance;
 }
+
+/* Un nom de rôle se touche : sa carte s'ouvre par-dessus. */
+button.link.roleLink {
+  display: inline-block;
+  width: auto;
+  min-height: 0;
+  margin: -12px 0;
+  padding: 12px 0;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #cdb4ff;
+}
+button.link.roleLink[data-camp='mal'] {
+  color: #ff97a8;
+}
+button.link.roleLink.big {
+  justify-self: center;
+  min-height: 48px;
+  margin: 4px 0;
+  padding: 8px 16px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid;
+  border-radius: 8px;
+  text-decoration-thickness: 1px;
+}
+.roleHint {
+  display: block;
+  margin: -4px 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  color: #e4ba82;
+}
+.roleCard {
+  width: min(92vw, 400px);
+  padding: 0;
+  border-radius: 16px;
+}
+.roleCard > div {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 16px 16px;
+  text-align: center;
+}
+.roleCard .arcane {
+  width: 96px;
+}
+.roleCard h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+}
+.roleCard > div > button {
+  margin: 8px 0 0;
+}
+.lab .roleCard[open] {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  width: auto;
+  height: fit-content;
+  max-height: 100%;
+  margin: auto;
+  overflow-y: auto;
+}
