@@ -1029,3 +1029,71 @@ body:has(.stage.dawn):before {
 .plea p {
   white-space: pre-line;
 }
+
+/* Les annonces des bots, à une table complétée. */
+.botTalk {
+  margin: 16px 0;
+  text-align: left;
+}
+.botTalk h3 {
+  margin: 0 0 8px;
+  font: 500 16px/24px var(--display);
+  color: #ffe0a2;
+  text-align: center;
+}
+.botTalk article {
+  margin: 0 0 8px;
+  padding: 12px 16px;
+  border: 1px solid #cb996777;
+  border-radius: 8px;
+  background: #1d1233d9;
+}
+.botTalk article strong {
+  display: block;
+  font: 700 20px/24px var(--display);
+  color: #ffd98a;
+}
+.botTalk p {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+.botTalk .quiet {
+  opacity: 0.6;
+}
+.botTalk ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.botTalk li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.botTalk small {
+  color: #d9c6ee;
+  font-size: 12px;
+  line-height: 16px;
+}
+.botTalk > small {
+  display: block;
+  text-align: center;
+}
+.botTalk .eye {
+  color: #ffb9a8;
+}
+.fillBots {
+  margin-top: 16px;
+}
+.fillBots .dark small {
+  display: block;
+  margin: 0;
+  color: #d9c6ee;
+  font-size: 12px;
+  line-height: 16px;
+}

@@ -21,7 +21,7 @@ export function Roster() {
         <div className="seat" key={i}>
           <span>
             {i + 1} · {q.name}
-            {q.name === p.name ? ' (toi)' : ''}
+            {q.name === p.name ? ' (toi)' : q.bot ? ' · bot' : ''}
             {!q.alive && <Dead />}
           </span>
           <span>{state(q)}</span>
@@ -41,7 +41,7 @@ export function Revealed() {
           <summary>
             <span>
               {q.name}
-              {q.name === p.name ? ' (toi)' : ''}
+              {q.name === p.name ? ' (toi)' : q.bot ? ' · bot' : ''}
               {!q.alive && <Dead />}
             </span>
             <strong data-camp={q.good ? 'bien' : 'mal'}>{roles[q.role]}</strong>

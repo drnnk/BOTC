@@ -3,20 +3,23 @@ import {ROLE, available, validMask} from '../script'
 import {deal} from './deal'
 import {demon, seat, type Game} from './state'
 import {pick, rand} from './random'
-import {botAccuse, count, day, finishDay, hunch, nominate, openNominations, syncButler, trace, vote} from './day'
+import {botAccuse, count, day, finishDay, hunch, nominate, openNominations, shoot, syncButler, trace, vote} from './day'
 import {scene, settled} from './masked'
 import {playFullNight} from './night-full'
 import {choices, clues, lateNight, need, resolveNight} from './night-basic'
 import {actions, autoDay, act} from './day-powers'
 import {GATHER, isDay, smileys} from './settings'
-import {check, kill, works} from './life'
+import {accuse, aim, converse, fill, hurry, mixed, passed, plead} from './bots'
+import {works} from './life'
 import {canUndo, takeBack} from './undo'
 import {layout, view} from './view'
 
 function tick(g: Game) {
   const a = g.players,
-    all = a.every(x => x.bot || x.pass)
-  if (g.masked && !g.demo && g.phase === 'Discussion') g.call = a.filter(x => x.pass).length * 2 >= a.length ? g.call || Date.now() : 0
+    all = a.every(x => passed(g, x))
+  if (!g.lead && ['Discussion', 'Nominations', 'Défense'].includes(g.phase) && a.some(x => !x.bot && x.pass)) g.lead = Date.now()
+  if (g.masked && !g.demo && g.phase === 'Discussion')
+    g.call = a.filter(x => passed(g, x)).length * 2 >= a.length ? g.call || Date.now() : 0
   const late = !!g.call && Date.now() >= g.call + GATHER
   switch (g.phase) {
     case 'Salon':
@@ -34,7 +37,8 @@ function tick(g: Game) {
         playFullNight(g)
         break
       }
-      for (const x of a) if (x.bot) while (choices(g, x).length) x.targets.push(pick(choices(g, x)))
+      for (const x of a)
+        if (x.bot) while (choices(g, x).length) x.targets.push(mixed(g) ? aim(g, x, choices(g, x), 1)[0] : pick(choices(g, x)))
       if (settled(g) && a.every(x => !choices(g, x).length)) {
         if (g.phase === 'Dernier regard') lateNight(g)
         else if (g.late) clues(g)
@@ -46,12 +50,17 @@ function tick(g: Game) {
       break
     case 'Discussion':
       if (g.ext) autoDay(g)
+      if (mixed(g) && g.phase === 'Discussion') converse(g)
       if (g.phase === 'Discussion' && (all || late) && !g.players.some(p => p.extra?.publicChoice)) openNominations(g, true)
       break
     case 'Nominations':
       if (g.ext && a.some(p => p.extra.publicChoice)) {
         autoDay(g)
         if (a.some(p => p.extra.publicChoice) || g.phase !== 'Nominations') break
+      }
+      if (mixed(g)) {
+        hurry(g)
+        if (g.phase !== 'Nominations' || accuse(g, all)) break
       }
       if (all) {
         if (g.demo && g.botNoms === 0 && botAccuse(g)) return
@@ -63,6 +72,7 @@ function tick(g: Game) {
         autoDay(g)
         if (a.some(p => p.extra.publicChoice) || g.phase !== 'Défense') break
       }
+      if (mixed(g)) plead(g)
       if (all) vote(g)
       break
     case 'Vote':
@@ -179,6 +189,7 @@ export function run(g: Game, key: string, op: string, value: string, step: numbe
         throw Error('Vérifie les places avant de confirmer.')
     }
     if (op === 'ready' && g.phase === 'Salon') x.ready = !x.ready
+    if (op === 'bots' && g.phase === 'Salon' && x === a[0] && g.places > a.length) fill(g)
     if (op === 'extensions' && g.phase === 'Salon' && a[0] === x && String(i) === value && validMask(i) && g.mask !== i) {
       g.mask = i
       if (!available(i).includes(g.practice)) g.practice = -1
@@ -216,14 +227,7 @@ export function run(g: Game, key: string, op: string, value: string, step: numbe
     }
     if (op === 'nom' && g.phase === 'Nominations' && x.alive && !x.nominated && y && !y.accused) nominate(g, x, y)
     if (op === 'shot' && !g.ext?.delayed && ['Discussion', 'Nominations', 'Défense', 'Vote'].includes(g.phase) && x.alive && y && !x.shot) {
-      const hit = works(g, x, ROLE.briseurDeSceaux) && y.alive && (demon(y) || (works(g, y, ROLE.residentDeLaTour) && rand(4) === 0))
-      x.shot = true
-      g.news.push(x.name + ' annonce un tir de Briseur de sceaux sur ' + y.name + '. ' + (hit ? y.name + ' meurt.' : 'Aucun effet.'))
-      if (hit) {
-        kill(g, y)
-        check(g)
-      }
-      for (const player of a) player.pass = false
+      shoot(g, x, y)
     }
     if (op === 'ballot' && g.demo && g.phase === 'Vote' && !x.bot && (value === 'yes' || value === 'no')) {
       if (!x.counted) {

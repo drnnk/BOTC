@@ -2,6 +2,7 @@
 import {ROLE, available, category, isGood, roles} from '../script'
 import {alive, demon, good, lives, note, outsider, phase, power, minion, shownPower, townie, type Game, type Player} from './state'
 import {ids, shuffle, pick, rand} from './random'
+import {aim, guess, mixed} from './bots'
 import {settled} from './masked'
 import {wake, wakes} from './night'
 import {dieFull, healthy, kill, neighbors, result, survives, transform, works} from './life'
@@ -443,7 +444,12 @@ export function playFullNight(g: Game) {
     if (!p.bot) return
     const candidates =
       g.demo && g.practice >= 0 && g.turn === 1 && shownPower(p) === ROLE.voleurDeCorps ? pr.people.filter(j => a[j].bot) : pr.people
-    actNight(g, p, pr, shuffle(candidates).slice(0, pr.count), pick(pr.options) || '', pr.optional && rand(3) === 0)
+    const skip = pr.optional && rand(3) === 0
+    if (!mixed(g) || pr.id === 'barber') actNight(g, p, pr, shuffle(candidates).slice(0, pr.count), pick(pr.options) || '', skip)
+    else if (pr.options.length) {
+      const {targets, option} = guess(g, p, pr.people, pr.options)
+      actNight(g, p, pr, targets.slice(0, pr.count), option, skip)
+    } else actNight(g, p, pr, aim(g, p, pr.people, pr.count), '', skip)
     g.step++
   }
 }

@@ -1,6 +1,7 @@
 // L'état d'une partie : ce qui est enregistré dans la base, et les questions simples qu'on peut lui poser.
 // Attention : une partie en cours survit à une mise en ligne. Ajouter un champ est sans danger, en renommer un casse les parties ouvertes.
 import {category, isGood, validMask} from '../script'
+import type {Mind} from './bots'
 
 type Extra = {
   good?: boolean // camp actuel, s’il a changé
@@ -83,6 +84,7 @@ export function seat(key: string, name: string, bot = false) {
     hunches: 0, // soupçons de la nuit
     hits: 0, // dont justes
     tally: null as [number, number] | null, // soupçons et réussites d'avant cette nuit, pour pouvoir annuler
+    mind: null as Mind | null, // ce que pense un bot, à une table à plusieurs
     whisper: -1, // nom soufflé avant les nominations
     armed: '', // prêt pour cet écran
     smiled: 0,
@@ -122,11 +124,15 @@ export function game(demo = false, mask = 0, places = 0) {
     masked: false, // nuit masquée, voir masked.ts
     botNoms: 0,
     botHistory: [] as number[],
+    spoken: 0, // jour où les bots ont pris la parole
+    rumor: -1, // la personne visée par les bruits de couloir
+    by: -1, // qui vient d’accuser
     practice: -1, // rôle à tester en démo
     late: false, // deuxième temps de la nuit
     paper: false, // gazette de l’hôtel
     lab: false, // Test PC
     began: 0, // début de cet écran
+    lead: 0, // heure où un premier humain a confirmé cet écran, à une table avec des bots
     call: 0, // début du compte à rebours vers la table
     smileys: [] as {n: number; i: number; at: number}[],
     haunt: 0, // heure du prochain smiley de personne
@@ -159,7 +165,7 @@ export function phase(g: Game, name: string, msg: string) {
   g.phase = name
   g.step++
   g.began = Date.now()
-  g.call = 0
+  g.call = g.lead = 0
   if (msg) g.news.push(msg)
   for (const x of g.players) x.pass = false
 }

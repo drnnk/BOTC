@@ -1,6 +1,7 @@
 // Pouvoirs utilisés en plein jour (niveaux supérieurs), et tout ce qui arrive par le bouton « action ».
 import {ROLE, available, roles} from '../script'
 import {demon, good, note, outsider, power, minion, shownPower, townie, win, type Game, type Player} from './state'
+import {finger, mixed} from './bots'
 import {ids, shuffle, pick} from './random'
 import {endFullDay, trace} from './day'
 import {night} from './night'
@@ -125,7 +126,8 @@ export function autoDay(g: Game) {
   for (const p of g.players)
     if (p.bot && p.extra.publicChoice && ['Discussion', 'Nominations', 'Défense'].includes(g.phase)) {
       const pr = actions(g, p)[0]
-      if (pr?.people.length) act(g, p, JSON.stringify({id: 'last', targets: [pick(pr.people)], option: ''}))
+      if (pr?.people.length)
+        act(g, p, JSON.stringify({id: 'last', targets: [mixed(g) ? finger(g, p, pr.people) : pick(pr.people)], option: ''}))
     }
   if (g.phase === 'Discussion' && g.ext!.delayed && !g.players.some(q => q.extra.publicChoice)) night(g)
 }

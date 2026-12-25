@@ -19,7 +19,8 @@ export function Lobby({stop, go}: {stop: Stop; go: (to: Stop) => void}) {
   const {s, p, send, pending, panels, music, onBack} = useSession()
   const {drawer, setDrawer, setLeaving} = panels
   const [copied, mark] = useState<'' | 'code' | 'lien'>(''),
-    [fallback, link] = useState('')
+    [fallback, link] = useState(''),
+    [sure, ask] = useState(false)
   const at: Stop = s.host || stop === 'invitation' ? stop : 'place'
   const url = location.origin + '/?table=' + s.room,
     placed = !!s.roster.find(q => q.name === p.name)?.place
@@ -67,6 +68,31 @@ export function Lobby({stop, go}: {stop: Stop; go: (to: Stop) => void}) {
     </Extensions>
   )
   const wait = waitingFor(s.roster, s.places, p.name)
+  // Bêta : l'hôte n'attend pas la table entière, des bots prennent les places vides.
+  const missing = s.places - s.total
+  const bots = s.host && missing > 0 && (
+    <div className="fillBots">
+      {sure ? (
+        <>
+          <p>
+            {missing > 1 ? missing + ' bots prennent les places vides.' : 'Un bot prend la place vide.'} La partie commence tout de suite,
+            plus personne ne pourra rejoindre.
+          </p>
+          <button className="go" disabled={pending} onClick={() => send('bots', String(missing))}>
+            Lancer la partie
+          </button>
+          <button className="link" onClick={() => ask(false)}>
+            Attendre encore
+          </button>
+        </>
+      ) : (
+        <button className="dark" disabled={pending} onClick={() => ask(true)}>
+          Compléter avec {missing} bot{missing > 1 ? 's' : ''} et lancer
+          <small>Bêta</small>
+        </button>
+      )}
+    </div>
+  )
 
   const menu = (
     <section className="drawer">
@@ -156,6 +182,7 @@ export function Lobby({stop, go}: {stop: Stop; go: (to: Stop) => void}) {
         <button className="go" onClick={() => move('place')}>
           {placed ? 'Revenir à ma place' : 'Choisir ma place'}
         </button>
+        {bots}
       </section>
     </>
   )
@@ -178,6 +205,7 @@ export function Lobby({stop, go}: {stop: Stop; go: (to: Stop) => void}) {
             {wait}
           </p>
         )}
+        {bots}
         {s.host && s.total >= 5 && s.total < s.places && (
           <button className="dark" disabled={pending} onClick={() => send('capacity', String(s.total))}>
             Jouer à {s.total}

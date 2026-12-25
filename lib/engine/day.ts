@@ -1,6 +1,7 @@
 // Le jour : discussion, rumeur, nominations, vote, exécution.
 import {ROLE, category} from '../script'
 import {alive, demon, good, list, lives, nightNews, phase, minion, win, type Game, type Player} from './state'
+import {ballots, hands, mixed, murmur, raise} from './bots'
 import {ids, pick, rand} from './random'
 import {night} from './night'
 import {check, kill, result, survives, works} from './life'
@@ -28,7 +29,7 @@ export function morning(g: Game) {
 function rumor(g: Game) {
   const tally = g.players.map(() => 0)
   for (const x of g.players) {
-    if (x.bot) x.whisper = pick(ids(g.players.length).filter(j => g.players[j] !== x && g.players[j].alive))
+    if (x.bot) x.whisper = mixed(g) ? murmur(g, x) : pick(ids(g.players.length).filter(j => g.players[j] !== x && g.players[j].alive))
     if (x.whisper >= 0) {
       tally[x.whisper]++
       trace(g, x, 'j', [x.whisper])
@@ -36,6 +37,7 @@ function rumor(g: Game) {
     x.whisper = -1
   }
   const [first, second] = [...tally].sort((m, n) => n - m)
+  g.rumor = first - second >= 2 ? tally.indexOf(first) : -1
   return first - second >= 2 ? ' Les bruits de couloir disent que ' + g.players[tally.indexOf(first)].name + ' est louche.' : ''
 }
 
@@ -177,6 +179,7 @@ export function nominate(g: Game, x: Player, y: Player) {
   }
   x.nominated = y.accused = true
   g.nom = g.players.indexOf(y)
+  g.by = g.players.indexOf(x)
   const msg = x.name + ' nomme ' + y.name + '.'
   if (y.shown === ROLE.diademeScelle && !y.virgin) {
     y.virgin = true
@@ -194,13 +197,26 @@ export function vote(g: Game) {
   g.next = g.demo ? 0 : Date.now() + 7000
   for (const x of g.players) {
     x.counted = false
-    x.hand = x.bot && (x.alive || x.ghost) && rand(2) === 1
+    x.hand = !mixed(g) && x.bot && (x.alive || x.ghost) && rand(2) === 1
   }
   phase(
     g,
     'Vote',
     'Vote sur ' + g.players[g.nom].name + (g.demo ? '. À toi de choisir, sans limite de temps.' : '. Levez la main avant votre tour.')
   )
+  if (mixed(g)) ballots(g)
+}
+
+// Le tir du Briseur de sceaux, devant tout le monde. Tout le monde peut faire semblant.
+export function shoot(g: Game, x: Player, y: Player) {
+  const hit = works(g, x, ROLE.briseurDeSceaux) && y.alive && (demon(y) || (works(g, y, ROLE.residentDeLaTour) && rand(4) === 0))
+  x.shot = true
+  g.news.push(x.name + ' annonce un tir de Briseur de sceaux sur ' + y.name + '. ' + (hit ? y.name + ' meurt.' : 'Aucun effet.'))
+  if (hit) {
+    kill(g, y)
+    check(g)
+  }
+  for (const player of g.players) player.pass = false
 }
 
 export function syncButler(g: Game) {
@@ -209,10 +225,13 @@ export function syncButler(g: Game) {
 }
 
 export function count(g: Game) {
+  const bots = mixed(g)
+  if (bots) hands(g)
   syncButler(g)
   const a = g.players
   while (g.cursor < a.length && (g.demo || Date.now() >= g.next)) {
     const x = a[(g.nom + 1 + g.cursor) % a.length]
+    if (bots && x.bot) raise(x)
     if (works(g, x, ROLE.porteClef) && !a[g.master]?.hand) x.hand = false
     if (x.hand && demon(x)) g.demonVote = true
     if (x.hand && !x.alive) x.ghost = false

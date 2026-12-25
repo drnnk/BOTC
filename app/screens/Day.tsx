@@ -2,6 +2,7 @@ import {useEffect, useMemo, useState} from 'react'
 import {alliesRule} from '../card/Allies'
 import {Targets} from '../card/Targets'
 import {Advance} from '../parts/Advance'
+import {BotTalk} from '../parts/Bots'
 import {Candles} from '../parts/Candle'
 import {Gather} from '../parts/Gather'
 import {Headline} from '../parts/Headline'
@@ -28,6 +29,7 @@ export function Discussion() {
         ) : (
           <Candles key={s.step} elapsed={s.plea} count={minutes} text={advice} />
         ))}
+      <BotTalk />
       <Advance />
       {s.turn === 1 ? (
         <p className="alliesLine">{alliesRule(s.roster.length)}</p>
@@ -56,6 +58,16 @@ function Announce() {
         ))}
     </>
   )
+}
+// Pendant les nominations et les votes, les annonces des bots restent à portée de main.
+function TalkBox() {
+  const {s} = useSession()
+  return s.talk.length ? (
+    <details className="pastime">
+      <summary>Relire ce que disent les bots</summary>
+      <BotTalk />
+    </details>
+  ) : null
 }
 export function Nominations() {
   const {s, p, send, pending, panels} = useSession(),
@@ -94,6 +106,7 @@ export function Nominations() {
         </button>
       )}
       <Advance />
+      <TalkBox />
       {s.votes.at(-1)?.day === s.turn && !naming && <VoteMap votes={s.votes} roster={s.roster} />}
     </>
   )
@@ -109,11 +122,15 @@ export function Defense() {
           elapsed={s.plea}
           count={CANDLES}
           text={
-            (s.nom === p.name ? 'C’est à toi de te défendre.' : 'La parole est à ' + s.nom + '.') +
-            '\nUne bougie par minute. Rien ne se passe à la fin.'
+            (s.nom === p.name
+              ? 'C’est à toi de te défendre.'
+              : s.roster.find(q => q.name === s.nom)?.bot
+                ? 'Voici la défense de ce bot.'
+                : 'La parole est à ' + s.nom + '.') + '\nUne bougie par minute. Rien ne se passe à la fin.'
           }
         />
       )}
+      <BotTalk only={s.nom} />
       <Advance />
     </>
   )

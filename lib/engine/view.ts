@@ -6,6 +6,7 @@ import {aboard, armed, naming, scene, slots, together} from './masked'
 import {planned, roleNames} from './night-full'
 import {choices, need} from './night-basic'
 import {actions} from './day-powers'
+import {passed, talk} from './bots'
 import {GATHER} from './settings'
 import {canUndo} from './undo'
 
@@ -26,6 +27,8 @@ export function view(g: Game, x: Player, notice = '') {
     // Ce qui rend les gestes identiques pour tous, voir masked.ts.
     go: !!g.masked && together(g),
     armed: a.filter(q => armed(g, q)).length,
+    humans: a.filter(q => !q.bot).length,
+    talk: talk(g),
     slots: slots(g),
     names: g.masked && nighttime && naming(g) ? roleNames(g) : [],
     smileys: (g.smileys || []).filter(e => e.at > Date.now() - 3000).map(e => ({n: e.n, i: e.i, wait: e.at - Date.now()})),
@@ -38,7 +41,7 @@ export function view(g: Game, x: Player, notice = '') {
     mask: g.mask ?? 0,
     votes: g.votes ?? [],
     botNom: g.demo && g.botNoms === 0 && botTargets(g).length > 0,
-    readyCount: a.filter(p => p.pass || p.bot).length,
+    readyCount: a.filter(p => passed(g, p)).length,
     notice,
     practice: g.practice ?? -1,
     needed: need(g, x),
@@ -70,6 +73,7 @@ export function view(g: Game, x: Player, notice = '') {
       good: end && good(q),
       place: q.place || 0,
       name: q.name,
+      bot: q.bot && !g.demo,
       role: end ? q.role : -1,
       alive: visible(q),
       ready: q.ready,

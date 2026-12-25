@@ -105,7 +105,12 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
             ? 'En vraie partie, vous parleriez en groupes de 2 ou 3.\nIci, passe aux nominations.'
             : s.call >= 0
               ? 'Revenez vous asseoir, les nominations arrivent.'
-              : 'Levez-vous, parlez en groupes de 2 ou 3.',
+              : s.talk.length
+                ? 'Lis ce que disent les bots' + (s.humans > 1 ? ' et parlez-en entre vous.' : '.')
+                : 'Levez-vous, parlez en groupes de 2 ou 3.',
+        s.talk.length > 0
+          ? 'Les bots annoncent un rôle et leurs indices. Ceux du Mal mentent. Ils n’entendent pas ce que vous dites, mais ils écoutent la rumeur : le nom que tu touches avant les nominations compte pour eux.'
+          : '',
         'On a le droit de quitter sa chaise, de chuchoter ou de s’isoler. Qui parle avec qui, c’est déjà un indice. À partir de sept joueurs, le Mal se connaît et peut en profiter. À cinq ou six, il doit se trouver.',
         'Lisez le bilan de la nuit. Une mort ne révèle pas le personnage. Si la nuit n’a emporté personne, une protection est une explication possible.',
         'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
@@ -139,7 +144,9 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
                 : 'En vraie partie, ' + s.nom + ' se défendrait à voix haute.') + '\nIci, passe au vote.'
             : p.name === s.nom
               ? 'C’est à toi de te défendre.'
-              : 'La parole est à ' + s.nom + '.',
+              : s.roster.find(q => q.name === s.nom)?.bot
+                ? 'Lis ce que dit ' + s.nom + ', puis passe au vote.'
+                : 'La parole est à ' + s.nom + '.',
         'La personne qui accuse explique ses soupçons. La personne nommée répond, donne un alibi ou conteste les indices. Elle peut mentir. Une bougie brûle chaque minute, juste pour se repérer : rien ne se passe quand elles s’éteignent, laissez-la terminer.',
         'Appuie sur « Passer au vote » quand tu as fini d’écouter. Tu n’as pas encore voté.',
         flow,

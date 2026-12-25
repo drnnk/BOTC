@@ -47,7 +47,7 @@ export function Count({value, min = 5, busy = false, change}: {value: number; mi
           +
         </button>
       </div>
-      <small>Toi compris, de 5 à 15.</small>
+      <small>Toi compris, de 5 à 15. S’il manque du monde, des bots compléteront.</small>
     </div>
   )
 }
