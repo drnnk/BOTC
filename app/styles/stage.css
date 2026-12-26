@@ -1167,7 +1167,7 @@ main.stage.sun:not(.dawn, .lab *)::before {
   line-height: 20px;
 }
 
-/* Changement de phase : l'écran s'assombrit, un grand bandeau traverse, et OK le referme. */
+/* Changement de phase : l'écran s'assombrit, un grand bandeau traverse, et son bouton le referme. */
 .curtain {
   position: fixed;
   inset: 0;
