@@ -40,7 +40,7 @@ with sync_playwright() as p:
                 q=x.locator('.nightPick select')
                 if q.count() and q.input_value()=='':q.select_option(index=1)
                 n=x.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])')
-                if x.locator('.cells button:disabled').count() and n.count():n.nth(random.randrange(n.count())).tap()
+                if not x.locator('.nightPick .targets [aria-pressed=true]').count() and n.count():n.nth(random.randrange(n.count())).tap()
             elif B.is_enabled():B.tap()
         elif t.startswith('Réveil'):
             if x.locator('text=C’est noté').count():return
@@ -65,7 +65,7 @@ with sync_playwright() as p:
         elif t=='Vote':
             vus.setdefault('mains',set()).add(x.locator('.phaseContent').inner_text().count('Main levée'))
             if 'vote' not in vus:vus['vote']=1;x.wait_for_timeout(5000);photo(x,5)
-            z=x.locator('.phaseContent button:text-is("Lever la main"), .phaseContent button:text-is("Utiliser mon dernier vote")')
+            z=x.locator('.phaseContent button:text-is("Lever la main"), .phaseContent button:text-is("Utiliser mon vote de fantôme")')
             if z.count() and z.is_enabled() and random.random()<.3:z.tap()
     while time.time()-debut<float(os.environ.get('DUREE','420')):
         for x in P:

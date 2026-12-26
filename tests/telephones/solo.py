@@ -35,7 +35,7 @@ with sync_playwright() as p:
             if f.count():f.tap()
             elif g.locator('.sheetTools .dark').count():g.tap('.sheetTools .dark')
             g.wait_for_timeout(500);continue
-        for s in ('button:has-text("Laisser un bot accuser")','button:text-is("Passer sans nommer")','button:has-text("Voter pour")','button:has-text("Utiliser ma dernière voix")','button:text-is("Voir le résultat")','.advance button'):
+        for s in ('button:has-text("Laisser un bot accuser")','button:text-is("Passer sans nommer")','button:has-text("Voter pour")','button:has-text("Utiliser mon vote voix")','button:text-is("Voir le résultat")','.advance button'):
             if libre(s):g.locator(s).first.tap();break
         g.wait_for_timeout(450)
         if g.locator('.tally').count():g.tap('.tally');g.wait_for_timeout(150)

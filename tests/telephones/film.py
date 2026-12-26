@@ -19,10 +19,8 @@ with sync_playwright() as p:
             if g.locator('text=Afficher les rôles').count():g.click('text=Afficher les rôles');g.wait_for_timeout(500)
             for i in range(5):B(i).locator('.sheetTools >> text=Faire mon choix').click();g.wait_for_timeout(50)
             for i in range(5):
-                for _ in range(2):c=B(i).locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])');c.nth(random.randrange(c.count())).click();g.wait_for_timeout(40)
-            g.wait_for_timeout(200)
-            if 'choix' not in fait:fait.add('choix')
-            for i in range(5):B(i).locator('.nightPick .submit').click();g.wait_for_timeout(60)
+                if 'choix' not in fait and i==4:fait.add('choix')
+                for _ in range(2):c=B(i).locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])');c.nth(random.randrange(c.count())).click();g.wait_for_timeout(60);B(i).locator('.nightPick .submit').click();g.wait_for_timeout(80)
             if t!='Nuit 1' and g.locator('.stageTitle').count():photo('reveil')
         elif k=='Jour':
             if 'jour'+t not in fait:fait.add('jour'+t);photo('jour')

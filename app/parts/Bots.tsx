@@ -26,11 +26,12 @@ export function BotTalk({only}: {only?: string}) {
         const q = s.roster[t.i]
         return (
           <article key={t.i} className={t.quiet ? 'quiet' : ''}>
-            <strong>{q.name}</strong>
+            <strong>{q.name} (bot)</strong>
             {t.quiet ? (
               <p>réfléchit…</p>
             ) : (
               <>
+                <small>Voici ce que dit ce bot :</small>
                 <p>
                   {t.role < 0 ? (
                     '« Je garde mon rôle pour moi. »'
@@ -50,7 +51,7 @@ export function BotTalk({only}: {only?: string}) {
                     ))}
                   </ul>
                 )}
-                {t.eye >= 0 && t.eye !== t.i && <p className="eye">Soupçonne {s.roster[t.eye].name}.</p>}
+                {t.eye >= 0 && t.eye !== t.i && <p className="eye">« Je soupçonne {s.roster[t.eye].name}. »</p>}
               </>
             )}
           </article>

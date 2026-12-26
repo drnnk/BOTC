@@ -87,7 +87,8 @@ export function seat(key: string, name: string, bot = false) {
     mind: null as Mind | null, // ce que pense un bot, à une table à plusieurs
     whisper: -1, // nom soufflé avant les nominations
     armed: '', // prêt pour cet écran
-    smiled: 0,
+    smiled: 0, // début de la rafale de smileys
+    burst: 0, // smileys déjà partis dans cette rafale
     smiles: [] as number[],
     path: [] as {t: number; k: 'n' | 'j'; w: number[]; d: boolean; e: boolean}[] // chaque soupçon, pour le bilan de fin
   }

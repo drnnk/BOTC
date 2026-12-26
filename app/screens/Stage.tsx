@@ -139,10 +139,10 @@ export function Stage() {
             <div className="ghostBanner" role="status">
               <Skull />
               <div>
-                <strong>Tu as rejoint les morts</strong>
+                <strong>Tu es un fantôme</strong>
                 <p>
-                  Tu peux parler et gagner avec ton équipe.{' '}
-                  {p.ghost ? 'Il te reste une voix pour toute la partie.' : 'Tu as utilisé ta dernière voix.'}
+                  La séance de spiritisme te permet encore de parler, et de gagner avec ton équipe.{' '}
+                  {p.ghost ? 'Tu peux aussi voter, une seule fois jusqu’à la fin.' : 'Tu as déjà utilisé ton unique vote de fantôme.'}
                 </p>
               </div>
             </div>

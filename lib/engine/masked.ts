@@ -11,8 +11,8 @@ const quick = (g: Game, x: Player) => x.bot && (!mixed(g) || onTime(g, x))
 
 export const aboard = (g: Game, x: Player) => quick(g, x) || (x.rode === g.turn && (!g.paper || x.paged === scene(g)))
 
-// Mêmes gestes, même moment : « Valider » (la nuit) et « Passer au jour » (au réveil) s'allument pour tous en même temps,
-// quand chacun est prêt et après une durée minimale. Une réponse rapide ou lente ne dit plus rien.
+// La nuit, chacun valide quand il veut et la partie attend le dernier. Au réveil, « Passer au jour » s'allume pour tous en même temps,
+// quand chacun est prêt et après une durée minimale.
 export const armed = (g: Game, x: Player) =>
   quick(g, x) || x.armed === scene(g) || (x.rode === g.turn && g.phase === 'Nuit') || (x.pass && g.phase === 'Réveil')
 

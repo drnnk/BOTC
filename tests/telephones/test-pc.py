@@ -14,10 +14,11 @@ with sync_playwright() as p:
     F=g.evaluate("[...document.querySelectorAll('.board')].map(b=>{const o=b.getBoundingClientRect();return [...b.querySelectorAll('.nightPick button,.nightPick .cells')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.x-o.x),Math.round(r.y-o.y),Math.round(r.width),Math.round(r.height)].join()}).join('|')})")
     ok('Panneaux identiques au pixel près',len(set(F))==1,F);g.screenshot(path='/tmp/mystique/c1.png')
     for i in range(5):
-        for k in range(2):B(i).locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').first.click();g.wait_for_timeout(120)
-        if i==3:ok('4 prêts : « Valider » éteint partout',all(B(j).locator('.nightPick .submit').is_disabled() for j in range(5)),B(0).locator('.nightPick .submit').inner_text())
-    g.wait_for_timeout(400);ok('5 prêts : « Valider » allumé partout',all(B(j).locator('.nightPick .submit').is_enabled() for j in range(5)),[B(j).locator('.nightPick .submit').inner_text() for j in range(5)]);g.screenshot(path='/tmp/mystique/c2.png')
-    for i in range(5):B(i).locator('.nightPick .submit').click();g.wait_for_timeout(250)
+        for k in range(2):
+            B(i).locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').first.click();g.wait_for_timeout(150)
+            if i==4 and k:g.screenshot(path='/tmp/mystique/c2.png')
+            B(i).locator('.nightPick .submit').click();g.wait_for_timeout(300)
+        if i==3:ok('4 validés : la nuit attend le dernier',T()=='Nuit 1',T())
     g.wait_for_timeout(600);ok('Réveil',T()=='Réveil 1',T())
     for i in range(5):
         if B(i).locator('.cardSheet').count()==0:B(i).locator('.holdCard').focus();g.keyboard.press('Enter');g.wait_for_timeout(300)

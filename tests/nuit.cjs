@@ -121,13 +121,16 @@ test('Smileys : tout le temps, espacés, en retard et sans nom', () => {
   assert(e.wait > 1500 && e.wait <= 5000)
   assert.deepEqual(Object.keys(e).sort(), ['i', 'n', 'wait'])
   assert(!JSON.stringify(localViews(g)).includes('"smiles":[0'), 'l’expéditeur reste secret')
-  assert.match(call(2, 'smiley', '3').notice, /cinq secondes/)
-  assert.equal(g.smileys.length, 1)
+  call(2, 'smiley', '3,1,1,0')
+  assert.equal(g.smileys.length, 5, 'cinq d’affilée')
+  assert.match(call(2, 'smiley', '3').notice, /petite pause/)
+  assert.equal(g.smileys.length, 5)
   call(1, 'smiley', '9')
   call(1, 'smiley', 'x')
-  assert.equal(g.smileys.length, 1)
+  call(1, 'smiley', '')
+  assert.equal(g.smileys.length, 5)
   g.phase = 'Épilogue'
-  assert.deepEqual(view(0).roster[2].smiles, [0, 0, 0, 1, 0, 0])
+  assert.deepEqual(view(0).roster[2].smiles, [1, 2, 0, 2, 0, 0])
   assert.equal(smileys.length, 6)
 })
 test('Plaidoirie : le temps écoulé, seulement pendant la défense, sans rien déclencher', () => {
@@ -167,6 +170,31 @@ test('Bilan : soupçons gardés avec la vérité du moment, secrets jusqu’à l
   assert.equal(aw[0].title, 'Raison depuis le départ')
   assert.match(aw[0].who, /Tom/)
   assert(aw.some(a => a.title === 'Main la plus juste' && a.who === 'Léa'))
+})
+test('Meilleur enquêteur : le Démon vaut plus qu’un Adepte, et le Mal ne gagne jamais ce titre', () => {
+  const {detective} = require('../app/parts/Story.tsx')
+  const pas = (d, e) => ({t: 1, k: 'n', w: [0], d, e})
+  const table = [
+    {name: 'Léa', role: 0, good: true, path: [pas(true, true), pas(true, true)]},
+    {name: 'Tom', role: 5, good: true, path: [pas(false, true), pas(false, true)]},
+    {name: 'Max', role: 21, good: false, path: [pas(true, true), pas(true, true), pas(true, true)]}
+  ]
+  assert.equal(detective(table, []).who, 'Léa')
+  assert.match(detective(table, [{day: 1, target: 2, voters: [0]}]).why, /2 soupçons sur le Démon et 1 vote contre le Mal/)
+  assert.equal(
+    detective(table, [
+      {day: 1, target: 1, voters: [0]},
+      {day: 2, target: 2, voters: [1]}
+    ]).who,
+    'Léa et Tom'
+  )
+  assert.equal(
+    detective(
+      table.map(p => ({...p, path: []})),
+      []
+    ),
+    null
+  )
 })
 test('Titres : l’essentiel en grand, sans accorder les prénoms', () => {
   const {headline} = require('../app/parts/Headline.tsx')

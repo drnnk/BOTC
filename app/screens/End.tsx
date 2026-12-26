@@ -1,7 +1,7 @@
 import {Prizes} from '../parts/Gazette'
 import {Headline} from '../parts/Headline'
 import {Revealed} from '../parts/Roster'
-import {Story} from '../parts/Story'
+import {Detective, Story} from '../parts/Story'
 import {useSession} from '../session'
 
 // La fin : qui gagne, qui était qui, et le bilan des soupçons.
@@ -10,6 +10,7 @@ export function End() {
   return (
     <>
       <Headline text={s.news.at(-1) || ''} />
+      {s.masked && (s.news.at(-1) || '').includes('Victoire du Bien') && <Detective people={s.roster} votes={s.votes} />}
       <h3>Grand salon</h3>
       <Revealed />
       {s.masked && (

@@ -1,6 +1,6 @@
 // Les règles du jeu et la liste des personnages.
 import {Coin, Power} from './RoleGuide'
-import {available, category, levelName, roles} from '../../lib/script'
+import {available, category, families, levelName, roles} from '../../lib/script'
 
 export function Rules({mask}: {mask: number}) {
   return (
@@ -34,15 +34,24 @@ export function Rules({mask}: {mask: number}) {
           sur un seul téléphone si vous voulez entendre les annonces. Le menu ☰ reste accessible à chaque phase.
           <h3>Deux camps</h3>Pour libérer les invités, le Bien doit éliminer le Démon. Le Mal gagne s’il ne reste que deux joueurs vivants.
           Si les deux camps devaient gagner en même temps, le Bien gagne. Les pouvoirs peuvent modifier ces conditions.
+          <h3>Quatre catégories de rôles</h3>Chaque rôle appartient à une catégorie. Quand une carte dit « un Médium », ça ne désigne pas un
+          rôle précis : ça veut dire n’importe quel rôle de cette catégorie.
+          <ul className="families">
+            {Object.entries(families).map(([k, f]) => (
+              <li key={k}>
+                <b>{f.plural}</b> : {f.what}
+              </li>
+            ))}
+          </ul>
           <h3>La nuit</h3>Restez silencieux. Ouvrez votre carte, faites vos choix, puis lisez les indices au réveil. La nuit attend toutes
           les actions avant le réveil. À partir de sept joueurs, le Mal se reconnaît et le Démon reçoit trois bluffs. Un personnage ivre ou
           empoisonné perd son pouvoir sans le savoir et peut recevoir de fausses informations.
           <h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre le menu ☰, puis « Tir du
           Briseur de sceaux ». Tout le monde doit confirmer pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une
           fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.
-          <h3>Le vote</h3>Levez ou baissez votre main à l’écran. Elle est comptée dans le sens horaire, en terminant par l’accusé. Les morts
-          parlent et gagnent avec leur camp. Ils n’ont plus de pouvoir ni de nomination et disposent d’une seule voix pour le reste de la
-          partie.
+          <h3>Le vote</h3>Levez ou baissez votre main à l’écran. Elle est comptée dans le sens horaire, en terminant par l’accusé. Un mort
+          devient un fantôme : c’est une séance de spiritisme, alors tout le monde l’entend encore. Il parle, gagne avec son camp et garde
+          un seul vote jusqu’à la fin. Il n’a plus de pouvoir et ne nomme plus.
           <p>
             Il faut au moins la moitié des vivants, arrondie au supérieur. Seul le meilleur score sans égalité entraîne une exécution quand
             les nominations prennent fin. On peut exécuter à nouveau quelqu’un qui est déjà parmi les morts.

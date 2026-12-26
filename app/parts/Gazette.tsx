@@ -219,11 +219,11 @@ export function Prizes({people, paper, ghosts = 0}: {people: Guest[]; paper: boo
             ))}
             {ghosts > 0 && (
               <li>
-                <b>Les fantômes de l’hôtel</b> 👻 {ghosts}
+                <b>Personne : l’hôtel lui-même</b> {ghosts}
               </li>
             )}
           </ul>
-          {ghosts > 0 && <small>Les fantômes : partis tout seuls, ou d’une carte refermée.</small>}
+          {ghosts > 0 && <small>Ceux de l’hôtel : partis tout seuls, ou d’une carte refermée.</small>}
         </>
       )}
       {paper && (

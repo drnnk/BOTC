@@ -7,6 +7,38 @@ export type Award = {title: string; who: string; why: string}
 const all = (l: string[]) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l.at(-1))
 const when = (s: Step) => (s.k === 'n' ? 'la nuit ' : 'le jour ') + s.t
 const times = (n: number) => (n === 1 ? 'une fois' : n + ' fois')
+// Le titre de la soirée, seulement si le Bien gagne : un soupçon sur le Démon vaut 2, sur un Adepte 1.
+// Un vote contre le Mal ajoute 1, un vote contre le Bien retire 1.
+export function detective(people: Guest[], votes: Ballot[]): Award | null {
+  const rows = people
+    .map((p, i) => {
+      const demon = p.path.filter(s => s.d).length,
+        adept = p.path.filter(s => s.e && !s.d).length,
+        mine = votes.filter(v => v.voters.includes(i)),
+        right = mine.filter(v => !people[v.target].good).length
+      return {p, demon, adept, right, score: demon * 2 + adept + right - (mine.length - right)}
+    })
+    .filter(r => r.p.good && r.demon + r.adept > 0)
+  const top = Math.max(0, ...rows.map(r => r.score)),
+    first = top > 0 ? rows.filter(r => r.score === top) : []
+  if (!first.length) return null
+  const {demon, adept, right} = first[0],
+    s = (n: number, one: string, many = one + 's') => (n ? [n + ' ' + (n > 1 ? many : one)] : [])
+  return {
+    title: 'La victoire du Bien, c’est grâce à',
+    who: all(first.map(r => r.p.name)),
+    why:
+      first.length > 1
+        ? 'Les meilleurs soupçons de la soirée, à égalité.'
+        : 'Meilleur flair de la soirée : ' +
+          all([
+            ...s(demon, 'soupçon sur le Démon', 'soupçons sur le Démon'),
+            ...s(adept, 'soupçon sur un Adepte', 'soupçons sur un Adepte'),
+            ...s(right, 'vote contre le Mal', 'votes contre le Mal')
+          ]) +
+          '.'
+  }
+}
 export function story(people: Guest[], votes: Ballot[]): Award[] {
   const out: Award[] = [],
     bien = people.filter(p => p.good),
@@ -84,6 +116,16 @@ export function story(people: Guest[], votes: Ballot[]): Award[] {
   if (wrong.m > 1)
     out.push({title: 'Soupçons injustes', who: all(wrong.l.map(p => p.name)), why: 'Dans le viseur ' + times(wrong.m) + ', à tort.'})
   return out
+}
+export function Detective({people, votes}: {people: Guest[]; votes: Ballot[]}) {
+  const a = detective(people, votes)
+  return a ? (
+    <section className="detective">
+      <span>{a.title}</span>
+      <strong>{a.who}</strong>
+      <small>{a.why}</small>
+    </section>
+  ) : null
 }
 export function Story({people, votes}: {people: Guest[]; votes: Ballot[]}) {
   const awards = story(people, votes),

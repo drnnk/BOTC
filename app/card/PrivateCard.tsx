@@ -10,13 +10,13 @@ import {Targets} from './Targets'
 import {Gazette} from '../parts/Gazette'
 import {PrivateGuide} from '../parts/Guide'
 import {Skull} from '../parts/Icon'
-import {Coin, Power} from '../parts/RoleGuide'
+import {Coin, Power, RoleName} from '../parts/RoleGuide'
 import {MusicToggle} from '../parts/Sound'
 import {cardName} from '../parts/Tarot'
 import {useSession} from '../session'
 import {useRef} from 'react'
 import {isDay} from '../../lib/engine/settings'
-import {category, impact, levelName, levels, roles} from '../../lib/script'
+import {category, impact, levelName, levels} from '../../lib/script'
 
 // La carte secrète de ce joueur, et la fenêtre où il fait ses choix.
 // scene : change à chaque nouvel écran de jeu, la carte se range alors d'elle-même. fresh : c'est le tout premier, l'ascenseur montre le geste.
@@ -51,21 +51,21 @@ export function PrivateCard({scene, fresh}: {scene: string; fresh: boolean}) {
           parting.current = null
         }}
         corner={<MusicToggle corner />}
-        extra={s.masked && <SmileyBar day={isDay(s.phase)} parting={parting} send={i => send('smiley', String(i))} />}
+        extra={s.masked && <SmileyBar day={isDay(s.phase)} parting={parting} send={list => send('smiley', list.join(','))} />}
       >
         <Coin i={p.role} />
         <span className="arcTitle" data-camp={p.good ? 'bien' : 'mal'}>
           {cardName(p.role)}
         </span>
-        <h3>{roles[p.role]}</h3>
+        <RoleName i={p.role} />
         <b>
-          {category(p.role)} · {p.good ? 'Bien' : 'Mal'}
+          Catégorie {category(p.role)} · camp du {p.good ? 'Bien' : 'Mal'}
         </b>
         {!p.alive && (
           <p className="gone">
             <Skull />
-            {p.undead ? 'Le cercle te croit parmi les morts, mais tu es toujours en jeu.' : 'Tu as rejoint les morts.'}{' '}
-            {p.ghost ? 'Il te reste une voix.' : 'Tu as utilisé ta voix.'}
+            {p.undead ? 'Le cercle te prend pour un fantôme, mais tu es toujours en jeu.' : 'Tu es un fantôme.'}{' '}
+            {p.ghost ? 'Il te reste un vote.' : 'Tu as utilisé ton vote.'}
           </p>
         )}
         <Clues notes={p.notes} people={s.roster.map(q => q.name)} turn={s.turn} phase={s.phase} alive={p.alive} />

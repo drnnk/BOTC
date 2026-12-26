@@ -3,12 +3,31 @@ import {Icon} from './Icon'
 import {Lines} from './Lines'
 import {Arcane, cardName} from './Tarot'
 import {examples} from '../../lib/examples'
-import {available, category, editions, impact, isGood, levelName, levels, powers, roles, tasks} from '../../lib/script'
+import {available, category, editions, families, impact, isGood, levelName, levels, powers, roles, tasks} from '../../lib/script'
 import {useRef, useState} from 'react'
 export function Coin({i}: {i: number}) {
   return <Arcane i={i} />
 }
 
+// Le mot qu'on dit à table en grand, la suite en petit dessous : « Archiviste », puis « des songes ».
+export function shortName(name: string) {
+  const m = name.match(/^(.+?) ((?:à la|de la|des|du|de|aux) .+)$/)
+  return m ? [m[1], m[2]] : [name, '']
+}
+export function RoleName({i}: {i: number}) {
+  const [name, rest] = shortName(roles[i])
+  return (
+    <h3 className="roleName">
+      {name}
+      {rest && (
+        <>
+          {' '}
+          <small>{rest}</small>
+        </>
+      )}
+    </h3>
+  )
+}
 const clean = (s: string) =>
   s
     .toLowerCase()
@@ -74,6 +93,9 @@ export function RoleGuide({mask, hide}: {mask: number; hide?: () => void}) {
                 <div className="orn">
                   {group} · {isGood(groupIds[0]) ? 'Bien' : 'Mal'}
                 </div>
+                <p className="family">
+                  Catégorie de {groupIds.length} rôle{groupIds.length > 1 ? 's' : ''} : {families[group].what.split('. ')[0]}.
+                </p>
                 {groupIds.map(i => (
                   <div key={i} className="bio">
                     <Coin i={i} />
@@ -99,12 +121,27 @@ export function RoleGuide({mask, hide}: {mask: number; hide?: () => void}) {
   )
 }
 
+// Quand un pouvoir parle de Médium, de Profane ou d'Adepte : dire que c'est une famille, avec des exemples.
+function Lexicon({text}: {text: string}) {
+  const words = ['Médium', 'Profane', 'Adepte'].filter(w => text.includes(w))
+  if (!words.length) return null
+  return (
+    <div className="lexicon">
+      {words.map(w => (
+        <p key={w}>
+          <b>{w}</b> n’est pas un rôle, c’est une catégorie : {families[w].what}
+        </p>
+      ))}
+    </div>
+  )
+}
 export function Power({i, privateCard = false}: {i: number; privateCard?: boolean}) {
   const r = powers[i]
   if (!r) return null
   return (
     <div className="power">
       <Lines text={r.fr} />
+      <Lexicon text={r.fr} />
       {privateCard ? (
         <div className="fiction">
           <strong>Exemple fictif</strong>

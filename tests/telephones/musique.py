@@ -21,12 +21,13 @@ with sync_playwright() as p:
         g.tap('.sheetTools >> text=Faire mon choix');g.wait_for_timeout(500);ok('Fenêtre de choix',libre(g,'.choiceBox')=='ok',libre(g,'.choiceBox'));g.screenshot(path=f'/tmp/mystique/mu{w}c.png')
         g.tap('.choiceBox .musicToggle');g.wait_for_timeout(900);ok('… une touche : elle repart, la fenêtre reste ouverte',joue(g)==1 and g.locator('.nightPick').count()==1,joue(g));g.tap('.choiceBox .musicToggle');g.wait_for_timeout(700)
         k=0
-        while g.locator('.nightPick .submit').inner_text().startswith('Choisis') and k<6:
+        while g.locator('.nightPick').count() and k<8:
             s=g.locator('.nightPick select')
-            if s.count() and s.input_value()=='':s.select_option(index=1)
-            if g.locator('.cells button:disabled').count():g.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').first.tap()
-            k+=1;g.wait_for_timeout(250)
-        g.wait_for_timeout(500);g.locator('.nightPick .submit').tap();g.wait_for_timeout(1200);vus=[]
+            if s.count() and s.is_enabled() and s.input_value()=='':s.select_option(index=1)
+            if not g.locator('.nightPick .targets [aria-pressed=true]').count():g.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').first.tap()
+            g.wait_for_timeout(250);k+=1
+            if g.locator('.nightPick .submit').is_enabled():g.locator('.nightPick .submit').tap();g.wait_for_timeout(500)
+        g.wait_for_timeout(1200);vus=[]
         # On avance jusqu'aux nominations : coupée elle reste coupée, et le bouton ne disparaît jamais.
         for _ in range(8):
             t=g.locator('.stageTitle strong').inner_text();ici='.choiceBox' if g.locator('dialog.choiceBox').count() else '.stagebar';vus.append((t,libre(g,ici),joue(g)))

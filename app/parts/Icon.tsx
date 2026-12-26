@@ -34,7 +34,7 @@ export const Skull = () => (
 )
 // À côté d'un prénom : impossible de rater qui a rejoint les morts.
 export const Dead = () => (
-  <span className="deadMark" role="img" aria-label="parmi les morts">
+  <span className="deadMark" role="img" aria-label="fantôme">
     <Skull />
   </span>
 )

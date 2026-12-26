@@ -21,7 +21,7 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
       'Installez-vous en cercle, à 5–15, chacun avec son téléphone. Une seule personne crée la table. Les autres la rejoignent avec le QR code. L’appli fait le Cercle, tout le monde joue.',
       'Le Bien cherche à tuer le Démon. Le Mal cherche à garder le Démon en vie jusqu’à ce qu’il ne reste que deux survivants. Certains pouvoirs changent ces règles. Tu découvriras ton camp sur ta carte secrète.',
       'La nuit, reste silencieux et suis les instructions de ta carte. Le jour, parle aux autres pour comparer vos indices. Tu peux dire la vérité, mentir ou garder un secret. Ne montre pas ton écran.',
-      'Ensuite, vous pouvez proposer des suspects et voter pour une exécution. Une nouvelle nuit commence si personne n’a gagné. Même parmi les morts, tu continues à discuter et tu peux gagner.',
+      'Ensuite, vous pouvez proposer des suspects et voter pour une exécution. Une nouvelle nuit commence si personne n’a gagné. Si tu meurs, tu deviens un fantôme : la séance te permet de continuer à parler, de voter encore une fois, et de gagner.',
       'Pour apprendre en solo, choisis « Essayer en solo ». Sur ordinateur, le test côte à côte permet de jouer toi-même tous les personnages.'
     ]
   }
@@ -29,8 +29,8 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
     dead = p.alive
       ? ''
       : p.ghost
-        ? 'Tu as rejoint les morts. Tu peux parler et gagner avec ton équipe. Tu ne peux plus nommer. Garde ta dernière voix pour un vote décisif.'
-        : 'Tu as rejoint les morts et dépensé ta voix. Tu peux toujours discuter, participer aux confirmations et gagner avec ton équipe.'
+        ? 'Tu es un fantôme. Comme c’est une séance de spiritisme, tout le monde t’entend encore : tu peux parler et gagner avec ton équipe. Tu ne peux plus nommer, et il te reste un seul vote. Garde-le pour un moment décisif.'
+        : 'Tu es un fantôme et tu as utilisé ton vote. La séance continue : tu peux toujours discuter, participer aux confirmations et gagner avec ton équipe.'
   const waiting =
     'Tu as confirmé. Attends les autres ou appuie sur « C’est noté ✓ · Annuler » pour revenir sur ton choix tant que la phase continue.'
   const threshold = Math.ceil(s.total / 2)
@@ -39,7 +39,7 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
     s.total +
     ' vivants, il faut au moins ' +
     threshold +
-    ' voix pour envisager une exécution. Les voix des morts comptent aussi. Exemple à 7 vivants, 4 contre Lou puis 4 contre Iris donnent une égalité. Si personne ne fait mieux, personne n’est exécuté.'
+    ' voix pour envisager une exécution. Les votes des fantômes comptent aussi. Exemple à 7 vivants, 4 contre Lou puis 4 contre Iris donnent une égalité. Si personne ne fait mieux, personne n’est exécuté.'
   const flow = pc
     ? 'Dans chaque colonne, lève la main du joueur ou touche « M’abstenir ». Le vote se termine dès que tout le monde a répondu. « Compter les voix », en haut de l’écran, le termine tout de suite.'
     : s.demo
@@ -72,7 +72,7 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
       return [
         'Garde le silence et consulte ta carte en privé.',
         'Cache ton écran. Glisse d’un coup de pouce vers le haut depuis la flèche du bas pour voir ton personnage, ton camp et ton pouvoir. Ne dis pas si tu as une action. Les réveils se font dans un ordre précis.',
-        'Un geste vif suffit, même court. Si tu glisses lentement, monte jusqu’au tiers de l’écran, sinon la carte redescend. Pour la fermer, glisse vers le bas, n’importe où sur la carte, ou touche « Masquer ». Touche « Faire mon choix » sur la carte. Tout le monde touche le même nombre de noms : d’abord la cible de ton pouvoir si tu en as un, puis quelqu’un sur qui tu as des soupçons, juste pour ne pas te faire repérer. « Valider » s’allume pour toute la table en même temps, alors tous les doigts bougent ensemble. Au clavier, appuie sur Entrée pour ouvrir et Échap pour masquer.',
+        'Un geste vif suffit, même court. Si tu glisses lentement, monte jusqu’au tiers de l’écran, sinon la carte redescend. Pour la fermer, glisse vers le bas, n’importe où sur la carte, ou touche « Masquer ». Touche « Faire mon choix » sur la carte. Tout le monde répond au même nombre de questions, une à la fois : d’abord ton pouvoir si tu en as un, puis tes soupçons. Valide dès que tu es prêt, l’appli attend les autres. Au clavier, appuie sur Entrée pour ouvrir et Échap pour masquer.',
         'À la première nuit, certains personnages reçoivent uniquement un indice. Le Masque cornu n’attaque pas encore.',
         (s?.paper
           ? 'Lis ensuite une page de la gazette et réponds à sa question. Une bonne réponse fait monter la cabine d’un étage. '
@@ -115,7 +115,7 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
         'Lisez le bilan de la nuit. Une mort ne révèle pas le personnage. Si la nuit n’a emporté personne, une protection est une explication possible.',
         'Pour commencer, demande « Qui a obtenu un indice cette nuit ? ». Compare les réponses. Si tu es du Bien, cherche les contradictions. Si tu es du Mal, tu peux prétendre être un autre personnage.',
         'Ouvre le guide des personnages pour comprendre les pouvoirs possibles. Pour annoncer un tir ou bluffer, va dans le menu ☰ puis Tir du Briseur de sceaux. Si ta carte demande une action de jour, ouvre-la et touche « Faire mon choix ».',
-        'Pour réagir sans parler, ouvre ta carte et touche un smiley. Il s’envole sur tous les téléphones, sans ton nom. L’appli dit qui les envoyait à la fin de la partie.',
+        'Pour réagir sans parler, ouvre ta carte et touche jusqu’à cinq smileys. Ils s’envolent sur tous les téléphones, sans ton nom. L’appli dit qui les envoyait à la fin de la partie.',
         'Relis ta carte quand tu veux : la refermer envoie toujours un smiley, et parfois il en part un de personne. Impossible de savoir qui lisait et qui plaisantait.',
         'Quand la discussion est terminée, appuie sur « Passer aux nominations » et touche un nom : ton Démon si tu es du Bien, la personne à faire soupçonner si tu es du Mal. Personne ne verra ta réponse. Si un nom sort vraiment du lot, une rumeur circule. C’est aussi le bon moment pour relire ta carte. Chaque personne prête est signalée à toute la table. À la moitié, il reste une minute pour revenir s’asseoir.',
         dead
@@ -158,7 +158,7 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
         !p.alive && !p.ghost
           ? s.demo
             ? 'Appuie sur « Voir le résultat ».'
-            : 'Tu as déjà utilisé ta dernière voix.'
+            : 'Tu as déjà utilisé ton vote de fantôme.'
           : p.counted
             ? 'Ton vote est enregistré.'
             : s.demo
@@ -168,8 +168,8 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
                 : 'Pour exécuter ' + s.nom + ', lève la main.',
         flow,
         s.demo
-          ? 'Une abstention ne dépense pas la dernière voix d’un mort.'
-          : 'Main levée au moment du décompte = pour l’exécution. Main baissée = abstention. Change d’avis avant que ta voix soit comptée. Une main baissée conserve le dernier vote d’un mort.',
+          ? 'Une abstention ne dépense pas le dernier vote d’un fantôme.'
+          : 'Main levée au moment du décompte = pour l’exécution. Main baissée = abstention. Change d’avis avant que ta voix soit comptée. Une main baissée conserve le dernier vote d’un fantôme.',
         votes,
         'Une fois le résultat affiché, les nominations reprennent. Seul le meilleur score sans égalité au-dessus ou à hauteur du seuil entraîne une exécution à la clôture.',
         dead
@@ -241,7 +241,7 @@ export function PrivateGuide({state: s}: {state: State}) {
             count +
             ' nom' +
             (count > 1 ? 's' : '') +
-            (s.masked ? ' pour ton pouvoir, complète avec tes soupçons,' : '') +
+            (s.masked ? ' pour ton pouvoir, puis réponds aux soupçons,' : '') +
             ' puis vérifie le récapitulatif et valide. Touche à nouveau un nom pour le retirer.'
           : s.actions.length
             ? 'Suis la consigne dans le panneau de choix. Sélectionne les noms demandés et complète le menu déroulant s’il apparaît. Confirme seulement après avoir vérifié ton choix.'
@@ -249,12 +249,12 @@ export function PrivateGuide({state: s}: {state: State}) {
               (s.masked && s.phase === 'Nuit'
                 ? p.rode
                   ? 'Ton choix est fait. Garde le silence jusqu’au réveil.'
-                  : 'Ton pouvoir ne demande rien cette nuit. Touche quand même « Faire mon choix » et touche deux noms : ça ne change rien à la partie, mais personne ne se fait repérer.'
+                  : 'Ton pouvoir ne demande rien cette nuit. Touche quand même « Faire mon choix » et donne tes soupçons : aucun effet cette nuit, mais personne ne se fait repérer, et les bons soupçons comptent pour le bilan.'
                 : 'Aucun choix à valider sur cette carte pour le moment. Lis tes indices, puis touche « Masquer ».')}
       </p>
       <p>
-        La tête de mort indique un mort. Si son nom est proposé, il peut être choisi. Garde tes indices privés et raconte seulement ce que
-        tu veux.
+        La tête de mort indique un fantôme. Si son nom est proposé, il peut être choisi. Garde tes indices privés et raconte seulement ce
+        que tu veux.
       </p>
     </details>
   )

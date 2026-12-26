@@ -145,7 +145,7 @@ export function Salon({
             return (
               <g key={i} transform={'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')'}>
                 <title>
-                  {p.name} · {p.alive ? 'En vie' : p.ghost ? 'Parmi les morts, une voix' : 'Parmi les morts, plus de voix'}
+                  {p.name} · {p.alive ? 'En vie' : p.ghost ? 'Fantôme, un vote' : 'Fantôme, plus de vote'}
                 </title>
                 {(self || candidate) && <path d="M0 -25L23 -4L0 17L-23 -4Z" fill={candidate ? '#bf526d' : '#ac85ef'} stroke="#ffedbc" />}
                 <circle cy="-4" r="17" stroke={hand ? '#88efd4' : '#d5a774'} strokeWidth={hand ? 4 : 1} fill="#170e2a" />

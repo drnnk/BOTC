@@ -24,13 +24,13 @@ export function Night() {
         <>
           {!p.rode ? (
             <p>
-              Fais monter la cabine, lis ta carte et touche « Faire mon choix ». Tout le monde touche {s.slots === 3 ? 'trois' : 'deux'}{' '}
-              noms, puis valide en même temps.
+              Fais monter la cabine, lis ta carte et touche « Faire mon choix ». Tout le monde répond à {s.slots === 3 ? 'trois' : 'deux'}{' '}
+              questions.
             </p>
           ) : s.paper ? (
             <Gazette pages={p.pages} busy={pending} right={() => send('page', p.scene)} done={p.paged} />
           ) : (
-            <p>Ton choix est fait. Garde le silence, le jour se lève quand tout le monde a choisi.</p>
+            <p>C’est validé ✓ On attend les autres. Garde le silence, le jour se lève quand tout le monde a choisi.</p>
           )}
           {p.undo && (
             <button type="button" className="dark" disabled={pending} onClick={redo}>

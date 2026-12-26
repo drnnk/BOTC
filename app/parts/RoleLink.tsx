@@ -1,6 +1,6 @@
 import {Fragment, useEffect, useRef, useState} from 'react'
 import {createPortal} from 'react-dom'
-import {Coin, Power} from './RoleGuide'
+import {Coin, Power, RoleName} from './RoleGuide'
 import {cardName} from './Tarot'
 import {category, isGood, roles} from '../../lib/script'
 // Le nom d'un rôle, à toucher : sa carte s'ouvre par-dessus, sans passer par le menu.
@@ -46,9 +46,9 @@ export function RoleLink({i, big = false}: {i: number; big?: boolean}) {
               <span className="arcTitle" data-camp={camp}>
                 {cardName(i)}
               </span>
-              <h3>{roles[i]}</h3>
+              <RoleName i={i} />
               <small>
-                {category(i)} · {isGood(i) ? 'Bien' : 'Mal'}
+                Catégorie {category(i)} · camp du {isGood(i) ? 'Bien' : 'Mal'}
               </small>
               <Power i={i} privateCard />
               <button type="button" onClick={close}>

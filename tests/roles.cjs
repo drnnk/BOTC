@@ -1053,7 +1053,7 @@ test('Fiche des Passagers et jetons de vie publics', () => {
   const html = renderToStaticMarkup(React.createElement(TownSquare, {people, name: 'P0'}))
   assert(!html.includes('secret'))
   assert(
-    html.includes('P0 · Parmi les morts, plus de voix') && html.includes('P1 · Parmi les morts, une voix') && html.includes('P2 · En vie')
+    html.includes('P0 · Fantôme, plus de vote') && html.includes('P1 · Fantôme, un vote') && html.includes('P2 · En vie')
   )
 })
 test('Chaque carte présente son propre texte sans lien externe', () => {

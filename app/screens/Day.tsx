@@ -160,16 +160,16 @@ export function Vote() {
         <Announce />
         {p.counted || (!p.alive && !p.ghost) ? (
           <>
-            <p>{p.counted ? 'Ton tour est déjà passé.' : 'Tu as déjà utilisé ta dernière voix.'}</p>
+            <p>{p.counted ? 'Ton tour est déjà passé.' : 'Tu as déjà utilisé ton vote de fantôme.'}</p>
             <button disabled={pending} onClick={() => send('ballot', 'no')}>
               Voir le résultat
             </button>
           </>
         ) : (
           <>
-            {!p.alive && <p>Il te reste une voix. Si tu t’abstiens, tu la gardes.</p>}
+            {!p.alive && <p>Tu es un fantôme : il te reste un seul vote. Si tu t’abstiens, tu le gardes.</p>}
             <button disabled={pending} onClick={() => send('ballot', 'yes')}>
-              {p.alive ? 'Voter pour exécuter ' : 'Utiliser ma dernière voix contre '}
+              {p.alive ? 'Voter pour exécuter ' : 'Utiliser mon vote de fantôme contre '}
               {s.nom}
             </button>
             <button className="dark" disabled={pending} onClick={() => send('ballot', 'no')}>
@@ -191,18 +191,19 @@ export function Vote() {
             ? 'Voix comptée'
             : 'Abstention'
           : !p.alive && !p.ghost
-            ? 'Voix épuisée'
+            ? 'Vote de fantôme déjà utilisé'
             : p.hand
               ? 'Baisser la main'
               : p.alive
                 ? 'Lever la main'
-                : 'Utiliser mon dernier vote'}
+                : 'Utiliser mon vote de fantôme'}
       </button>
       {!p.counted && (p.alive || p.ghost) && (
         <button className="dark" aria-pressed={p.pass} disabled={pending || p.pass} onClick={() => send('abstain')}>
           {p.pass ? 'Abstention ✓' : 'M’abstenir'}
         </button>
       )}
+      {!p.alive && p.ghost && !p.counted && <p>Un seul vote pour un fantôme. Si tu t’abstiens, tu le gardes.</p>}
       <p>
         {s.roster.filter(q => q.counted && q.hand).length} voix comptées · seuil {half}
       </p>

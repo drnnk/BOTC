@@ -158,7 +158,7 @@ export const powers = [
   'À partir de la deuxième nuit, tu apprends le rôle du joueur que le vote a exécuté dans la journée. Si personne n’a été exécuté, tu n’apprends rien.',
   'À partir de la deuxième nuit, choisis un autre joueur : le Démon ne peut pas le tuer cette nuit.',
   'Si tu meurs la nuit, tu apprends le rôle d’un joueur de ton choix. Ce n’est pas forcément celui qui t’a tué.',
-  'La première fois qu’un joueur te nomme, l’appli regarde son rôle. Si c’est un Médium, il est exécuté sur-le-champ, sans vote. Ça ne marche qu’une fois.',
+  'La première fois qu’on te nomme, l’appli regarde le rôle de la personne qui t’a nommé. Si c’est un Médium, cette personne est exécutée sur-le-champ, sans vote. Ça ne marche qu’une fois.',
   'Une seule fois dans la partie, en journée, tire sur un joueur devant tout le monde. Si c’est le Démon, il meurt. Sinon, il ne se passe rien.',
   'Le Démon ne peut pas te tuer. Le vote, si.',
   'S’il reste trois vivants et que personne n’est exécuté ce jour-là, ton camp gagne. La nuit, si le Démon t’attaque, un autre joueur peut mourir à ta place.',
@@ -243,6 +243,16 @@ export const category = (i: number) =>
       : i < 21 || (i >= 44 && i < 48) || (i >= 64 && i < 68)
         ? 'Adepte'
         : 'Démon'
+// Pour qui découvre le jeu : ces quatre mots sont des familles de rôles, jamais le nom d'un rôle.
+export const families: Record<string, {plural: string; what: string}> = {
+  Médium: {
+    plural: 'Médiums',
+    what: 'les rôles du Bien avec un pouvoir utile. Par exemple Porte-Étoile, Sélénite ou Veilleur à la lanterne.'
+  },
+  Profane: {plural: 'Profanes', what: 'les rôles du Bien dont le pouvoir gêne leur propre camp. Par exemple Porte-Clef ou Égaré.'},
+  Adepte: {plural: 'Adeptes', what: 'les rôles du Mal qui aident le Démon. Par exemple Distillateur de brume ou Globe noir.'},
+  Démon: {plural: 'Démons', what: 'le rôle du Mal à éliminer pour que le Bien gagne. Par exemple Masque cornu.'}
+}
 export const isGood = (i: number) => ['Médium', 'Profane'].includes(category(i))
 export const distribution = (n: number) => {
   let m = Math.floor((n - 1) / 3) - 1

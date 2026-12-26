@@ -1,24 +1,43 @@
 'use client'
 import {useEffect, useRef, useState, type RefObject} from 'react'
 import {createPortal} from 'react-dom'
-import {smileys} from '../../lib/engine/settings'
+import {BURST, smileys} from '../../lib/engine/settings'
 const words = ['Louche', 'Menteur', 'Choqué', 'Mort de rire', 'Bravo', 'Fantôme']
 // Sous la carte, pour que réagir et relire son pouvoir soient le même geste.
 // Le jour, un smiley est déjà choisi au hasard et partira en refermant la carte (parting) : lire sans rien envoyer ne se voit jamais,
 // et le joueur sait quoi répondre à « t'as envoyé quoi ? ».
-export function SmileyBar({send, day, parting}: {send: (i: number) => void; day: boolean; parting: RefObject<number | null>}) {
-  const [rest, hold] = useState(false),
+export function SmileyBar({send, day, parting}: {send: (list: number[]) => void; day: boolean; parting: RefObject<number | null>}) {
+  const [count, tally] = useState(0),
+    rest = count >= BURST,
+    queue = useRef<number[]>([]),
+    post = useRef(send),
+    batch = useRef<ReturnType<typeof setTimeout>>(undefined),
     [offer, keep] = useState(() => (day ? Math.floor(Math.random() * smileys.length) : -1)),
     timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => {
     parting.current = offer < 0 ? null : offer
   }, [offer])
-  useEffect(() => () => clearTimeout(timer.current), [])
+  post.current = send
+  // Les smileys touchés coup sur coup partent en un seul envoi, au plus tard quand la carte se referme.
+  function flush() {
+    clearTimeout(batch.current)
+    if (queue.current.length) post.current(queue.current)
+    queue.current = []
+  }
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+      flush()
+    },
+    []
+  )
   function tap(i: number) {
-    send(i)
+    queue.current.push(i)
+    clearTimeout(batch.current)
+    batch.current = setTimeout(flush, 500)
     keep(-1)
-    hold(true)
-    timer.current = setTimeout(() => hold(false), 5000)
+    if (!count) timer.current = setTimeout(() => tally(0), 6000)
+    tally(count + 1)
   }
   return (
     <div className="smileyBar" role="group" aria-label="Envoyer un smiley à toute la table, sans ton nom">
@@ -36,10 +55,12 @@ export function SmileyBar({send, day, parting}: {send: (i: number) => void; day:
       ))}
       <small role="status">
         {rest
-          ? 'Il s’envole une fois les cartes refermées.'
-          : offer >= 0
-            ? 'En refermant ta carte, ' + smileys[offer] + ' s’envole pour toi. Tu peux en toucher un autre.'
-            : 'Un smiley pour toute la table, sans ton nom.'}
+          ? 'Belle rafale ! Une petite pause.'
+          : count
+            ? count + ' / ' + BURST + ' · Ils s’envolent une fois les cartes refermées.'
+            : offer >= 0
+              ? 'En refermant ta carte, ' + smileys[offer] + ' s’envole pour toi. Tu peux en toucher un autre.'
+              : 'Jusqu’à ' + BURST + ' smileys d’affilée pour toute la table, sans ton nom.'}
       </small>
     </div>
   )
@@ -61,7 +82,7 @@ export function SmileySky({list}: {list: {n: number; i: number; wait: number}[]}
   useEffect(() => {
     const at = anchor.current?.closest('.lab .phoneGlass') ?? document.body
     mount(at)
-    // Ceux qui attendaient partent l'un après l'autre, les six derniers seulement.
+    // Ceux qui attendaient partent l'un après l'autre, les douze derniers seulement.
     const t = setInterval(() => {
         if (kept.current.length && !reading(at)) go(kept.current.shift()!)
       }, 350),
@@ -79,7 +100,7 @@ export function SmileySky({list}: {list: {n: number; i: number; wait: number}[]}
       timers.current.push(
         setTimeout(
           () => {
-            kept.current = [...kept.current, {n: e.n, i: e.i}].slice(-6)
+            kept.current = [...kept.current, {n: e.n, i: e.i}].slice(-12)
           },
           Math.max(0, e.wait)
         )

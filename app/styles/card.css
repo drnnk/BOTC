@@ -732,6 +732,23 @@ main.stage:has(> .cardDock) {
   font-size: 24px;
   line-height: 32px;
 }
+/* Qui est le Démon d'abord, en grand. Les Adeptes ensuite, en petit, surtout s'il n'y en a pas. */
+.clue.team > div:first-child:not(:only-child) .clueNames {
+  font-size: 32px;
+  line-height: 40px;
+}
+.clue.team > div + div .clueLabel {
+  font-size: 14px;
+  line-height: 20px;
+}
+.clue.team > div + div .clueNames {
+  font-size: 20px;
+  line-height: 24px;
+}
+.clue.team .clueBig {
+  font: 500 16px/24px var(--display);
+  color: #d9c6ee;
+}
 .clue.team .clueRoles {
   font-size: 16px;
   line-height: 24px;
@@ -859,4 +876,37 @@ button.link.roleLink.big {
   max-height: 100%;
   margin: auto;
   overflow-y: auto;
+}
+
+/* Le mot du pouvoir qui désigne une catégorie, expliqué juste dessous. */
+.lexicon {
+  margin: 8px 0 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #b794ff22;
+  text-align: left;
+}
+.lexicon p,
+.guide .lexicon p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+.lexicon p + p {
+  margin-top: 8px;
+}
+.families {
+  margin: 8px 0 16px;
+  padding-left: 16px;
+}
+.families li {
+  margin-bottom: 8px;
+}
+
+.roleName small {
+  display: block;
+  margin: 0;
+  font: 500 16px/24px var(--display);
+  color: #d9c6ee;
 }

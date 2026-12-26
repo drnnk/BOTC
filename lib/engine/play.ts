@@ -8,7 +8,7 @@ import {scene, settled} from './masked'
 import {playFullNight} from './night-full'
 import {choices, clues, lateNight, need, resolveNight} from './night-basic'
 import {actions, autoDay, act} from './day-powers'
-import {GATHER, isDay, smileys} from './settings'
+import {BURST, GATHER, isDay, smileys} from './settings'
 import {accuse, aim, converse, fill, hurry, mixed, passed, plead} from './bots'
 import {works} from './life'
 import {canUndo, takeBack} from './undo'
@@ -148,17 +148,28 @@ export function run(g: Game, key: string, op: string, value: string, step: numbe
   if (op === 'smiley' && value.startsWith('auto:')) {
     // Carte refermée sans rien envoyer : un smiley part quand même. Lire sa carte et plaisanter se ressemblent, il y a toujours un alibi.
     const k = Number(value.slice(5))
-    if (g.masked && isDay(g.phase) && Number.isInteger(k) && k >= 0 && k < smileys.length && (g.smileys || []).length < 12) {
+    if (g.masked && isDay(g.phase) && Number.isInteger(k) && k >= 0 && k < smileys.length && (g.smileys || []).length < 40) {
       fly(g, k)
       g.ghosts = (g.ghosts || 0) + 1
     }
   } else if (op === 'smiley') {
-    const t = Date.now()
-    if (!g.masked || ['Salon', 'Épilogue'].includes(g.phase) || !Number.isInteger(i) || i < 0 || i >= smileys.length) return view(g, x)
-    if (t - (x.smiled || 0) < 4500) return view(g, x, 'Un smiley toutes les cinq secondes.')
-    x.smiled = t
-    x.smiles = smileys.map((_, k) => (x!.smiles?.[k] || 0) + (k === i ? 1 : 0))
-    fly(g, i)
+    const t = Date.now(),
+      sent = value.split(',').map(Number)
+    if (
+      !g.masked ||
+      ['Salon', 'Épilogue'].includes(g.phase) ||
+      !value ||
+      sent.some(k => !Number.isInteger(k) || k < 0 || k >= smileys.length)
+    )
+      return view(g, x)
+    if (t - (x.smiled || 0) >= 4500) {
+      x.smiled = t
+      x.burst = 0
+    }
+    if ((x.burst || 0) + sent.length > BURST) return view(g, x, BURST + ' smileys d’affilée, puis une petite pause.')
+    x.burst = (x.burst || 0) + sent.length
+    x.smiles = smileys.map((_, k) => (x!.smiles?.[k] || 0) + sent.filter(j => j === k).length)
+    for (const k of sent) fly(g, k)
   }
   if (g.paper && op === 'page' && !['Salon', 'Épilogue'].includes(g.phase) && x.pages < 999) {
     x.pages = (x.pages || 0) + 1
@@ -231,7 +242,7 @@ export function run(g: Game, key: string, op: string, value: string, step: numbe
     }
     if (op === 'ballot' && g.demo && g.phase === 'Vote' && !x.bot && (value === 'yes' || value === 'no')) {
       if (!x.counted) {
-        if (value === 'yes' && !x.alive && !x.ghost) return view(g, x, 'Tu as déjà utilisé ta dernière voix.')
+        if (value === 'yes' && !x.alive && !x.ghost) return view(g, x, 'Tu as déjà utilisé ton vote de fantôme.')
         if (value === 'yes' && works(g, x, ROLE.porteClef) && !a[g.master]?.hand)
           return view(g, x, 'Ton maître ne vote pas. Tu dois t’abstenir.')
         x.hand = value === 'yes'

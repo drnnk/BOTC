@@ -36,8 +36,8 @@ with sync_playwright() as p:
                 if not globals().get('vu1'):
                     globals()['vu1']=1;s.go_back();s.wait_for_timeout(300);ok('Retour : le panneau de la nuit se ferme',s.locator('.choiceBox').count()==0 and s.locator('.leaveBox').count()==0)
                     s.focus('.holdCard');s.keyboard.press('Enter');s.wait_for_timeout(350);s.mouse.click(5,400);q.click();s.wait_for_timeout(200)
-                while m.inner_text().startswith('Choisis') and j<6:s.locator('.choiceBox .targets button:not([disabled]):not([aria-pressed=true])').first.click();j+=1;s.wait_for_timeout(100)
-                m.click();s.wait_for_timeout(500)
+                while s.locator('.nightPick').count() and j<8:
+                    s.locator('.choiceBox .targets button:not([disabled]):not([aria-pressed=true])').first.click();j+=1;s.wait_for_timeout(150);m.click();s.wait_for_timeout(500)
             z='.cardSheet .gazette' if t.startswith('Réveil') else '.phaseContent .gazette'
             if t.startswith('Nuit') and s.locator('.sheetTools >> text=Masquer').count():s.locator('.sheetTools >> text=Masquer').click();s.wait_for_timeout(300)
             if s.locator(z+' .ask').count():
@@ -52,7 +52,7 @@ with sync_playwright() as p:
             if not globals().get('vu2'):
                 globals()['vu2']=1;s.go_back();s.wait_for_timeout(300);ok('Retour : le panneau de la rumeur se ferme',s.locator('.choiceBox').count()==0 and s.locator('.leaveBox').count()==0);s.click('.advance button')
             s.locator('.choiceBox .targets button:not([disabled])').first.click();s.click('.choiceBox .submit')
-        else:s.locator('.advance button:not(.dark),button:has-text("Voter pour l"),button:has-text("Voir le résultat")').first.click()
+        else:s.locator('.advance button:not(.dark),button:has-text("Voter pour"),button:has-text("Utiliser mon vote"),button:has-text("Voir le résultat")').first.click()
         s.wait_for_timeout(500)
     ok('Après le vote : la table s’ouvre avec les flèches',s.locator('.tally').count()==1);s.go_back();s.wait_for_timeout(300);ok('Retour : la table se referme',s.locator('.tally').count()==0)
     s.evaluate('scrollTo(0,0)');s.wait_for_timeout(300);s.screenshot(path='/tmp/mystique/b2.png')

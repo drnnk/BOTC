@@ -10,13 +10,14 @@ with sync_playwright() as p:
     g.goto(U);g.wait_for_timeout(800);g.tap('text=Essayer en solo');g.wait_for_selector('select');v=[x for x in g.locator('select option').all_inner_texts() if x.startswith('Porte-Étoile')][0];g.select_option('select',label=v);g.wait_for_timeout(500);g.tap('button:text-is("Commencer")');g.wait_for_selector('.stage');g.wait_for_timeout(700)
     def carte():g.focus('.holdCard');g.keyboard.press('Enter');g.wait_for_timeout(600)
     carte();g.tap('.sheetTools >> text=Faire mon choix')
-    for _ in range(6):
-        if not g.locator('.nightPick .submit').inner_text().startswith('Choisis'):break
-        q=g.locator('.nightPick select')
-        if q.count() and q.input_value()=='':q.select_option(index=1)
-        if g.locator('.cells button:disabled').count():g.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').first.tap()
-        g.wait_for_timeout(250)
-    g.wait_for_timeout(500);g.tap('.nightPick .submit');g.wait_for_selector('text=/^Réveil/');g.wait_for_timeout(500);carte()
+    k=0
+    while g.locator('.nightPick').count() and k<8:
+        s=g.locator('.nightPick select')
+        if s.count() and s.is_enabled() and s.input_value()=='':s.select_option(index=1)
+        if not g.locator('.nightPick .targets [aria-pressed=true]').count():g.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').first.tap()
+        g.wait_for_timeout(250);k+=1
+        if g.locator('.nightPick .submit').is_enabled():g.locator('.nightPick .submit').tap();g.wait_for_timeout(500)
+    g.wait_for_selector('text=/^Réveil/');g.wait_for_timeout(500);carte()
     L=g.locator('.clue .roleLink');role=L.first.inner_text();h=L.first.bounding_box()['height'];g.screenshot(path='/tmp/mystique/ro0.png')
     ok('Le rôle de l’indice se touche, et c’est écrit',L.count()==1 and h>=48 and 'Touche un rôle pour voir sa carte' in g.inner_text('.cardSheet'),(L.count(),h))
     L.first.tap();g.wait_for_timeout(500);D=g.locator('dialog.roleCard[open]');t=D.inner_text();g.screenshot(path='/tmp/mystique/ro1.png');ok('Sa carte s’ouvre avec le pouvoir et l’exemple',role in t and 'Exemple' in t and len(t)>120,t)

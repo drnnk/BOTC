@@ -31,30 +31,22 @@ with sync_playwright() as p:
         if i<2:h.screenshot(path=f'/tmp/mystique/p{i}.png')
     ok('Même panneau au pixel près chez les cinq',all(f==F[0] for f in F),[[a for a,b in zip(f,F[0]) if a!=b] for f in F]);print('    ',Q)
     S=lambda h:h.locator('.nightPick .submit')
+    def nom(h,n=0):
+        c=h.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])');c.nth(n if n>=0 else c.count()-1).tap();h.wait_for_timeout(150)
     for i,h in enumerate(P):
-        k=0
-        while S(h).inner_text().startswith('Choisis') and k<6:
-            c=h.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').first;c.tap();k+=1;h.wait_for_timeout(120)
-        if i==0:h.wait_for_timeout(500);h.screenshot(path='/tmp/mystique/p2.png')
-        ok(f'{N[i]} : deux touches, puis on attend',k==2 and S(h).is_disabled() and 'On attend' in S(h).inner_text(),(k,S(h).inner_text()))
-        if i<4:h.wait_for_timeout(300)
-    allume={}
-    while len(allume)<5 and time.time()-debut<60:
-        for i,h in enumerate(P):
-            if i not in allume and S(h).is_enabled():allume[i]=time.time()
-        P[0].wait_for_timeout(60)
-    ok('« Valider » s’allume partout presque ensemble (écart ≤ 2,5 s)',len(allume)==5 and max(allume.values())-min(allume.values())<=2.5,round(max(allume.values())-min(allume.values()),2) if allume else '');print('     écart',round(max(allume.values())-min(allume.values()),2),'s · délai',round(min(allume.values())-debut,1),'s');P[0].screenshot(path='/tmp/mystique/p3.png')
-    # Se tromper : une croix par case, puis « refaire mon choix » après avoir validé
-    h=P[1];C=h.locator('.nightPick .cells button');nom=C.nth(1).inner_text();C.first.tap();h.wait_for_timeout(250)
-    ok('La croix n’efface que sa case',C.first.is_disabled() and C.nth(1).inner_text()==nom,C.all_inner_texts());h.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').last.tap();h.wait_for_timeout(250);ok('… et on peut revalider sans attendre les autres',S(h).is_enabled())
+        ok(f'{N[i]} : rien à valider sans un nom',S(h).is_disabled() and '1 / 2' in h.inner_text('.nightPick .kind'));nom(h);un=S(h).inner_text()
+        if i==0:h.screenshot(path='/tmp/mystique/p2.png')
+        S(h).tap();h.wait_for_timeout(450);ok(f'{N[i]} : deuxième question, une seule à la fois','2 / 2' in h.inner_text('.nightPick .kind') and S(h).is_disabled(),un)
+        nom(h);ok(f'{N[i]} : on peut valider sans attendre les autres',S(h).is_enabled(),S(h).inner_text())
+    h=P[1];h.tap('.nightPick .back');h.wait_for_timeout(450);ok('Revenir : le premier nom est toujours là','1 / 2' in h.inner_text('.nightPick .kind') and S(h).is_enabled());S(h).tap();h.wait_for_timeout(450);P[0].screenshot(path='/tmp/mystique/p3.png')
     D=[]
     for i,h in enumerate(P):
         S(h).tap();h.wait_for_timeout(500)
         if i<4:
             ferme(h);u=h.locator('button:has-text("Je me suis trompé")');ok(f'{N[i]} : « Je me suis trompé » proposé',u.count()==1);D.append(h.evaluate("(()=>{const r=[...document.querySelectorAll('button')].find(b=>b.innerText.includes('trompé')).getBoundingClientRect();return [r.x|0,r.width|0,r.height|0].join()})()"))
         if i==2:
-            h.screenshot(path='/tmp/mystique/p9.png');u.tap();h.wait_for_selector('.nightPick');h.wait_for_timeout(400);ok('Annulé : cases vides, à refaire',all(x.endswith('…') for x in h.locator('.cells button').all_inner_texts()) and u.count()==0 and P[0].locator('.nightPick').count()==0,h.locator('.cells button').all_inner_texts());h.screenshot(path='/tmp/mystique/p10.png')
-            for _ in range(2):h.locator('.nightPick .targets button:not([disabled]):not([aria-pressed=true])').last.tap();h.wait_for_timeout(150)
+            h.screenshot(path='/tmp/mystique/p9.png');u.tap();h.wait_for_selector('.nightPick');h.wait_for_timeout(400);ok('Annulé : tout est à refaire','1 / 2' in h.inner_text('.nightPick .kind') and S(h).is_disabled() and u.count()==0 and P[0].locator('.nightPick').count()==0);h.screenshot(path='/tmp/mystique/p10.png')
+            nom(h,-1);S(h).tap();h.wait_for_timeout(450);nom(h,-1)
             S(h).tap();h.wait_for_timeout(500);ferme(h)
         if i<4:ok('… la nuit attend la dernière validation',T(h)=='Nuit 1')
     for _ in range(12):
@@ -72,7 +64,7 @@ with sync_playwright() as p:
         P[0].wait_for_timeout(600)
         if all(T(h)=='Jour 1' for h in P):break
     ok('Jour 1 partout',all(T(h)=='Jour 1' for h in P),[T(h) for h in P]);P[0].screenshot(path='/tmp/mystique/p4.png')
-    h=P[2];ouvre(h);h.wait_for_timeout(300);h.screenshot(path='/tmp/mystique/p5.png');h.locator('.smileyBar button >> nth=3').tap();h.wait_for_timeout(300);ok('Un smiley, puis pause',h.locator('.smileyBar button >> nth=0').is_disabled() and h.locator('.cardSheet').count()==1)
+    h=P[2];ouvre(h);h.wait_for_timeout(300);h.screenshot(path='/tmp/mystique/p5.png');h.locator('.smileyBar button >> nth=3').tap();h.wait_for_timeout(300);ok('Un smiley, et on peut continuer',h.locator('.smileyBar button >> nth=0').is_enabled() and h.locator('.cardSheet').count()==1)
     h.wait_for_timeout(6500);ok('Carte ouverte : aucun smiley par-dessus',h.locator('.smileySky b').count()==0);ferme(h);h.wait_for_timeout(250);seul=0
     for _ in range(12):seul=max(seul,h.locator('.smileySky b').count());h.wait_for_timeout(80)
     ok('Carte refermée : il s’envole',seul==1,seul);ouvre(h);h.locator('.smileyBar button >> nth=1').tap();h.wait_for_timeout(200);ferme(h)

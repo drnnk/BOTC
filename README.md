@@ -36,7 +36,7 @@ Trajet d'un geste : l'écran appelle `send` (`app/hooks/useTable.ts`), le serveu
 ## À ne pas casser
 
 - **Une partie en cours survit à une mise en ligne.** Dans `lib/engine/state.ts`, ajouter un champ est sans danger. En renommer un, ou changer le numéro d'un rôle, casse les parties ouvertes.
-- **Rien ne trahit un pouvoir.** La nuit, tout le monde fait un choix, dans le même panneau (`app/card/NightPick.tsx`), et le bouton « Valider » s'allume pour tous en même temps (`lib/engine/masked.ts`). Le Test PC suit les mêmes règles, sans la durée minimale.
+- **Rien ne trahit un pouvoir.** La nuit, tout le monde fait un choix, dans le même panneau (`app/card/NightPick.tsx`), en autant d'étapes, une question à la fois. Chacun valide quand il veut, et la nuit attend le dernier. Au réveil, « Passer au jour » s'allume pour tous en même temps (`lib/engine/masked.ts`).
 - **Aucune phrase n'accorde un prénom.** L'appli ne sait pas qui est une femme ou un homme.
 - **La trame.** Toutes les tailles suivent l'échelle décrite en haut de `app/styles/base.css`. `tests/trame.cjs` échoue si une valeur en sort.
 

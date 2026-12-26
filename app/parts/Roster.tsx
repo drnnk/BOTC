@@ -13,8 +13,8 @@ export function Roster() {
       : q.alive
         ? 'En vie'
         : q.ghost
-          ? '1 voix'
-          : '0 voix'
+          ? 'Fantôme · 1 vote'
+          : 'Fantôme · 0 vote'
   return (
     <>
       {s.roster.map((q, i) => (

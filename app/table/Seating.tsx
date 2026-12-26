@@ -176,12 +176,12 @@ export function TownSquare({people, name}: {people: {name: string; alive: boolea
             </strong>
             <small>en vie</small>
             <div className="adjacent">
-              Voix des morts<b>{people.filter(p => !p.alive && p.ghost).length} restantes</b>
+              Votes de fantômes<b>{people.filter(p => !p.alive && p.ghost).length} restantes</b>
             </div>
           </div>
           {people.map((p, i) => {
             const t = seatAngle(size, height, i)
-            const status = p.alive ? 'En vie' : p.ghost ? 'Parmi les morts, une voix' : 'Parmi les morts, plus de voix'
+            const status = p.alive ? 'En vie' : p.ghost ? 'Fantôme, un vote' : 'Fantôme, plus de vote'
             return (
               <div
                 key={i}
@@ -216,7 +216,7 @@ export function TownSquare({people, name}: {people: {name: string; alive: boolea
               {p.name === name ? ' (toi)' : ''}
             </span>
             <span>
-              {p.alive ? 'En vie' : p.ghost ? '1 voix' : '0 voix'}
+              {p.alive ? 'En vie' : p.ghost ? '1 vote' : '0 vote'}
               {!p.alive && <Dead />}
             </span>
           </div>

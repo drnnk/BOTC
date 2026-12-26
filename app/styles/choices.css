@@ -368,61 +368,15 @@ button.submit,
 /* La nuit, un seul panneau pour tous. Hauteurs fixes : rien ne bouge d'un joueur à l'autre. */
 
 .nightPick .choiceHead {
-  min-height: 128px;
+  min-height: 144px;
 }
-/* Les cases : à quoi sert chaque nom touché, avec sa croix. */
-.nightPick .cells {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin: 12px 0;
+.lab .nightPick .choiceHead {
+  min-height: 176px;
 }
-.nightPick .cells button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 8px;
-  margin: 0;
-  padding: 8px 12px;
-  text-align: left;
-  color: #fff0c8;
-  background: #2b1a40;
-  border: 1px solid #e4ba82;
-  box-shadow: none;
-}
-.nightPick .cells button:disabled {
-  opacity: 1;
-  border-style: dashed;
-  border-color: #5a2440;
-  color: #3a1430;
-  background: none;
-}
-.nightPick .cells small {
-  font-size: 12px;
-  line-height: 16px;
-  margin: 0;
-  color: #d9c6ee;
-}
-.nightPick .cells button:disabled small {
-  color: #5a2440;
-}
-.nightPick .cells b {
-  grid-row: 2;
-  font: 700 16px/24px var(--display);
-  letter-spacing: 0;
-  text-transform: none;
-  color: inherit;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.nightPick .cells em {
-  grid-row: 1/3;
-  grid-column: 2;
-  font:
-    400 20px/24px system-ui,
-    sans-serif;
+@media (max-width: 360px) {
+  .nightPick .choiceHead {
+    min-height: 176px;
+  }
 }
 .nightPick .targets i {
   display: inline-block;
@@ -431,58 +385,50 @@ button.submit,
     700 16px/24px system-ui,
     sans-serif;
 }
-/* Le pouvoir tombe comme un coup de tampon. Le soupçon hésite. */
-.nightPick .targets [data-kind='pouvoir'] {
-  animation: tampon 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+/* La couleur du choix, sur de petites surfaces seulement. */
+.nightPick {
+  --kind: #2f566e;
 }
-.nightPick .targets [data-kind='soupçon'] {
-  animation: doute 0.5s ease-in-out;
+.nightPick[data-kind='demon'] {
+  --kind: #a3122b;
 }
-@keyframes tampon {
-  0% {
-    transform: scale(1.35);
-    box-shadow: 0 0 0 0 #ffe1a0;
-  }
-  55% {
-    transform: scale(0.94);
-    box-shadow: 0 0 0 4px #ffe1a0;
-  }
-  100% {
-    transform: none;
-    box-shadow: 0 0 0 16px #ffe1a000;
-  }
+.nightPick[data-kind='pouvoir'] {
+  --kind: #6a2196;
 }
-@keyframes doute {
-  0% {
-    transform: none;
-    box-shadow: 0 0 0 0 #ffe1a0;
-  }
-  100% {
-    transform: none;
-    box-shadow: 0 0 0 16px #ffe1a000;
-  }
-  20% {
-    transform: rotate(-4deg);
-  }
-  45% {
-    transform: rotate(3deg);
-  }
-  70% {
-    transform: rotate(-2deg);
-  }
+.nightPick .kind {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--kind);
+  border-radius: 4px;
+  font:
+    700 12px/20px system-ui,
+    sans-serif;
+  color: var(--kind);
 }
-.nightPick .submit.lit {
-  animation: lit 0.9s ease-in-out 3;
+.nightPick:not([data-kind='soupçon']) .kind {
+  background: var(--kind);
+  color: #fff3dc;
 }
-@keyframes lit {
-  50% {
-    filter: brightness(1.25);
-    transform: scale(1.02);
+.nightPick .choiceHead strong {
+  color: var(--kind);
+  font-size: 20px;
+}
+.nightPick .targets i {
+  color: var(--kind);
+}
+/* À chaque étape, la nouvelle question arrive de la droite. */
+.nightPick .choiceHead {
+  animation: etape 0.35s ease-out;
+}
+@keyframes etape {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nightPick .targets [data-kind],
-  .nightPick .submit.lit {
+  .nightPick .choiceHead {
     animation: none;
   }
 }
@@ -513,4 +459,14 @@ button.submit,
 /* Une phrase par ligne, ici aussi. */
 .coach > button:first-child span {
   white-space: pre-line;
+}
+aside .nightPick button.link,
+aside .nightPick button.link:disabled {
+  background: none;
+  box-shadow: none;
+  color: #3a1430;
+  opacity: 1;
+}
+aside .nightPick button.back:disabled {
+  text-decoration: none;
 }

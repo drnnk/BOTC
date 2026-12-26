@@ -1097,3 +1097,67 @@ body:has(.stage.dawn):before {
   font-size: 12px;
   line-height: 16px;
 }
+
+/* Le jour, le soleil est au ras du sol : il reste en bas de l'écran même quand la page défile. */
+.stage.sun {
+  --sky: linear-gradient(180deg, #3b78be, #3369ae 40%, #3369ae);
+  --floor: #ffc94f;
+}
+main.stage.sun:not(.lab *)::before {
+  content: '';
+  display: block;
+  position: fixed;
+  inset: auto 0 0;
+  height: 34vh;
+  border: 0;
+  background:
+    radial-gradient(ellipse 80% 62% at 50% 100%, #fff3b8, #ffdf7a99 45%, transparent),
+    linear-gradient(180deg, #3369ae00, #6f8fb8 36%, #e3bd94 60%, #ffc94f 90%);
+}
+.stage.sun .cardDock:not(.lab *) {
+  background: linear-gradient(transparent, #ffc94f99 16px, #ffc94f 40px);
+}
+.lab .stage.sun {
+  --sky: linear-gradient(180deg, #3b78be, #3369ae 62%, #6f8fb8 78%, #e3bd94 90%, #ffc94f);
+}
+/* Un texte qui passe devant la lumière garde une ombre bleue pour rester lisible. */
+.sun .phaseContent :is(p, small, .progress) {
+  text-shadow:
+    0 0 4px #1d4379,
+    0 0 8px #1d4379;
+}
+.sun .holdCard .pull {
+  color: #261335;
+}
+/* Le temps de la défense : une information, pas un ordre. */
+.plea strong {
+  opacity: 0.35;
+}
+.plea p {
+  opacity: 0.55;
+}
+.sun .botTalk :is(p, small) {
+  text-shadow: none;
+}
+
+/* Fin de partie : la personne qui a le mieux soupçonné, comme une médaille. */
+.detective {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0;
+  padding: 16px 12px;
+  border: 1px solid #ffe2a4;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #c9945d, #ffe1a0 49%, #d19f68);
+  color: #261335;
+  text-align: center;
+}
+.detective strong {
+  font: 700 32px/40px var(--display);
+  color: #261335;
+  overflow-wrap: anywhere;
+}
+.detective small {
+  font-size: 14px;
+  line-height: 20px;
+}
