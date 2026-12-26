@@ -1098,33 +1098,38 @@ body:has(.stage.dawn):before {
   line-height: 16px;
 }
 
-/* Le jour, le soleil est au ras du sol : il reste en bas de l'écran même quand la page défile. */
-.stage.sun {
+/* Le jour, une lumière douce monte du fond : un seul dégradé, du jaune pâle au bleu, sur les trois quarts de l'écran.
+   Il reste en place quand la page défile. Le bas de l'écran reprend exactement le même dégradé : aucune bande ne se voit. */
+.stage.sun:not(.dawn) {
   --sky: linear-gradient(180deg, #3b78be, #3369ae 40%, #3369ae);
-  --floor: #ffc94f;
+  --floor: #f3d891;
+  --light: linear-gradient(180deg, #3369ae00, #3f79bb 24%, #5a92cb 48%, #8db3d3 68%, #cdcfbd 84%, #f3d891);
 }
-main.stage.sun:not(.lab *)::before {
+main.stage.sun:not(.dawn, .lab *)::before {
   content: '';
   display: block;
   position: fixed;
   inset: auto 0 0;
-  height: 34vh;
+  height: 75vh;
   border: 0;
-  background:
-    radial-gradient(ellipse 80% 62% at 50% 100%, #fff3b8, #ffdf7a99 45%, transparent),
-    linear-gradient(180deg, #3369ae00, #6f8fb8 36%, #e3bd94 60%, #ffc94f 90%);
+  background: var(--light);
 }
-.stage.sun .cardDock:not(.lab *) {
-  background: linear-gradient(transparent, #ffc94f99 16px, #ffc94f 40px);
+.stage.sun:not(.dawn, .lab *) .cardDock {
+  background: var(--light) center bottom / 100% 75vh no-repeat;
+  mask-image: linear-gradient(transparent, #000 16px);
 }
-.lab .stage.sun {
-  --sky: linear-gradient(180deg, #3b78be, #3369ae 62%, #6f8fb8 78%, #e3bd94 90%, #ffc94f);
+.sun:not(.dawn) .holdCard .pull {
+  color: #261335;
+}
+.lab .stage.sun:not(.dawn) {
+  --sky: linear-gradient(180deg, #3b78be, #3f79bb 43%, #5a92cb 61%, #8db3d3 76%, #cdcfbd 88%, #f3d891);
 }
 /* Un texte qui passe devant la lumière garde une ombre bleue pour rester lisible. */
 .sun .phaseContent :is(p, small, .progress) {
   text-shadow:
-    0 0 4px #1d4379,
-    0 0 8px #1d4379;
+    0 0 4px #17386a,
+    0 0 8px #17386a,
+    0 0 12px #17386a;
 }
 .sun .holdCard .pull {
   color: #261335;
