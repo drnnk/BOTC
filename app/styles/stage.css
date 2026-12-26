@@ -1262,3 +1262,13 @@ main.stage.sun:not(.dawn, .lab *)::before {
     animation: none;
   }
 }
+.nextVoice[data-mine='true'] {
+  font-weight: 700;
+  color: #ffe1a0;
+}
+/* Le détail des mains : sur fond sombre, il se lit aussi en bas de l'écran, là où le ciel de jour est clair. */
+.ballotList {
+  padding: 4px 16px;
+  border-radius: 8px;
+  background: #1d1233d9;
+}

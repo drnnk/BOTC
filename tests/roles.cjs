@@ -366,8 +366,16 @@ test('Table multijoueur : décompte chronométré', () => {
   pass()
   call(0, 'ballot', 'yes')
   assert(!a[0].hand)
+  call()
+  now += 15000
+  call()
+  assert(!a[0].counted, 'le temps de choisir')
+  // Tout le monde a choisi : on compte sans attendre la fin des 20 secondes.
   call(0, 'hand')
-  now += 7000
+  for (let i = 1; i < 5; i++) call(i, 'abstain')
+  call()
+  assert(!a[0].counted)
+  now += 2000
   call()
   assert(a[0].hand && a[0].counted)
   assert.equal(voteend().phase, 'Nominations')

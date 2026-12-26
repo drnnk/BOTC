@@ -137,7 +137,7 @@ export function Defense() {
 }
 // Le décompte avance tout seul entre deux nouvelles du serveur. Lui seul se redessine, pas toute la page.
 function NextVoice() {
-  const {s} = useSession(),
+  const {s, p} = useSession(),
     [, tick] = useState(0)
   const at = useMemo(() => Date.now() + s.delay, [s])
   useEffect(() => {
@@ -145,14 +145,22 @@ function NextVoice() {
     return () => clearInterval(t)
   }, [])
   return (
-    <p>
-      Prochaine voix · {s.next} · {Math.max(0, Math.ceil((at - Date.now()) / 1000))} s
+    <p className="nextVoice" data-mine={s.next === p.name}>
+      {s.started
+        ? s.next === p.name
+          ? 'À toi dans '
+          : 'Prochaine voix · ' + s.next + ' · '
+        : s.next === p.name
+          ? 'Ta voix est comptée en premier, dans '
+          : 'Les voix sont comptées dans '}
+      {Math.max(0, Math.ceil((at - Date.now()) / 1000))} s
     </p>
   )
 }
 export function Vote() {
   const {s, p, panel, send, pending} = useSession(),
-    half = Math.ceil(s.total / 2)
+    half = Math.ceil(s.total / 2),
+    counted = s.roster.filter(q => q.counted && q.hand).length
   // En démo, on répond quand on veut. À plusieurs, chacun lève la main avant son tour.
   if (s.demo)
     return (
@@ -189,7 +197,9 @@ export function Vote() {
         {p.counted
           ? p.hand
             ? 'Voix comptée'
-            : 'Abstention'
+            : p.pass
+              ? 'Abstention'
+              : 'Tour passé sans ta main'
           : !p.alive && !p.ghost
             ? 'Vote de fantôme déjà utilisé'
             : p.hand
@@ -205,9 +215,11 @@ export function Vote() {
       )}
       {!p.alive && p.ghost && !p.counted && <p>Un seul vote pour un fantôme. Si tu t’abstiens, tu le gardes.</p>}
       <p>
-        {s.roster.filter(q => q.counted && q.hand).length} voix comptées · seuil {half}
+        {counted} voix {counted > 1 ? 'comptées' : 'comptée'} · seuil {half}
       </p>
-      <Roster />
+      <div className="ballotList">
+        <Roster />
+      </div>
     </>
   )
 }

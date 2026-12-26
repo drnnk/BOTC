@@ -45,7 +45,7 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
     ? 'Dans chaque colonne, lève la main du joueur ou touche « M’abstenir ». Le vote se termine dès que tout le monde a répondu. « Compter les voix », en haut de l’écran, le termine tout de suite.'
     : s.demo
       ? 'Choisis de voter pour l’exécution ou de t’abstenir. L’appli fait voter les autres joueurs.'
-      : 'Le décompte démarre 7 secondes après la dernière confirmation. Il avance toutes les 3 secondes dans le sens horaire, à partir de la personne qui suit le suspect. Le suspect vote en dernier. Prépare ta main avant ton tour.'
+      : 'Le décompte démarre dès que tout le monde a choisi, ou après 20 secondes. Il avance toutes les 3 secondes dans le sens horaire, à partir de la personne qui suit le suspect. Le suspect vote en dernier. Prépare ta main avant ton tour.'
   switch (s.phase) {
     case 'Salon':
       return s.demo
@@ -161,7 +161,11 @@ export function lesson(mode: string, s?: State, pc = false): Lesson {
             ? 'Appuie sur « Voir le résultat ».'
             : 'Tu as déjà utilisé ton vote de fantôme.'
           : p.counted
-            ? 'Ton vote est enregistré.'
+            ? p.hand
+              ? 'Ta voix est comptée.'
+              : p.pass
+                ? 'Tu t’abstiens.'
+                : 'Ton tour est passé sans ta main : ça compte comme une abstention.'
             : s.demo
               ? 'Vote ou abstiens-toi.'
               : p.hand

@@ -192,9 +192,13 @@ export function nominate(g: Game, x: Player, y: Player) {
   phase(g, 'Défense', msg + ' La défense a la parole.')
 }
 
+// Le temps de lire le bandeau et de choisir, avant la première voix. Dès que tous les humains ont choisi, on n'attend plus.
+export const THINK = 20000
+const decided = (x: Player) => x.bot || x.hand || x.pass || (!x.alive && !x.ghost)
+
 export function vote(g: Game) {
   g.cursor = 0
-  g.next = g.demo ? 0 : Date.now() + 7000
+  g.next = g.demo ? 0 : Date.now() + THINK
   for (const x of g.players) {
     x.counted = false
     x.hand = !mixed(g) && x.bot && (x.alive || x.ghost) && rand(2) === 1
@@ -229,6 +233,7 @@ export function count(g: Game) {
   if (bots) hands(g)
   syncButler(g)
   const a = g.players
+  if (!g.demo && !g.cursor && a.every(decided)) g.next = Math.min(g.next, Date.now() + 2000)
   while (g.cursor < a.length && (g.demo || Date.now() >= g.next)) {
     const x = a[(g.nom + 1 + g.cursor) % a.length]
     if (bots && x.bot) raise(x)

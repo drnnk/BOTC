@@ -113,6 +113,7 @@ export function view(g: Game, x: Player, notice = '') {
     high: g.high,
     next: v ? a[(g.nom + 1 + g.cursor) % a.length].name : '',
     delay: v ? g.next - Date.now() : 0,
+    started: v && g.cursor > 0,
     nom: a[g.nom]?.name || ''
   }
 }
