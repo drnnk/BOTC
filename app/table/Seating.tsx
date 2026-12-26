@@ -1,3 +1,4 @@
+import {withRoles} from '../parts/RoleLink'
 import {Dead, Skull} from '../parts/Icon'
 import {distribution} from '../../lib/script'
 function seatAngle(size: number, height: number, i: number) {
@@ -152,8 +153,8 @@ export function TravellerSheet({size}: {size: number}) {
           </table>
         </div>
         <small>
-          Les morts comptent dans l’effectif initial. Les Passagers sont exclus du calcul. Certains pouvoirs, comme celui du Globe noir,
-          modifient cette répartition.
+          Les morts comptent dans l’effectif initial. Les Passagers sont exclus du calcul. Certains pouvoirs, comme celui du{' '}
+          {withRoles('Globe noir')}, modifient cette répartition.
         </small>
       </div>
     </details>

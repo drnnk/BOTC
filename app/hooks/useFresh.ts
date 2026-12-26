@@ -4,7 +4,7 @@ import {build} from '../../lib/build'
 // La partie est gardée par le serveur, on la retrouve donc telle quelle.
 const TRIED = 'botcMiseAJour'
 let shown = 0
-// calm : un écran où recharger ne dérange personne. Sinon, seulement dans les secondes qui suivent le retour à l'écran.
+// calm : le salon, ou un changement de phase : recharger n'y dérange personne. Sinon, seulement dans les secondes qui suivent le retour à l'écran.
 export function renew(online: string | undefined, calm = false) {
   if (!build || !online || online === build || document.hidden || (!calm && Date.now() - shown > 4000)) return false
   if (document.querySelector('.cardSheet,.choiceBox,dialog[open]')) return false

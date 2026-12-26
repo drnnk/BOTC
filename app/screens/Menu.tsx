@@ -1,3 +1,4 @@
+import {withRoles} from '../parts/RoleLink'
 import {isDay} from '../../lib/engine/settings'
 import {Targets} from '../card/Targets'
 import {Guide} from '../parts/Guide'
@@ -25,8 +26,8 @@ export function Menu() {
           <summary>Tir du Briseur</summary>
           <p>
             Choisis une cible puis confirme. Le tir sera annoncé à tous. Exemple fictif : Iris tire sur Lou. Si Lou survit, Iris a pu
-            bluffer ou simplement manquer le Démon. Seul le vrai Briseur peut tuer, les autres peuvent bluffer. Même raté, le tir est
-            dépensé.
+            bluffer ou simplement manquer le Démon. Seul le vrai {withRoles('Briseur')} peut tuer, les autres peuvent bluffer. Même raté, le
+            tir est dépensé.
           </p>
           <Targets op="shot" valid={() => true} />
         </details>

@@ -1,3 +1,4 @@
+import {withRoles} from './RoleLink'
 import type {View as State} from '../../lib/engine/view'
 import {situations} from '../../lib/situations'
 import {useState} from 'react'
@@ -204,14 +205,14 @@ export function Guide({mode = '', state, pc = false}: {mode?: string; state?: St
         <div>
           <ol>
             {steps.filter(Boolean).map((text, i) => (
-              <li key={i}>{text}</li>
+              <li key={i}>{withRoles(text)}</li>
             ))}
           </ol>
           {example && (
             <div className="fiction">
               <strong>Exemple fictif</strong>
               <br />
-              {example}
+              {withRoles(example)}
             </div>
           )}
           <button type="button" className="dark" onClick={() => set(false)}>

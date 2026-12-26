@@ -37,7 +37,8 @@ export function resetScroll() {
 }
 // La liste des rôles est une fenêtre à part : le bouton retour la ferme en premier.
 export function closeGuide() {
-  const guide = document.querySelector<HTMLDialogElement>('dialog.guide[open]')
+  // La fenêtre du dessus d'abord : une carte de rôle peut s'ouvrir depuis une autre.
+  const guide = [...document.querySelectorAll<HTMLDialogElement>('dialog.guide[open]')].at(-1)
   guide?.close()
   return !!guide
 }

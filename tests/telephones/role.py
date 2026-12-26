@@ -25,4 +25,17 @@ with sync_playwright() as p:
     D.locator('button:text-is("Fermer")').tap();g.wait_for_timeout(300);ok('Fermer : retour sur ma carte',D.count()==0 and g.locator('.cardSheet').count()==1)
     L.first.tap();g.wait_for_timeout(400);g.go_back(wait_until='commit') if False else g.evaluate('history.back()');g.wait_for_timeout(600);ok('Bouton retour : même chose',D.count()==0 and g.locator('.cardSheet').count()==1 and g.locator('.leaveBox').count()==0,(D.count(),g.locator('.cardSheet').count()))
     L.first.tap();g.wait_for_timeout(400);g.touchscreen.tap(195,8);g.wait_for_timeout(300);ok('Toucher à côté la ferme aussi',D.count()==0 and g.locator('.cardSheet').count()==1)
+    if not g.locator('.cardSheet').count():carte()
+    n=g.locator('.secretScroll .fiction .roleLink').count();ok('Dans l’exemple et les explications aussi',n>=1 and g.locator('.secretScroll .lexicon .roleLink').count()>=2,n)
+    g.locator('.secretScroll .fiction .roleLink').first.tap();g.wait_for_timeout(400);x=g.locator('dialog.roleCard[open] .roleLink')
+    if x.count():
+        x.first.tap();g.wait_for_timeout(400);ok('Une carte ouverte depuis une autre',g.locator('dialog.roleCard[open]').count()==2);g.evaluate('history.back()');g.wait_for_timeout(500);ok('Retour : celle du dessus seulement',g.locator('dialog.roleCard[open]').count()==1)
+    g.locator('dialog.roleCard[open] button:text-is("Fermer")').last.tap();g.wait_for_timeout(300)
+    def avant(route):
+        r=route.fetch();j=r.json()
+        if j.get('me'):j['turn']=2;j['step']=j['step']+50;j['me']['scene']='Réveil2'
+        route.fulfill(response=r,json=j)
+    g.route('**/api/game*',avant);g.wait_for_timeout(2600)
+    if not g.locator('.cardSheet').count():carte()
+    z=g.locator('.oldClues .roleLink');ok('Nuits d’avant : le rôle se touche encore',z.count()>=1,g.inner_text('.cardSheet')[:300]);z.first.scroll_into_view_if_needed();g.screenshot(path='/tmp/mystique/ro-avant.png');z.first.tap();g.wait_for_timeout(400);ok('… et ouvre sa carte',g.locator('dialog.roleCard[open]').count()==1)
     ok('Aucune erreur',not E,E);print(sum(R),'/',len(R));b.close()

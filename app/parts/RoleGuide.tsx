@@ -1,6 +1,7 @@
 'use client'
 import {Icon} from './Icon'
 import {Lines} from './Lines'
+import {withRoles} from './RoleLink'
 import {Arcane, cardName} from './Tarot'
 import {examples} from '../../lib/examples'
 import {available, category, editions, families, impact, isGood, levelName, levels, powers, roles, tasks} from '../../lib/script'
@@ -110,7 +111,7 @@ function Lexicon({text}: {text: string}) {
     <div className="lexicon">
       {words.map(w => (
         <p key={w}>
-          <b>{w}</b> n’est pas un rôle, c’est une catégorie : {families[w].what}
+          <b>{w}</b> n’est pas un rôle, c’est une catégorie : {withRoles(families[w].what)}
         </p>
       ))}
     </div>

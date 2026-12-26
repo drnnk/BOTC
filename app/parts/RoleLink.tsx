@@ -61,7 +61,8 @@ export function RoleLink({i, big = false}: {i: number; big?: boolean}) {
     </>
   )
 }
-const names = new RegExp('(' + [...roles].sort((a, b) => b.length - a.length).join('|') + ')')
+// Le mot entier seulement : « Juge » ne se cache pas dans un mot plus long.
+const names = new RegExp('(?<!\\p{L})(' + [...roles].sort((a, b) => b.length - a.length).join('|') + ')(?!\\p{L})', 'u')
 // Dans une phrase, chaque nom de rôle devient un lien vers sa carte.
 export const withRoles = (text: string) =>
   text.split(names).map((x, k) => <Fragment key={k}>{k % 2 ? <RoleLink i={roles.indexOf(x)} /> : x}</Fragment>)

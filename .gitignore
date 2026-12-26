@@ -16,3 +16,4 @@ next-env.d.ts
 *.pem
 
 .DS_Store
+__pycache__/

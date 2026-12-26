@@ -65,7 +65,7 @@ export function useTable(panel: Panel | undefined, seat: {mask: number; places: 
       })
       const x = (await r.json()) as Answer
       if (mine !== generation.current) return
-      if (!op && renew(x.build, x.phase === 'Salon')) return
+      if (!op && renew(x.build, x.phase === 'Salon' || (!!s && x.phase !== s.phase))) return
       if (x.error) {
         refused(x.error, op, room)
         return
