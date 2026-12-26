@@ -1,5 +1,6 @@
 # Toucher un rôle dans un indice : sa carte s'ouvre par-dessus, sans quitter la sienne
 from playwright.sync_api import sync_playwright
+import _ok
 import sys,os
 U=sys.argv[1];R=[]
 def ok(n,c,i=''):R.append(bool(c));print(('OK  ' if c else 'KO  ')+n+('' if c else '  → '+str(i)[:400]),flush=True)

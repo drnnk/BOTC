@@ -1,5 +1,6 @@
 # Une partie complète dans le Test PC, photographiée étape par étape
 from playwright.sync_api import sync_playwright
+import _ok
 import sys,random
 U=sys.argv[1];random.seed(4)
 with sync_playwright() as p:

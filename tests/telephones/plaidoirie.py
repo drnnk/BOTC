@@ -1,5 +1,6 @@
 # Plaidoirie : huit bougies, une par minute
 from playwright.sync_api import sync_playwright
+import _ok
 import sys,os,re
 U=sys.argv[1];R=[]
 def ok(n,c,i=''):R.append(bool(c));print(('OK  ' if c else 'KO  ')+n+('' if c else '  → '+str(i)[:300]),flush=True)

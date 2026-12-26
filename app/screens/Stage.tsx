@@ -159,8 +159,8 @@ export function Stage() {
           )}
         </div>
       )}
-      <Curtain sign={curtain} />
-      {toast && !curtain && (
+      <Curtain {...curtain} />
+      {toast && !curtain.sign && (
         <div className="callToast" role="status">
           {toast}
         </div>

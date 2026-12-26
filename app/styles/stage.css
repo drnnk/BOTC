@@ -1167,7 +1167,7 @@ main.stage.sun:not(.dawn, .lab *)::before {
   line-height: 20px;
 }
 
-/* Changement de phase : l'écran s'assombrit, un grand bandeau traverse, puis tout disparaît. Il laisse passer les gestes. */
+/* Changement de phase : l'écran s'assombrit, un grand bandeau traverse, et OK le referme. */
 .curtain {
   position: fixed;
   inset: 0;
@@ -1177,7 +1177,7 @@ main.stage.sun:not(.dawn, .lab *)::before {
   overflow: hidden;
   pointer-events: none;
   background: #0b0418b8;
-  animation: voile 2.6s ease both;
+  animation: voile 0.25s ease both;
 }
 .lab .curtain {
   position: absolute;
@@ -1192,7 +1192,8 @@ main.stage.sun:not(.dawn, .lab *)::before {
   background: linear-gradient(90deg, #2b0f43, #43185c 50%, #2b0f43);
   border-block: 4px double #e4ba82;
   box-shadow: 0 0 48px #000c;
-  animation: bandeau 2.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  pointer-events: auto;
+  animation: bandeau 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .curtain[data-tone='aube'] > div {
   background: linear-gradient(90deg, #5e4489, #a8627e 50%, #5e4489);
@@ -1228,26 +1229,32 @@ main.stage.sun:not(.dawn, .lab *)::before {
   line-height: 20px;
 }
 @keyframes voile {
-  0%,
-  100% {
+  from {
     opacity: 0;
-  }
-  10%,
-  85% {
-    opacity: 1;
   }
 }
 @keyframes bandeau {
-  0% {
+  from {
     transform: translateX(-100%);
   }
-  16%,
-  84% {
-    transform: none;
-  }
-  100% {
-    transform: translateX(100%);
-  }
+}
+.curtain button {
+  width: auto;
+  min-width: 112px;
+  min-height: 48px;
+  margin: 12px 0 0;
+  padding: 8px 24px;
+}
+.curtain.leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.curtain.leaving > div {
+  pointer-events: none;
+  transform: translateX(100%);
+  transition: transform 0.25s ease-in;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .curtain,

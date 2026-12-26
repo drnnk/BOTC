@@ -1,8 +1,8 @@
 'use client'
 import {useEffect, useRef, useState} from 'react'
 import type {View} from '../../lib/engine/view'
-// Le grand bandeau de changement de phase : il traverse l'écran, dit où on en est, et s'en va tout seul.
-// Le même pour toute la table, au même moment : il ne dit rien de personne. Il ne bloque aucun geste.
+// Le grand bandeau de changement de phase : il traverse l'écran, dit où on en est, et s'en va avec OK, ou tout seul.
+// Le même pour toute la table, au même moment : il ne dit rien de personne. Autour du bandeau, l'écran reste utilisable : y toucher le ferme aussi.
 type Sign = {tone: 'nuit' | 'aube' | 'jour' | 'fin'; over: string; big: string; under: string; icon: React.ReactNode}
 const rays = [0, 45, 90, 135, 180, 225, 270, 315].map(a => <path key={a} d="M24 3v6" transform={'rotate(' + a + ' 24 24)'} />)
 const icons = {
@@ -57,29 +57,42 @@ export function sign(s: Pick<View, 'phase' | 'turn' | 'nom' | 'news' | 'demo'>):
   }
   return null
 }
-export const SHOWN = 2600
+export const SHOWN = 6000
+const LEAVE = 250
 // À l'arrivée sur une partie déjà lancée, rien : seulement quand la phase change sous les yeux, et au tout premier soir.
-export function useCurtain(s: View): Sign | null {
+export function useCurtain(s: View): {sign: Sign | null; leaving: boolean; close: () => void} {
   // Après un vote, on revient aux nominations avec le schéma des votes à l'écran : pas de bandeau par-dessus.
   const back = s.phase === 'Nominations' && s.votes.some(v => v.day === s.turn),
     key = s.phase + s.turn + (['Défense', 'Vote'].includes(s.phase) ? s.nom : '')
   const was = useRef(s.phase === 'Nuit' && s.turn === 1 && !s.me.rode ? '' : key),
-    [shown, show] = useState<Sign | null>(null)
+    [shown, show] = useState<Sign | null>(null),
+    [leaving, leave] = useState(false)
   useEffect(() => {
     if (was.current === key) return
     was.current = key
+    leave(false)
     show(back ? null : sign(s))
   }, [key])
   useEffect(() => {
     if (!shown) return
-    const t = setTimeout(() => show(null), SHOWN)
-    return () => clearTimeout(t)
+    const t = setTimeout(() => leave(true), SHOWN),
+      away = () => leave(true)
+    window.addEventListener('pointerdown', away)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('pointerdown', away)
+    }
   }, [shown])
-  return shown
+  useEffect(() => {
+    if (!leaving) return
+    const t = setTimeout(() => show(null), LEAVE)
+    return () => clearTimeout(t)
+  }, [leaving])
+  return {sign: shown, leaving, close: () => leave(true)}
 }
-export function Curtain({sign: c}: {sign: Sign | null}) {
+export function Curtain({sign: c, leaving, close}: ReturnType<typeof useCurtain>) {
   return c ? (
-    <div className="curtain" data-tone={c.tone} role="status" key={c.over + c.big + c.under}>
+    <div className={'curtain' + (leaving ? ' leaving' : '')} data-tone={c.tone} role="status" key={c.over + c.big + c.under}>
       <div>
         <svg
           viewBox="0 0 48 48"
@@ -95,6 +108,9 @@ export function Curtain({sign: c}: {sign: Sign | null}) {
         <span>{c.over}</span>
         <strong>{c.big}</strong>
         <span>{c.under.replace(/ ([?!])/g, '\u00a0$1')}</span>
+        <button type="button" onClick={close}>
+          OK
+        </button>
       </div>
     </div>
   ) : null

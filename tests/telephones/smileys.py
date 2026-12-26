@@ -1,5 +1,6 @@
 # Smileys de jour : refermer sa carte en envoie toujours un, celui qui était annoncé, et le choix du joueur le remplace
 from playwright.sync_api import sync_playwright
+import _ok
 import sys,os,uuid,re
 U=sys.argv[1];R=[];S=['🤨','🤥','😱','😂','👏','👻']
 def ok(n,c,i=''):R.append(bool(c));print(('OK  ' if c else 'KO  ')+n+('' if c else '  → '+str(i)[:300]),flush=True)

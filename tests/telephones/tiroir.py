@@ -1,5 +1,6 @@
 # Le tiroir de la carte : swipes vers le haut et vers le bas, courts, lents, au milieu ou au bord
 from playwright.sync_api import sync_playwright
+import _ok
 import sys,os,time
 U=sys.argv[1];R=[]
 def ok(n,c,i=''):R.append(bool(c));print(('OK  ' if c else 'KO  ')+n+('' if c else '  → '+str(i)[:300]),flush=True)
