@@ -2,7 +2,7 @@ export const situations: Record<string, string> = {
   accueil:
     'Vous êtes sept autour de la table. Iris crée la partie, les six autres scannent son QR code. Iris reçoit un rôle comme tout le monde. Personne n’a besoin de lire les cartes des autres.',
   create:
-    'Iris garde le niveau Débutant. La fiche propose 22 rôles. À sept joueurs, seuls sept personnages sont distribués. Voir le Veilleur à la lanterne dans la liste ne veut pas dire qu’il est présent.',
+    'Iris garde le niveau Débutant. La fiche propose 22 rôles. À sept joueurs, seuls sept personnages sont distribués. Voir le Veilleur dans la liste ne veut pas dire qu’il est présent.',
   join: 'Lou scanne le QR code d’Iris. Le code est déjà rempli. Elle saisit son propre prénom et rejoint la table. Si elle voit un autre groupe, elle vérifie le code avant de continuer.',
   Salon:
     'Iris décide avec le groupe qu’elle occupe la place 1. Lou est la suivante dans le sens horaire. Elle touche 2, même si elle a rejoint la partie en dernier. Les pouvoirs de voisinage suivront cet ordre.',

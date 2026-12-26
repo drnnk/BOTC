@@ -68,95 +68,86 @@ export function nightPrompt(g: Game, p: Player, ahead = false): Prompt | undefin
     )
   if (r === ROLE.dernierTemoin && e.nightDead.includes(i) && !p.targets.length) return ask('Dernier regard')
   if (!lives(p) && !p.extra.kept) return
-  if (p.extra.used && [ROLE.scelleurDeNoms, ROLE.rappele, ROLE.veninAbsolu, ROLE.voleurDeDons, ROLE.miroirDesAlliances].includes(r)) return
+  if (p.extra.used && [ROLE.scelleur, ROLE.rappele, ROLE.veninAbsolu, ROLE.voleur, ROLE.balance].includes(r)) return
   if (
-    [
-      ROLE.veilleurALaLanterne,
-      ROLE.sceauDuSilence,
-      ROLE.parieurDesLimbes,
-      ROLE.traceurDeCercle,
-      ROLE.rappele,
-      ROLE.princeDesOublies,
-      ROLE.veninAbsolu,
-      ROLE.faconneurDeVisages
-    ].includes(r) &&
+    [ROLE.veilleur, ROLE.geolier, ROLE.parieur, ROLE.traceur, ROLE.rappele, ROLE.vengeur, ROLE.veninAbsolu, ROLE.faconneur].includes(r) &&
     first
   )
     return
   if (category(r) === 'Démon') {
-    if (i === e.ban || (first && r !== ROLE.creancierDesMorts) || (r === ROLE.fauxDefunt && e.dayDeath)) return
+    if (i === e.ban || (first && r !== ROLE.creancier) || (r === ROLE.fauxDefunt && e.dayDeath)) return
     return ask(
-      r === ROLE.puitsDesTroisSoifs && !p.extra.charged
+      r === ROLE.assoiffe && !p.extra.charged
         ? 'Attaquer ou préparer une triple attaque'
-        : r === ROLE.creancierDesMorts
+        : r === ROLE.creancier
           ? 'Empoisonner'
           : 'Choisir les victimes',
-      r === ROLE.devoreurDeLiens ? 2 : r === ROLE.puitsDesTroisSoifs && p.extra.charged ? 3 : 1,
+      r === ROLE.devoreur ? 2 : r === ROLE.assoiffe && p.extra.charged ? 3 : 1,
       all,
       [],
-      r === ROLE.puitsDesTroisSoifs && !p.extra.charged
+      r === ROLE.assoiffe && !p.extra.charged
     )
   }
   switch (r) {
     case ROLE.selenite:
       return ask('Chercher le Démon', 2)
-    case ROLE.veilleurALaLanterne:
+    case ROLE.veilleur:
       return ask('Protéger', 1, others)
     case ROLE.porteClef:
       return ask('Choisir son maître', 1, others)
-    case ROLE.distillateurDeBrume:
+    case ROLE.distillateur:
       return ask('Empoisonner')
-    case ROLE.lecteurDeReflets:
+    case ROLE.lecteur:
       return ask('Sonder un rôle', 1, others)
-    case ROLE.buveurDeBrume:
+    case ROLE.buveur:
       return ask('Boire avec un vivant', 1, living)
-    case ROLE.sceauDuSilence:
+    case ROLE.geolier:
       return ask(
         'Exorciser',
         1,
         all.filter(j => j !== p.extra.last)
       )
-    case ROLE.guetteurDesTranses:
+    case ROLE.guetteur:
       return ask(
         'Observer deux vivants',
         2,
         living.filter(j => j !== i)
       )
-    case ROLE.parieurDesLimbes:
+    case ROLE.parieur:
       return ask('Deviner le rôle', 1, all, roleNames(g))
-    case ROLE.traceurDeCercle:
+    case ROLE.traceur:
       return ask('Protéger deux personnes', 2)
-    case ROLE.scelleurDeNoms:
+    case ROLE.scelleur:
       return ask('Enivrer un rôle', 0, [], roleNames(g), true)
     case ROLE.rappele:
       if (dead.length) return ask('Ressusciter', 1, dead, [], true)
       return
-    case ROLE.notaireDesAmes:
+    case ROLE.notaire:
       return ask(
         'Protéger de l’exécution',
         1,
         living.filter(j => j !== p.extra.last)
       )
-    case ROLE.princeDesOublies:
+    case ROLE.vengeur:
       if (e.outDeath) return ask('Venger un Profane')
       return
     case ROLE.veninAbsolu:
       return ask('Assassiner', 1, all, [], true)
-    case ROLE.voleurDeCorps:
+    case ROLE.usurpateur:
       return ask('Charmer', 1, living)
-    case ROLE.voleurDeDons:
+    case ROLE.voleur:
       return ask(
         'Emprunter un pouvoir',
         0,
         [],
         available(g.mask)
-          .filter(id => isGood(id) && id !== ROLE.voleurDeDons)
+          .filter(id => isGood(id) && id !== ROLE.voleur)
           .map(id => roles[id]),
         true
       )
-    case ROLE.miroirDesAlliances:
+    case ROLE.balance:
       return ask('Comparer deux camps', 2, others, [], true)
-    case ROLE.souffleurDeMensonges:
+    case ROLE.souffleur:
       return ask(
         'Imposer un rôle',
         1,
@@ -165,10 +156,10 @@ export function nightPrompt(g: Game, p: Player, ahead = false): Prompt | undefin
           .filter(isGood)
           .map(id => roles[id])
       )
-    case ROLE.jeteurDeSorts:
+    case ROLE.envouteur:
       if (alive(g).length > 3) return ask('Maudire')
       return
-    case ROLE.faconneurDeVisages:
+    case ROLE.faconneur:
       return ask('Transformer', 1, all, roleNames(g))
   }
 }
@@ -190,12 +181,12 @@ function strike(g: Game, p: Player, y: Player, force = false) {
     byDemon = demon(p)
   if (!y || !lives(y)) return
   if (!force) {
-    if ((byDemon && (g.guard === j || works(g, y, ROLE.duellisteDuSeuil))) || survives(g, y)) {
+    if ((byDemon && (g.guard === j || works(g, y, ROLE.duelliste))) || survives(g, y)) {
       e.wrong.push(a.indexOf(p))
       return
     }
-    if (byDemon && works(g, y, ROLE.regentDuCercle) && rand(3) !== 0) {
-      const alt = pick(a.filter(z => z !== p && z !== y && power(z) !== ROLE.regentDuCercle))
+    if (byDemon && works(g, y, ROLE.regent) && rand(3) !== 0) {
+      const alt = pick(a.filter(z => z !== p && z !== y && power(z) !== ROLE.regent))
       if (alt) {
         strike(g, p, alt)
         return
@@ -209,7 +200,7 @@ function strike(g: Game, p: Player, y: Player, force = false) {
     return
   }
   const sage = byDemon && shownPower(y) === ROLE.miroirBrise,
-    clear = works(g, y, ROLE.miroirBrise) && !a.some(q => works(g, q, ROLE.caliceDuMensonge))
+    clear = works(g, y, ROLE.miroirBrise) && !a.some(q => works(g, q, ROLE.imposteur))
   dieFull(g, y, p === y, force)
   if (byDemon && p.role === ROLE.medaillonMaudit && minion(y)) {
     y.extra.kept = true
@@ -254,15 +245,15 @@ export function actNight(g: Game, p: Player, pr: Prompt, targets: number[], opti
     return
   }
   if (skip) {
-    if (r === ROLE.puitsDesTroisSoifs) p.extra.charged = true
+    if (r === ROLE.assoiffe) p.extra.charged = true
     return
   }
   p.targets = targets
-  if ([ROLE.scelleurDeNoms, ROLE.rappele, ROLE.veninAbsolu, ROLE.voleurDeDons, ROLE.miroirDesAlliances].includes(r)) p.extra.used = true
-  if ([ROLE.sceauDuSilence, ROLE.notaireDesAmes].includes(r)) p.extra.last = j
+  if ([ROLE.scelleur, ROLE.rappele, ROLE.veninAbsolu, ROLE.voleur, ROLE.balance].includes(r)) p.extra.used = true
+  if ([ROLE.geolier, ROLE.notaire].includes(r)) p.extra.last = j
   if (y) note(g, p, 'Choix · ' + targets.map(t => a[t].name).join(', ') + (option ? ' · ' + option : ''))
   // La triple attaque est dépensée même si un poison la fait échouer.
-  if (r === ROLE.puitsDesTroisSoifs) p.extra.charged = false
+  if (r === ROLE.assoiffe) p.extra.charged = false
   if (p.role === ROLE.fauxRevenant) {
     const boss = a.find(q => demon(q) && lives(q))
     if (boss) note(g, boss, 'Cibles du Faux revenant · ' + targets.map(t => a[t].name).join(', '))
@@ -278,8 +269,8 @@ export function actNight(g: Game, p: Player, pr: Prompt, targets: number[], opti
   }
   const ok = healthy(g, p)
   if (!ok) e.wrong.push(i)
-  const vort = a.some(q => works(g, q, ROLE.caliceDuMensonge))
-  if (r === ROLE.miroirDesAlliances) {
+  const vort = a.some(q => works(g, q, ROLE.imposteur))
+  if (r === ROLE.balance) {
     const same = good(y) === good(z)
     note(g, p, 'Même camp · ' + ((vort ? !same : ok ? same : rand(2)) ? 'Oui' : 'Non'))
     return
@@ -290,101 +281,101 @@ export function actNight(g: Game, p: Player, pr: Prompt, targets: number[], opti
   }
   if (!ok) return
   switch (r) {
-    case ROLE.veilleurALaLanterne:
+    case ROLE.veilleur:
       g.guard = j
       break
     case ROLE.porteClef:
       g.master = j
       break
-    case ROLE.distillateurDeBrume:
+    case ROLE.distillateur:
       g.poison = j
       break
-    case ROLE.buveurDeBrume:
+    case ROLE.buveur:
       ;(y !== p && townie(y) ? y : p).extra.drunk = g.turn
       break
-    case ROLE.sceauDuSilence:
+    case ROLE.geolier:
       if (demon(y)) {
         e.ban = j
-        note(g, y, 'Sceau du silence · ' + p.name)
+        note(g, y, 'Geôlier · ' + p.name)
       }
       break
-    case ROLE.parieurDesLimbes:
+    case ROLE.parieur:
       if (y.role !== id) strike(g, p, p)
       break
-    case ROLE.traceurDeCercle:
+    case ROLE.traceur:
       e.inn = targets
       pick([y, z]).extra.drunk = g.turn
       break
-    case ROLE.scelleurDeNoms:
+    case ROLE.scelleur:
       for (const q of a) if (q.role === id) q.extra.drunk = g.turn + 2
       break
     case ROLE.rappele:
       if (townie(y)) revive(g, y)
       break
-    case ROLE.notaireDesAmes:
+    case ROLE.notaire:
       e.law = j
       break
     case ROLE.veninAbsolu:
       strike(g, p, y, true)
       break
-    case ROLE.creancierDesMorts: {
+    case ROLE.creancier: {
       const prev = a[e.poison]
       if (prev) strike(g, p, prev)
       e.poison = lives(p) ? j : -1
       break
     }
-    case ROLE.devoreurDeLiens: {
+    case ROLE.devoreur: {
       const back = pick((p.extra.previous || []).map(t => a[t]).filter(q => !q.alive && !demon(q)))
       if (back && rand(3) === 0) revive(g, back)
       p.extra.previous = targets
       for (const t of targets) strike(g, p, a[t])
       break
     }
-    case ROLE.puitsDesTroisSoifs:
+    case ROLE.assoiffe:
       p.extra.charged = false
       for (const t of targets) strike(g, p, a[t])
       break
     case ROLE.masqueCornu:
-    case ROLE.princeDesOublies:
+    case ROLE.vengeur:
     case ROLE.fauxDefunt:
     case ROLE.medaillonMaudit:
     case ROLE.possesseur:
-    case ROLE.caliceDuMensonge:
-    case ROLE.linceulVivant:
+    case ROLE.imposteur:
+    case ROLE.linceul:
       strike(g, p, y)
       break
-    case ROLE.voleurDeCorps:
+    case ROLE.usurpateur:
       if (demon(y)) {
         const team = good(p)
         transform(g, p, y.role, good(y))
-        transform(g, y, ROLE.voleurDeCorps, team)
+        transform(g, y, ROLE.usurpateur, team)
         y.extra.permanent = true
         e.queue = e.queue.filter(t => t !== j)
         e.queue.unshift(i)
       }
       break
-    case ROLE.voleurDeDons:
+    case ROLE.voleur:
       p.extra.ability = id
       p.extra.used = false
       p.extra.fresh = g.turn
       note(g, p, 'Pouvoir acquis · ' + roles[id])
       if (id !== ROLE.fauxRevenant) e.queue.unshift(i)
       break
-    case ROLE.souffleurDeMensonges:
+    case ROLE.souffleur:
       y.extra.insane = id
       note(g, y, 'Demain, fais croire que tu es ' + roles[id] + '. Sinon, tu risques l’exécution.')
       break
-    case ROLE.jeteurDeSorts:
+    case ROLE.envouteur:
       e.curse = j
       break
-    case ROLE.faconneurDeVisages:
+    case ROLE.faconneur:
       if (!a.some(q => q.role === id)) {
         transform(g, y, id)
         if (demon(y)) {
           const old = a.find(q => q !== y && lives(q) && demon(q))
           if (old) dieFull(g, old, false, true)
         }
-        wake(g, y, wakes.indexOf(ROLE.faconneurDeVisages))
+        wake(g, y, wakes.indexOf(ROLE.faconneur))
       }
       break
   }
@@ -443,7 +434,7 @@ export function playFullNight(g: Game) {
     }
     if (!p.bot) return
     const candidates =
-      g.demo && g.practice >= 0 && g.turn === 1 && shownPower(p) === ROLE.voleurDeCorps ? pr.people.filter(j => a[j].bot) : pr.people
+      g.demo && g.practice >= 0 && g.turn === 1 && shownPower(p) === ROLE.usurpateur ? pr.people.filter(j => a[j].bot) : pr.people
     const skip = pr.optional && rand(3) === 0
     if (!mixed(g) || pr.id === 'barber') actNight(g, p, pr, shuffle(candidates).slice(0, pr.count), pick(pr.options) || '', skip)
     else if (pr.options.length) {
@@ -460,7 +451,7 @@ function fullClues(g: Game) {
     live = alive(g),
     pool = available(g.mask),
     first = g.turn === 1,
-    vort = a.some(p => works(g, p, ROLE.caliceDuMensonge))
+    vort = a.some(p => works(g, p, ROLE.imposteur))
   const boss = a.find(p => demon(p) && lives(p))
   for (const p of a) {
     const r = shownPower(p),
@@ -491,7 +482,7 @@ function fullClues(g: Game) {
         say(shuffle([q.name, t.name]).join(' ou ') + ' : l’un des deux est ' + roles[id] + '.')
       }
     }
-    if (start && r === ROLE.relieurDesAmes)
+    if (start && r === ROLE.relieur)
       say('Paires maléfiques · ' + num(a.filter((q, j) => !good(q) && !good(a[(j + 1) % a.length])).length, a.length))
     if (r === ROLE.radiesthesiste) {
       const h = live.indexOf(p)
@@ -514,15 +505,15 @@ function fullClues(g: Game) {
             )
             .join(' / ')
       )
-    if (r === ROLE.penduleVivant && start && boss && !a.some(minion)) say('Aucun Adepte en jeu.')
-    else if (r === ROLE.penduleVivant && start && boss) {
+    if (r === ROLE.pendule && start && boss && !a.some(minion)) say('Aucun Adepte en jeu.')
+    else if (r === ROLE.pendule && start && boss) {
       const d = a.indexOf(boss)
       say(
         'Distance Démon / Adepte · ' +
           num(Math.min(...a.map((q, t) => (minion(q) ? Math.min(Math.abs(t - d), a.length - Math.abs(t - d)) : a.length))), a.length)
       )
     }
-    if (r === ROLE.lecteurDeReflets && y)
+    if (r === ROLE.lecteur && y)
       say(
         y.name +
           ' · ' +
@@ -530,16 +521,15 @@ function fullClues(g: Game) {
             [true, false].map(b => roles[ok && isGood(y.role) === b ? y.role : pick(pool.filter(l => isGood(l) === b && l !== y.role))])
           ).join(' ou ')
       )
-    if (!first && r === ROLE.compteurDeTombes)
-      say('Morts du Mal · ' + num(a.filter(q => !q.alive && !good(q)).length, a.length - live.length))
-    if (!first && r === ROLE.jetonTemoin) say('Un Adepte a nommé ? ' + yes(g.minionNom))
-    if (!first && r === ROLE.batonDesSuffrages) say('Un Démon a voté ? ' + yes(g.demonVote))
+    if (!first && r === ROLE.croqueMort) say('Morts du Mal · ' + num(a.filter(q => !q.alive && !good(q)).length, a.length - live.length))
+    if (!first && r === ROLE.greffier) say('Un Adepte a nommé ? ' + yes(g.minionNom))
+    if (!first && r === ROLE.scrutateur) say('Un Démon a voté ? ' + yes(g.demonVote))
     if (r === ROLE.frereDeSang && p.extra.child === undefined) {
       const child = pick(others.filter(good)) || pick(others)
       p.extra.child = a.indexOf(child)
       say('Petit-enfant · ' + child.name + ' · ' + roles[ok ? child.role : pick(pool.filter(l => l !== child.role && isGood(l)))])
     }
-    if (r === ROLE.princeDesOublies && start)
+    if (r === ROLE.vengeur && start)
       say(
         'Profanes · ' +
           (a
@@ -547,7 +537,7 @@ function fullClues(g: Game) {
             .map(q => roles[q.role])
             .join(', ') || 'aucun')
       )
-    if (r === ROLE.devineurDeNoms && p.extra.guesses !== undefined) {
+    if (r === ROLE.devineur && p.extra.guesses !== undefined) {
       say('Prédictions exactes · ' + num(p.extra.guesses, 5))
       delete p.extra.guesses
     }
@@ -568,7 +558,7 @@ function fullClues(g: Game) {
       note(g, p, 'Pouvoirs perturbés · ' + (ok ? n : n + 1))
       e.woke.push(a.indexOf(p))
     }
-    if (r === ROLE.guetteurDesTranses && p.targets.length === 2) {
+    if (r === ROLE.guetteur && p.targets.length === 2) {
       const n = p.targets.filter(t => e.woke.includes(t)).length
       note(g, p, 'Réveils · ' + (ok ? n : (n + 1) % 3))
     }

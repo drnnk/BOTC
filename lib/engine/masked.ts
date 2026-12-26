@@ -21,10 +21,8 @@ export const together = (g: Game) =>
 
 // Une question en plus pour tous dès qu'un rôle de la table peut avoir à nommer un personnage.
 export const naming = (g: Game) =>
-  available(g.mask).some(id =>
-    [ROLE.parieurDesLimbes, ROLE.scelleurDeNoms, ROLE.voleurDeDons, ROLE.souffleurDeMensonges, ROLE.faconneurDeVisages].includes(id)
-  )
+  available(g.mask).some(id => [ROLE.parieur, ROLE.scelleur, ROLE.voleur, ROLE.souffleur, ROLE.faconneur].includes(id))
 
-export const slots = (g: Game) => (available(g.mask).includes(ROLE.puitsDesTroisSoifs) ? 3 : 2)
+export const slots = (g: Game) => (available(g.mask).includes(ROLE.assoiffe) ? 3 : 2)
 
 export const settled = (g: Game) => !g.masked || g.players.every(x => aboard(g, x))

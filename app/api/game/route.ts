@@ -1,6 +1,7 @@
 import {env} from 'cloudflare:workers'
 import {build} from '../../../lib/build'
 import {game, run} from '../../../lib/game'
+import {modern} from '../../../lib/names'
 // Seule la version en ligne est donnée ici, pour que l'appli sache si elle est à jour.
 export const dynamic = 'force-dynamic'
 export function GET() {
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
       if (i) await new Promise(done => setTimeout(done, Math.random() * Math.min(40 * i, 250)))
       const row = await db.prepare('SELECT * FROM rooms WHERE code=?').bind(room).first<{body: string; rev: number}>()
       if (!row || !row.body.includes('"cursor"')) throw Error('Table introuvable.')
-      const g = JSON.parse(row.body)
+      const g = JSON.parse(modern(row.body))
       const data = run(g, key, op, value, step)
       const body = JSON.stringify(g)
       if (body !== row.body) {

@@ -42,7 +42,7 @@ role(0, () => {
   board([0, 11, 13, 19, 21])
   resolve({2: [1]})
   assert.match(msg(0), /P1/)
-  assert.match(msg(0), /Duelliste du seuil/)
+  assert.match(msg(0), /Duelliste/)
 })
 role(1, () => {
   board([1, 0, 3, 19, 21])
@@ -108,7 +108,7 @@ role(8, () => {
   resolve({4: [0]})
   assert.equal(g.phase, 'Dernier regard')
   call(0, 'select', 1)
-  assert.match(msg(0), /Relieur des âmes/)
+  assert.match(msg(0), /Relieur/)
 })
 role(9, () => {
   board([9, 0, 3, 17, 21])
@@ -223,7 +223,7 @@ role(17, () => {
 role(18, () => {
   board([18, 9, 13, 3, 21])
   resolve({2: [3]})
-  assert.match(msg(0), /P3 : Relieur des âmes .maître./)
+  assert.match(msg(0), /P3 : Relieur .maître./)
 })
 role(19, () => {
   g = game(true)
@@ -415,7 +415,7 @@ test('Choix des éditions, répartition, rôles absents privés', () => {
     }
   }
 })
-test('Miraculé, Gardien du cordon et Médaillon de grâce', () => {
+test('Miraculé, Gardien et Talisman', () => {
   board([22, 23, 2, 19, 21], 2)
   g.mask = 1
   resolve({4: [0]})
@@ -435,7 +435,7 @@ test('Miraculé, Gardien du cordon et Médaillon de grâce', () => {
   pass()
   assert(!a[4].alive)
 })
-test('Pendule vivant, Lecteur de reflets, Compteur de tombes, Jeton témoin et Bâton des suffrages', () => {
+test('Pendule, Lecteur, Croque-mort, Greffier et Scrutateur', () => {
   board([25, 26, 27, 28, 29, 19, 21])
   g.mask = 2
   assert(!call(1).choices.includes(1))
@@ -684,7 +684,7 @@ function act(i, targets = [], option = '', skip = false) {
   assert(pr, roles[a[i].role] + ' ' + g.phase)
   call(i, 'action', JSON.stringify({id: pr.id, targets, option, skip}))
 }
-test('Puits des trois soifs : charge, trois victimes et protection du Duelliste du seuil', () => {
+test('Assoiffé : charge, trois victimes et protection du Duelliste', () => {
   setupMix([50, 11, 0, 1, 2, 3, 19])
   pass()
   act(0, [], '', true)
@@ -697,7 +697,7 @@ test('Puits des trois soifs : charge, trois victimes et protection du Duelliste 
   pass()
   assert(call().morning.includes('P2 et P3'))
 })
-test('Créancier des morts : poison puis mort différée', () => {
+test('Créancier : poison puis mort différée', () => {
   setupMix([48, 11, 0, 1, 2, 3, 19])
   pass()
   act(0, [1])
@@ -708,12 +708,12 @@ test('Créancier des morts : poison puis mort différée', () => {
   act(0, [2])
   assert(!a[1].alive && a[2].alive)
 })
-test('Sceau du silence : le Démon ne joue pas et apprend la cible', () => {
+test('Geôlier : le Démon ne joue pas et apprend la cible', () => {
   setupMix([21, 32, 0, 1, 19])
   pass()
   act(1, [0])
   assert.equal(g.phase, 'Réveil')
-  assert(msg(0).includes('Sceau du silence'))
+  assert(msg(0).includes('Geôlier'))
   pass()
   pass()
   pass()
@@ -737,7 +737,7 @@ test('Faux défunt : survit à la première exécution puis meurt à la seconde'
   pass()
   assert.equal(g.phase, 'Épilogue')
 })
-test('Calice du mensonge et Dernier recours : victoires différées', () => {
+test('Imposteur et Dernier recours : victoires différées', () => {
   setupMix([70, 0, 1, 2, 19])
   pass()
   assert.equal(g.phase, 'Épilogue')
@@ -769,7 +769,7 @@ test('Venin absolu traverse une protection, Rappelé ressuscite', () => {
   act(2, [3])
   assert(a[3].alive)
 })
-test('Jeteur de sorts et nomination', () => {
+test('Envoûteur et nomination', () => {
   setupMix([21, 65, 11, 0, 1])
   pass()
   act(1, [3])
@@ -788,7 +788,7 @@ test('Charmeur prend le rôle et le camp du Démon', () => {
   assert(!call(1).me.good && call(0).me.good && a[0].extra.permanent)
   act(1, [2])
 })
-test('Façonneur de visages : rôle absent seulement, camp conservé', () => {
+test('Façonneur : rôle absent seulement, camp conservé', () => {
   setupMix([21, 66, 2, 0, 19])
   pass()
   act(1, [2], roles[44])
@@ -822,7 +822,7 @@ test('Réceptacle : seule la première cible change son camp', () => {
   act(0, [1])
   assert(!call(1).me.good && a[1].alive)
 })
-test('Parieur des limbes et Guetteur des transes : réveils, mort et deux choix distincts', () => {
+test('Parieur et Guetteur : réveils, mort et deux choix distincts', () => {
   setupMix([21, 34, 33, 11, 19])
   pass()
   act(1, [0], roles[11])
@@ -832,7 +832,7 @@ test('Parieur des limbes et Guetteur des transes : réveils, mort et deux choix 
   act(2, [0, 3])
   assert(msg(2).includes('Réveils · 1'))
 })
-test('Avocat et Coupe du deuil à l’exécution', () => {
+test('Avocat et Endeuillé à l’exécution', () => {
   setupMix([21, 44, 38, 11, 19])
   pass()
   act(1, [0])
@@ -850,7 +850,7 @@ test('Avocat et Coupe du deuil à l’exécution', () => {
   pass()
   assert.equal(a[0].extra.drunk, g.turn)
 })
-test('Permutateur et Dévoreur de liens : deux attaques puis échange', () => {
+test('Permutateur et Dévoreur : deux attaques puis échange', () => {
   setupMix([51, 61, 3, 11, 19, 0, 1])
   pass()
   act(0, [1, 2])
@@ -1052,9 +1052,7 @@ test('Fiche des Passagers et jetons de vie publics', () => {
   const people = [0, 1, 2, 3, 4].map(i => ({name: 'P' + i, alive: i > 1, ghost: i !== 0, role: 'secret'}))
   const html = renderToStaticMarkup(React.createElement(TownSquare, {people, name: 'P0'}))
   assert(!html.includes('secret'))
-  assert(
-    html.includes('P0 · Fantôme, plus de vote') && html.includes('P1 · Fantôme, un vote') && html.includes('P2 · En vie')
-  )
+  assert(html.includes('P0 · Fantôme, plus de vote') && html.includes('P1 · Fantôme, un vote') && html.includes('P2 · En vie'))
 })
 test('Chaque carte présente son propre texte sans lien externe', () => {
   const React = (global.React = require('react')),
@@ -1090,7 +1088,7 @@ test('Guide de première partie : parcours, confidentialité et modes de vote', 
   assert(lesson('', s)[0].includes('Voir le résultat'))
   assert(renderToStaticMarkup(React.createElement(PrivateGuide, {state: s})).includes('Comment jouer ma carte'))
   const {Power} = require('../app/parts/RoleGuide.tsx')
-  assert(renderToStaticMarkup(React.createElement(Power, {i: s.me.role, privateCard: true})).includes('Distillateur de brume'))
+  assert(renderToStaticMarkup(React.createElement(Power, {i: s.me.role, privateCard: true})).includes('Distillateur'))
 })
 test('Les 72 exemples sont fictifs, accessibles dans les fiches et les cartes', () => {
   const React = (global.React = require('react')),
@@ -1431,7 +1429,7 @@ function finish() {
     act(i, pr.people.slice(0, pr.count), pr.options[0] || '', pr.optional)
   }
 }
-test('QA · Voleur de dons prend Porte-Étoile en nuit 2 : reçoit l’indice', () => {
+test('QA · Voleur prend Porte-Étoile en nuit 2 : reçoit l’indice', () => {
   setupMix([55, 3, 11, 4, 19, 20, 21])
   toNight()
   act(0, [], roles[0])
@@ -1449,7 +1447,7 @@ test('QA · Double hostile : Démon mort, 2 vivants → le Mal gagne', () => {
   assert.equal(g.phase, 'Épilogue')
   assert.match(g.news.at(-1), /Mal/)
 })
-test('QA · Possesseur saute + Régent de la roue : un seul Démon', () => {
+test('QA · Possesseur saute + Héritier : un seul Démon', () => {
   setupMix([13, 3, 11, 4, 20, 69, 0])
   toNight()
   while (!call(5).actions.length) {
@@ -1479,7 +1477,7 @@ test('QA · Façonneur crée une Sélénite : elle joue cette nuit', () => {
   }
   assert(woke)
 })
-test('QA · Puits des trois soifs empoisonné pendant la triple attaque : charge consommée', () => {
+test('QA · Assoiffé empoisonné pendant la triple attaque : charge consommée', () => {
   setupMix([50, 3, 0, 1, 2, 17, 4])
   a[0].extra.charged = true
   toNight()
@@ -1487,7 +1485,7 @@ test('QA · Puits des trois soifs empoisonné pendant la triple attaque : charge
   act(0, [1, 2, 3])
   assert(!a[0].extra.charged)
 })
-test('QA · Miroir brisé tué sous Calice du mensonge : indice faux', () => {
+test('QA · Miroir brisé tué sous Imposteur : indice faux', () => {
   setupMix([59, 3, 0, 1, 2, 17, 70])
   g.block = 4
   g.high = 5
@@ -1534,13 +1532,13 @@ test('QA · Faux défunt : prévenu qu’il joue encore', () => {
   assert(a[0].extra.hidden)
   assert.match(msg(0), /toujours en jeu/)
 })
-test('QA · Sceau du silence, Traceur, Venin…: nuit complète sans blocage', () => {
+test('QA · Geôlier, Traceur, Venin…: nuit complète sans blocage', () => {
   setupMix([32, 35, 39, 46, 45, 71, 30, 33, 34])
   toNight()
   finish()
   assert.equal(g.phase === 'Nuit', false)
 })
-test('QA · Prince des oubliés : victime après un Profane mort de jour', () => {
+test('QA · Vengeur : victime après un Profane mort de jour', () => {
   setupMix([45, 13, 0, 1, 2, 4, 21])
   g.block = 1
   g.high = 5
@@ -1564,14 +1562,14 @@ test('QA · Rappelé : Médium mort revient, une seule fois', () => {
   act(0, [1])
   assert(a[1].alive && a[0].extra.used)
 })
-test('QA · Traceur de cercle : les deux abrités ne meurent pas', () => {
+test('QA · Traceur : les deux abrités ne meurent pas', () => {
   setupMix([35, 3, 0, 1, 2, 20, 21])
   toNight()
   act(0, [1, 2])
   act(6, [1])
   assert(a[1].alive)
 })
-test('QA · Notaire des âmes : exécution sans mort', () => {
+test('QA · Notaire : exécution sans mort', () => {
   setupMix([44, 3, 0, 1, 2, 4, 21])
   toNight()
   act(0, [1])
@@ -1587,7 +1585,7 @@ test('QA · Notaire des âmes : exécution sans mort', () => {
   assert(a[1].alive)
   assert.match(g.news.join(' '), /sans effet/)
 })
-test('QA · Miroir des alliances et Voleur de dons : une seule fois', () => {
+test('QA · Balance et Voleur : une seule fois', () => {
   setupMix([56, 3, 0, 1, 2, 17, 21])
   toNight()
   act(5, [2])
@@ -1596,20 +1594,20 @@ test('QA · Miroir des alliances et Voleur de dons : une seule fois', () => {
   assert.match(msg(0), /Même camp · Oui/)
   assert(a[0].extra.used)
 })
-test('QA · Cercle : Gardien du cordon protège ses deux voisins du Bien', () => {
+test('QA · Cercle : Gardien protège ses deux voisins du Bien', () => {
   setupMix([23, 3, 20, 19, 21, 0, 4])
   toNight()
   act(4, [1])
   assert(a[1].alive)
 })
-test('QA · Chagrin sans fin : une personne ivre pour toujours', () => {
+test('QA · Chagrin : une personne ivre pour toujours', () => {
   setupMix([63, 3, 0, 1, 2, 17, 21])
   g.block = 0
   g.high = 5
   pass()
   assert.equal(a.filter(p => p.extra.permanent).length, 1)
 })
-test('QA · Scelleur de noms : trois nuits et trois jours', () => {
+test('QA · Scelleur : trois nuits et trois jours', () => {
   setupMix([36, 3, 0, 1, 2, 20, 21])
   toNight()
   act(0, [], roles[21])
@@ -1617,7 +1615,7 @@ test('QA · Scelleur de noms : trois nuits et trois jours', () => {
   assert(a[1].alive)
   assert.equal(a[6].extra.drunk, g.turn + 2)
 })
-test('QA · Créancier des morts qui se vise lui-même : il en meurt, la partie avance', () => {
+test('QA · Créancier qui se vise lui-même : il en meurt, la partie avance', () => {
   setupMix([48, 3, 0, 1, 2, 17, 4])
   toNight()
   act(5, [1])
@@ -1630,7 +1628,7 @@ test('QA · Créancier des morts qui se vise lui-même : il en meurt, la partie 
   assert(!a[0].alive)
   assert.equal(g.phase, 'Épilogue')
 })
-test('QA · Dévoreur de liens ne ramène jamais un ancien Démon', () => {
+test('QA · Dévoreur ne ramène jamais un ancien Démon', () => {
   for (let k = 0; k < 60; k++) {
     setupMix([51, 3, 0, 1, 2, 17, 69, 4, 5])
     a[6].alive = false

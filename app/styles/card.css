@@ -903,10 +903,3 @@ button.link.roleLink.big {
 .families li {
   margin-bottom: 8px;
 }
-
-.roleName small {
-  display: block;
-  margin: 0;
-  font: 500 16px/24px var(--display);
-  color: #d9c6ee;
-}

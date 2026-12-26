@@ -10,13 +10,13 @@ import {Targets} from './Targets'
 import {Gazette} from '../parts/Gazette'
 import {PrivateGuide} from '../parts/Guide'
 import {Skull} from '../parts/Icon'
-import {Coin, Power, RoleName} from '../parts/RoleGuide'
+import {Coin, Power} from '../parts/RoleGuide'
 import {MusicToggle} from '../parts/Sound'
 import {cardName} from '../parts/Tarot'
 import {useSession} from '../session'
 import {useRef} from 'react'
 import {isDay} from '../../lib/engine/settings'
-import {category, impact, levelName, levels} from '../../lib/script'
+import {category, impact, levelName, levels, roles} from '../../lib/script'
 
 // La carte secrète de ce joueur, et la fenêtre où il fait ses choix.
 // scene : change à chaque nouvel écran de jeu, la carte se range alors d'elle-même. fresh : c'est le tout premier, l'ascenseur montre le geste.
@@ -57,7 +57,7 @@ export function PrivateCard({scene, fresh}: {scene: string; fresh: boolean}) {
         <span className="arcTitle" data-camp={p.good ? 'bien' : 'mal'}>
           {cardName(p.role)}
         </span>
-        <RoleName i={p.role} />
+        <h3>{roles[p.role]}</h3>
         <b>
           Catégorie {category(p.role)} · camp du {p.good ? 'Bien' : 'Mal'}
         </b>
@@ -75,7 +75,7 @@ export function PrivateCard({scene, fresh}: {scene: string; fresh: boolean}) {
           <Gazette pages={p.pages} busy={pending} right={() => send('page', p.scene)} done={p.paged} more={false} />
         )}
         <PrivateGuide state={s} />
-        {p.role === 10 && <p>Le jour, ouvre le menu ☰ → Tir du Briseur de sceaux et confirme ta cible.</p>}
+        {p.role === 10 && <p>Le jour, ouvre le menu ☰ → Tir du Briseur et confirme ta cible.</p>}
         {night && p.targets.length > 0 && <p>Choix · {p.targets.join(', ')}</p>}
         <div className="cardLevels">
           <span>Joueur : {levelName(p.role)}</span>

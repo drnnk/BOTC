@@ -72,9 +72,9 @@ export function finishDay(g: Game, v?: Player) {
     const saved = v.alive && survives(g, v, true)
     if (saved) g.news.push('On exécute ' + v.name + ', sans effet.')
     else g.news.push('On exécute ' + v.name + (v.alive ? '.' : ', déjà parmi les morts.'))
-    if (works(g, v, ROLE.maitreDesDeuxClefs)) {
+    if (works(g, v, ROLE.martyr)) {
       kill(g, v)
-      win(g, true, 'Le Maître des deux clefs est mort par exécution.')
+      win(g, true, 'Le Martyr est mort par exécution.')
       return
     }
     if (v.alive && !saved) {
@@ -84,8 +84,8 @@ export function finishDay(g: Game, v?: Player) {
     if (check(g)) return
   } else {
     g.news.push('Aucune exécution.')
-    if (alive(g).length === 3 && alive(g).some(x => works(g, x, ROLE.regentDuCercle))) {
-      win(g, false, 'Le Régent du cercle sauve le cercle.')
+    if (alive(g).length === 3 && alive(g).some(x => works(g, x, ROLE.regent))) {
+      win(g, false, 'Le Régent sauve le cercle.')
       return
     }
   }
@@ -108,28 +108,28 @@ export function endFullDay(g: Game, v?: Player) {
       return
     }
     if (lives(v) && !saved) {
-      const saint = works(g, v, ROLE.maitreDesDeuxClefs),
+      const saint = works(g, v, ROLE.martyr),
         was = v.alive
       kill(g, v)
       if (was) g.executed = a.indexOf(v)
       if (saint) {
-        win(g, true, 'Le Maître des deux clefs meurt par exécution.')
+        win(g, true, 'Le Martyr meurt par exécution.')
         return
       }
       if (minion(v)) {
-        const bard = a.find(p => works(g, p, ROLE.coupeDuDeuil))
+        const bard = a.find(p => works(g, p, ROLE.endeuille))
         if (bard) for (const p of a) if (p !== bard) p.extra.drunk = g.turn + 1
       }
       if (demon(v) && !a.some(p => lives(p) && demon(p)) && a.some(p => works(g, p, ROLE.dernierRecours))) e.final = g.turn + 1
     }
   } else {
     g.news.push('Aucune exécution.')
-    if (alive(g).length === 3 && a.some(p => works(g, p, ROLE.regentDuCercle))) {
-      win(g, false, 'Le Régent du cercle sauve le cercle.')
+    if (alive(g).length === 3 && a.some(p => works(g, p, ROLE.regent))) {
+      win(g, false, 'Le Régent sauve le cercle.')
       return
     }
-    if (a.some(p => works(g, p, ROLE.caliceDuMensonge))) {
-      win(g, true, 'Aucune exécution sous le Calice du mensonge.')
+    if (a.some(p => works(g, p, ROLE.imposteur))) {
+      win(g, true, 'Aucune exécution : l’Imposteur l’emporte.')
       return
     }
   }
@@ -170,7 +170,7 @@ export function nominate(g: Game, x: Player, y: Player) {
     g.ext &&
     g.ext.curse === g.players.indexOf(x) &&
     alive(g).length > 3 &&
-    alive(g).some(z => works(g, z, ROLE.jeteurDeSorts)) &&
+    alive(g).some(z => works(g, z, ROLE.envouteur)) &&
     !survives(g, x)
   ) {
     kill(g, x)
@@ -207,11 +207,11 @@ export function vote(g: Game) {
   if (mixed(g)) ballots(g)
 }
 
-// Le tir du Briseur de sceaux, devant tout le monde. Tout le monde peut faire semblant.
+// Le tir du Briseur, devant tout le monde. Tout le monde peut faire semblant.
 export function shoot(g: Game, x: Player, y: Player) {
-  const hit = works(g, x, ROLE.briseurDeSceaux) && y.alive && (demon(y) || (works(g, y, ROLE.residentDeLaTour) && rand(4) === 0))
+  const hit = works(g, x, ROLE.briseur) && y.alive && (demon(y) || (works(g, y, ROLE.resident) && rand(4) === 0))
   x.shot = true
-  g.news.push(x.name + ' annonce un tir de Briseur de sceaux sur ' + y.name + '. ' + (hit ? y.name + ' meurt.' : 'Aucun effet.'))
+  g.news.push(x.name + ' annonce un tir de Briseur sur ' + y.name + '. ' + (hit ? y.name + ' meurt.' : 'Aucun effet.'))
   if (hit) {
     kill(g, y)
     check(g)

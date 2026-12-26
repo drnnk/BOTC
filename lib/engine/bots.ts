@@ -154,14 +154,13 @@ export function aim(g: Game, p: Player, people: number[], count: number) {
     let w = rand(100) / 100
     // Mieux vaut un allié qu'un mort : quand il ne reste que le Mal, il faut bien finir la partie.
     if (!a[j].alive && !corpses) w -= 5
-    if (r === ROLE.notaireDesAmes) return w + (ally(g, p, j) ? 2 : a[j] === p ? 0.3 : 0)
+    if (r === ROLE.notaire) return w + (ally(g, p, j) ? 2 : a[j] === p ? 0.3 : 0)
     if (a[j] === p) w -= 6
     if (ally(g, p, j)) w -= 4
     // Toujours en vie après une attaque : on change de victime.
     if (category(r) === 'Démon') w -= Math.min(3, 1.2 * p.notes.filter(n => /· (Cible :|Choix ·) /.test(n) && n.includes(a[j].name)).length)
     if (bad) return w + (a[j].mind?.open && ![9, 11, 12].includes(a[j].mind!.role) ? 0.3 : 0)
-    if (([ROLE.veilleurALaLanterne, ROLE.traceurDeCercle, ROLE.porteClef, ROLE.buveurDeBrume] as number[]).includes(r))
-      return w - s[j] * 0.4
+    if (([ROLE.veilleur, ROLE.traceur, ROLE.porteClef, ROLE.buveur] as number[]).includes(r)) return w - s[j] * 0.4
     // Pour chercher : plutôt les plus louches, et plutôt quelqu'un de nouveau.
     return w + s[j] * 0.4 - (p.notes.some(n => n.includes(a[j].name)) ? 0.8 : 0)
   }
@@ -177,7 +176,7 @@ export function guess(g: Game, p: Player, people: number[], options: string[]): 
   const a = g.players,
     r = shownPower(p),
     can = (id: number) => options.includes(roles[id])
-  if (r === ROLE.parieurDesLimbes) {
+  if (r === ROLE.parieur) {
     // Un bot qui a annoncé son rôle, sinon lui-même : se tromper coûte la vie.
     const known = shuffle(people).find(j => a[j] !== p && a[j].alive && a[j].mind?.open && can(a[j].mind!.role)),
       me = a.indexOf(p)
@@ -185,7 +184,7 @@ export function guess(g: Game, p: Player, people: number[], options: string[]): 
     if (people.includes(me) && can(p.shown)) return {targets: [me], option: roles[p.shown]}
   }
   const pool = options.filter(o =>
-    r === ROLE.scelleurDeNoms ? !isGood(roles.indexOf(o)) : r === ROLE.faconneurDeVisages ? isGood(roles.indexOf(o)) : true
+    r === ROLE.scelleur ? !isGood(roles.indexOf(o)) : r === ROLE.faconneur ? isGood(roles.indexOf(o)) : true
   )
   return {targets: aim(g, p, people, people.length ? 1 : 0), option: pick(pool.length ? pool : options) || ''}
 }
@@ -197,7 +196,7 @@ const bluffs = (p: Player) => foe(p) || p.shown === ROLE.secretVivant || p.extra
 function told(p: Player) {
   const out: string[] = []
   p.notes.forEach((n, k) => {
-    if (!n.startsWith('Nuit ') || /^(Tu |Le cercle|Nouveau rôle|Cibles du|Registre|Demain|Sceau du silence)/.test(text(n))) return
+    if (!n.startsWith('Nuit ') || /^(Tu |Le cercle|Nouveau rôle|Cibles du|Registre|Demain|Geôlier)/.test(text(n))) return
     // Aux niveaux supérieurs, le choix et la réponse arrivent séparément.
     const m = text(n).match(/^Démon parmi tes cibles \? (Oui|Non)/),
       night = n.slice(0, n.indexOf(' · ')),
@@ -215,18 +214,11 @@ function forge(g: Game, p: Player) {
   // Passé au Mal en cours de route : il s'en tient à ce qu'il a déjà raconté.
   if (!m.lies.length && m.open) m.lies = [...m.clues]
   if (m.role < 0) {
-    const quiet = [ROLE.diademeScelle, ROLE.duellisteDuSeuil, ROLE.regentDuCercle] as number[],
-      busy = [
-        ROLE.porteEtoile,
-        ROLE.archivisteDesSonges,
-        ROLE.relieurDesAmes,
-        ROLE.radiesthesiste,
-        ROLE.selenite,
-        ROLE.veilleurALaLanterne
-      ] as number[],
+    const quiet = [ROLE.diademeScelle, ROLE.duelliste, ROLE.regent] as number[],
+      busy = [ROLE.porteEtoile, ROLE.archiviste, ROLE.relieur, ROLE.radiesthesiste, ROLE.selenite, ROLE.veilleur] as number[],
       free = (id: number) => !a.some(q => q.role === id || q.shown === id || q.mind?.role === id)
     // Le Secret vivant ment sur son rôle, mais n'invente pas d'indice : il joue pour le Bien.
-    m.role = pick((foe(p) ? [...busy, ...quiet] : quiet).filter(free)) ?? ROLE.duellisteDuSeuil
+    m.role = pick((foe(p) ? [...busy, ...quiet] : quiet).filter(free)) ?? ROLE.duelliste
   }
   if (!p.alive || !foe(p)) return
   const others = shuffle(ids(a.length).filter(j => a[j] !== p && a[j].alive)),
@@ -238,12 +230,12 @@ function forge(g: Game, p: Player) {
   if (names.length < 2) return
   if (m.role === ROLE.porteEtoile && first)
     lie(1, names.join(' ou ') + ' : l’un des deux est ' + roles[pick(ids(13).filter(id => id !== m.role))] + '.')
-  if (m.role === ROLE.archivisteDesSonges && first)
+  if (m.role === ROLE.archiviste && first)
     lie(1, distribution(a.length)[1] ? names.join(' ou ') + ' : l’un des deux est ' + roles[13 + rand(4)] + '.' : 'Aucun Profane en jeu.')
-  if (m.role === ROLE.relieurDesAmes && first) lie(1, 'Paires maléfiques voisines : ' + rand(2))
+  if (m.role === ROLE.relieur && first) lie(1, 'Paires maléfiques voisines : ' + rand(2))
   if (m.role === ROLE.radiesthesiste) lie(g.turn, 'Voisins vivants maléfiques : ' + rand(2))
   if (m.role === ROLE.selenite) lie(g.turn, names.join(' et ') + ' · Démon ? ' + (friend === undefined && !rand(3) ? 'Oui' : 'Non'))
-  if (m.role === ROLE.veilleurALaLanterne && g.turn > 1) lie(g.turn, 'Cible : ' + names[0])
+  if (m.role === ROLE.veilleur && g.turn > 1) lie(g.turn, 'Cible : ' + names[0])
 }
 
 function speak(g: Game, p: Player) {
@@ -260,8 +252,8 @@ function speak(g: Game, p: Player) {
   const s = doubts(g, p),
     j = top(s, k => a[k].alive)
   m.eye = j >= 0 && s[j] > 0.85 ? j : -1
-  // Le Briseur de sceaux tire quand il est assez sûr de lui, ou quand il ne reste plus beaucoup de jours.
-  if (p.alive && !p.shot && p.shown === ROLE.briseurDeSceaux && !g.ext?.delayed && j >= 0 && (s[j] > 1.4 || left <= 4)) shoot(g, p, a[j])
+  // Le Briseur tire quand il est assez sûr de lui, ou quand il ne reste plus beaucoup de jours.
+  if (p.alive && !p.shot && p.shown === ROLE.briseur && !g.ext?.delayed && j >= 0 && (s[j] > 1.4 || left <= 4)) shoot(g, p, a[j])
 }
 
 function tell(g: Game, p: Player) {
@@ -292,9 +284,9 @@ function dayPower(g: Game, p: Player) {
     if (actions(g, p).some(q => q.id === id)) act(g, p, JSON.stringify({id, targets, option}))
   }
   if (r === ROLE.doubleVerre) go('savant', [])
-  if (r === ROLE.puitsDesReponses && g.turn > 1) go('artist', [j], 'est le Démon')
-  if (r === ROLE.porteParoleDesMorts) go('gossip', [j], 'est du Mal')
-  if (r === ROLE.devineurDeNoms)
+  if (r === ROLE.puits && g.turn > 1) go('artist', [j], 'est le Démon')
+  if (r === ROLE.porteParole) go('gossip', [j], 'est du Mal')
+  if (r === ROLE.devineur)
     for (const q of a.filter(z => z !== p && z.bot && z.mind?.open).slice(0, 3)) go('guess', [a.indexOf(q)], roles[q.mind!.role])
 }
 

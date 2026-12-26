@@ -8,11 +8,10 @@ export function need(g: Game, p: Player) {
   if (g.ext) return 0
   if (g.phase === 'Dernier regard') return g.players[g.dead] === p ? 1 : 0
   if (g.phase !== 'Nuit' || !p.alive) return 0
-  const late = p.shown === ROLE.selenite ? 2 : p.shown === ROLE.porteClef || p.shown === ROLE.lecteurDeReflets ? 1 : 0
-  if (g.turn === 1 || g.late) return late || (g.turn === 1 && p.shown === ROLE.distillateurDeBrume ? 1 : 0)
+  const late = p.shown === ROLE.selenite ? 2 : p.shown === ROLE.porteClef || p.shown === ROLE.lecteur ? 1 : 0
+  if (g.turn === 1 || g.late) return late || (g.turn === 1 && p.shown === ROLE.distillateur ? 1 : 0)
   // Nuit masquée : ceux qui agissent en fin de nuit choisissent dès le début, avec tout le monde. Le Dernier Témoin choisit au cas où il meurt.
-  return [ROLE.veilleurALaLanterne, ROLE.distillateurDeBrume, ROLE.masqueCornu].includes(p.shown) ||
-    (g.masked && p.shown === ROLE.dernierTemoin)
+  return [ROLE.veilleur, ROLE.distillateur, ROLE.masqueCornu].includes(p.shown) || (g.masked && p.shown === ROLE.dernierTemoin)
     ? 1
     : g.masked
       ? late
@@ -22,29 +21,27 @@ export function need(g: Game, p: Player) {
 export function choices(g: Game, p: Player) {
   if (need(g, p) <= p.targets.length) return []
   return ids(g.players.length).filter(
-    i =>
-      !p.targets.includes(i) && (![ROLE.veilleurALaLanterne, ROLE.porteClef, ROLE.lecteurDeReflets].includes(p.shown) || g.players[i] !== p)
+    i => !p.targets.includes(i) && (![ROLE.veilleur, ROLE.porteClef, ROLE.lecteur].includes(p.shown) || g.players[i] !== p)
   )
 }
 
 export function resolveNight(g: Game) {
   const a = g.players
-  const poison = a.find(x => x.role === ROLE.distillateurDeBrume && x.alive)
+  const poison = a.find(x => x.role === ROLE.distillateur && x.alive)
   if (poison) {
     g.poison = poison.targets[0]
     note(g, poison, 'Cible : ' + a[g.poison].name)
   }
   for (const q of a)
-    if (q.alive && [ROLE.veilleurALaLanterne, ROLE.masqueCornu].includes(q.shown) && g.turn > 1)
-      note(g, q, 'Cible : ' + a[q.targets[0]].name)
-  const monk = a.find(x => works(g, x, ROLE.veilleurALaLanterne))
+    if (q.alive && [ROLE.veilleur, ROLE.masqueCornu].includes(q.shown) && g.turn > 1) note(g, q, 'Cible : ' + a[q.targets[0]].name)
+  const monk = a.find(x => works(g, x, ROLE.veilleur))
   if (monk && g.turn > 1) g.guard = monk.targets[0]
   const imp = a.find(x => works(g, x, ROLE.masqueCornu))
   if (imp && g.turn > 1) {
     let v = a[imp.targets[0]]
-    const immune = (x: Player) => a[g.guard] === x || works(g, x, ROLE.duellisteDuSeuil)
+    const immune = (x: Player) => a[g.guard] === x || works(g, x, ROLE.duelliste)
     if (v.alive && !immune(v)) {
-      if (works(g, v, ROLE.regentDuCercle) && rand(3) !== 0) v = pick(a.filter(x => x !== v && x !== imp)) || v
+      if (works(g, v, ROLE.regent) && rand(3) !== 0) v = pick(a.filter(x => x !== v && x !== imp)) || v
       if (v.alive && !immune(v) && !survives(g, v)) {
         g.dead = a.indexOf(v)
         kill(g, v, v === imp)
@@ -78,24 +75,24 @@ export function lateNight(g: Game) {
 export function clues(g: Game) {
   const a = g.players,
     live = alive(g)
-  const masked = (x: Player) => healthy(g, x) && [ROLE.residentDeLaTour, ROLE.prestidigitateur].includes(x.role) && rand(4) === 0
+  const masked = (x: Player) => healthy(g, x) && [ROLE.resident, ROLE.prestidigitateur].includes(x.role) && rand(4) === 0
   const evil = (x: Player) => (masked(x) ? good(x) : !good(x))
-  const perceived = (x: Player) => (masked(x) ? (x.role === ROLE.residentDeLaTour ? 17 + rand(5) : rand(17)) : x.role)
+  const perceived = (x: Player) => (masked(x) ? (x.role === ROLE.resident ? 17 + rand(5) : rand(17)) : x.role)
   const poolRoles = available(g.mask)
   const order = [
     ROLE.dernierTemoin,
     ROLE.porteEtoile,
-    ROLE.archivisteDesSonges,
-    ROLE.jugeDesOmbres,
-    ROLE.relieurDesAmes,
+    ROLE.archiviste,
+    ROLE.juge,
+    ROLE.relieur,
     ROLE.radiesthesiste,
     ROLE.selenite,
     ROLE.masqueMortuaire,
-    ROLE.penduleVivant,
-    ROLE.lecteurDeReflets,
-    ROLE.compteurDeTombes,
-    ROLE.jetonTemoin,
-    ROLE.batonDesSuffrages,
+    ROLE.pendule,
+    ROLE.lecteur,
+    ROLE.croqueMort,
+    ROLE.greffier,
+    ROLE.scrutateur,
     ROLE.porteClef,
     ROLE.prestidigitateur
   ]
@@ -113,8 +110,8 @@ export function clues(g: Game) {
     }
     if (g.turn === 1 && r < 3) {
       const pool = a.filter(y => y !== x && category(y.role) === ['Médium', 'Profane', 'Adepte'][r])
-      const disguise = a.find(y => y !== x && y.role === (r === ROLE.jugeDesOmbres ? 15 : 18) && masked(y))
-      if (r === ROLE.archivisteDesSonges && !pool.length && !disguise && ok) tell('Aucun Profane en jeu.')
+      const disguise = a.find(y => y !== x && y.role === (r === ROLE.juge ? 15 : 18) && masked(y))
+      if (r === ROLE.archiviste && !pool.length && !disguise && ok) tell('Aucun Profane en jeu.')
       else {
         const y = ok ? disguise || pick(pool) : pick(a.filter(z => z !== x))
         const z = pick(a.filter(b => b !== y && b !== x))
@@ -123,7 +120,7 @@ export function clues(g: Game) {
         tell(shuffle([y.name, z.name]).join(' ou ') + ' : l’un des deux est ' + roles[role] + '.')
       }
     }
-    if (g.turn === 1 && r === ROLE.relieurDesAmes) {
+    if (g.turn === 1 && r === ROLE.relieur) {
       const e = a.map(evil)
       tell('Paires maléfiques voisines : ' + (ok ? e.filter((v, j) => v && e[(j + 1) % e.length]).length : rand(3)))
     }
@@ -135,31 +132,29 @@ export function clues(g: Game) {
       )
     }
     if (r === ROLE.selenite) {
-      const yes = x.targets.some(
-        j => a[j].role === ROLE.masqueCornu || j === g.red || (a[j].role === ROLE.residentDeLaTour && masked(a[j]))
-      )
+      const yes = x.targets.some(j => a[j].role === ROLE.masqueCornu || j === g.red || (a[j].role === ROLE.resident && masked(a[j])))
       tell(x.targets.map(j => a[j].name).join(' et ') + ' · Démon ? ' + ((ok ? yes : rand(2)) ? 'Oui' : 'Non'))
     }
     if (r === ROLE.masqueMortuaire && g.executed >= 0)
       tell('Mort par exécution : ' + roles[ok ? perceived(a[g.executed]) : pick(poolRoles)])
-    if (r === ROLE.penduleVivant && g.turn === 1) {
+    if (r === ROLE.pendule && g.turn === 1) {
       const d = a.findIndex(p => p.role === ROLE.masqueCornu)
       const gaps = a.map((p, j) => (minion(p) ? Math.min(Math.abs(j - d), a.length - Math.abs(j - d)) : Infinity))
       tell('Distance entre le Démon et l’Adepte le plus proche · ' + (ok ? Math.min(...gaps) : 1 + rand(Math.floor(a.length / 2))))
     }
-    if (r === ROLE.lecteurDeReflets) {
+    if (r === ROLE.lecteur) {
       const y = a[x.targets[0]],
         known = ok ? perceived(y) : pick(poolRoles)
       const other = pick(poolRoles.filter(id => isGood(id) !== isGood(known)))
       tell(y.name + ' · ' + shuffle([roles[known], roles[other]]).join(' ou '))
     }
-    if (g.turn > 1 && r === ROLE.compteurDeTombes) {
+    if (g.turn > 1 && r === ROLE.croqueMort) {
       const dead = a.filter(p => !p.alive)
       tell('Morts du Mal · ' + (ok ? dead.filter(evil).length : rand(dead.length + 1)))
     }
-    if (g.turn > 1 && (r === ROLE.jetonTemoin || r === ROLE.batonDesSuffrages)) {
-      const answer = r === ROLE.jetonTemoin ? g.minionNom : g.demonVote
-      tell((r === ROLE.jetonTemoin ? 'Un Adepte a nommé quelqu’un ? ' : 'Un Démon a voté ? ') + ((ok ? answer : rand(2)) ? 'Oui' : 'Non'))
+    if (g.turn > 1 && (r === ROLE.greffier || r === ROLE.scrutateur)) {
+      const answer = r === ROLE.greffier ? g.minionNom : g.demonVote
+      tell((r === ROLE.greffier ? 'Un Adepte a nommé quelqu’un ? ' : 'Un Démon a voté ? ') + ((ok ? answer : rand(2)) ? 'Oui' : 'Non'))
     }
     if (r === ROLE.porteClef) {
       g.master = x.targets[0]
@@ -183,7 +178,7 @@ export function clues(g: Game) {
                       g.guard === j ? 'protégé' : '',
                       g.master === j ? 'maître' : '',
                       y.role === ROLE.egare ? 'croit être ' + roles[y.shown] : '',
-                      y.shot && y.shown === ROLE.briseurDeSceaux ? 'tir utilisé' : '',
+                      y.shot && y.shown === ROLE.briseur ? 'tir utilisé' : '',
                       y.virgin ? 'Diadème scellé activée' : ''
                     ]
                       .filter(Boolean)

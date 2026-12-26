@@ -32,11 +32,11 @@ export function actions(g: Game, p: Player): Prompt[] {
   if (!p.alive || g.ext!.delayed) return []
   const facts = ['est du Mal', 'est le Démon', 'est un Adepte', 'est un Profane', 'est un Médium']
   if (r === ROLE.doubleVerre && p.extra.seen !== g.turn) out.push(prompt(g, p, 'savant', 'Lire mes deux informations du jour'))
-  if (r === ROLE.puitsDesReponses && !p.extra.used) out.push(prompt(g, p, 'artist', 'Ma question secrète : ce joueur…', 1, all, facts))
-  if (available(g.mask).includes(ROLE.porteParoleDesMorts) && p.extra.acted !== g.turn)
-    out.push(prompt(g, p, 'gossip', 'Porte-Parole des morts · affirme quelque chose devant tout le monde, ou bluffe', 1, all, facts))
-  if (available(g.mask).includes(ROLE.devineurDeNoms) && g.turn === 1 && (p.extra.guessCount || 0) < 5)
-    out.push(prompt(g, p, 'guess', 'Devineur de noms · devine un rôle devant tout le monde, ou bluffe', 1, all, roleNames(g)))
+  if (r === ROLE.puits && !p.extra.used) out.push(prompt(g, p, 'artist', 'Ma question secrète : ce joueur…', 1, all, facts))
+  if (available(g.mask).includes(ROLE.porteParole) && p.extra.acted !== g.turn)
+    out.push(prompt(g, p, 'gossip', 'Porte-Parole · affirme quelque chose devant tout le monde, ou bluffe', 1, all, facts))
+  if (available(g.mask).includes(ROLE.devineur) && g.turn === 1 && (p.extra.guessCount || 0) < 5)
+    out.push(prompt(g, p, 'guess', 'Devineur · devine un rôle devant tout le monde, ou bluffe', 1, all, roleNames(g)))
   if ((r === ROLE.secretVivant || p.extra.insane !== undefined) && p.extra.notice !== g.turn)
     out.push(prompt(g, p, 'mad', r === ROLE.secretVivant ? 'J’ai fait croire que j’étais Profane' : 'Je n’ai pas joué le rôle imposé'))
   return out
@@ -63,8 +63,8 @@ export function act(g: Game, p: Player, value: string) {
     throw Error('Choix invalide.')
   if (waiting(g)) {
     const i = a.indexOf(p)
-    // Le Voleur de dons joue en premier et ne touche que lui : il peut enchaîner tout de suite avec le pouvoir emprunté.
-    if (shownPower(p) === ROLE.voleurDeDons && e.queue[0] === i && !skip) actNight(g, p, pr, [], option, false)
+    // Le Voleur joue en premier et ne touche que lui : il peut enchaîner tout de suite avec le pouvoir emprunté.
+    if (shownPower(p) === ROLE.voleur && e.queue[0] === i && !skip) actNight(g, p, pr, [], option, false)
     else e.plan![i] = {id: pr.id, targets: skip ? [] : t, option: skip ? '' : option, skip}
     if (!early(g, p)) {
       p.rode = g.turn
@@ -81,7 +81,7 @@ export function act(g: Game, p: Player, value: string) {
   const y = a[t[0]],
     ok = healthy(g, p),
     r = power(p),
-    vort = a.some(q => works(g, q, ROLE.caliceDuMensonge))
+    vort = a.some(q => works(g, q, ROLE.imposteur))
   const fact = y && [!good(y), demon(y), minion(y), outsider(y), townie(y)][pr.options.indexOf(option)]
   switch (pr.id) {
     case 'last':
@@ -108,12 +108,12 @@ export function act(g: Game, p: Player, value: string) {
     case 'gossip':
       p.extra.acted = g.turn
       g.news.push(p.name + ' déclare que ' + y.name + ' ' + option + '.')
-      if (r === ROLE.porteParoleDesMorts && ok && fact) e.gossip = true
+      if (r === ROLE.porteParole && ok && fact) e.gossip = true
       break
     case 'guess':
       p.extra.guessCount = (p.extra.guessCount || 0) + 1
       g.news.push(p.name + ' prédit · ' + y.name + ' — ' + option)
-      if (r === ROLE.devineurDeNoms) p.extra.guesses = (p.extra.guesses || 0) + Number(y.role === roles.indexOf(option))
+      if (r === ROLE.devineur) p.extra.guesses = (p.extra.guesses || 0) + Number(y.role === roles.indexOf(option))
       break
     case 'mad':
       p.extra.notice = g.turn

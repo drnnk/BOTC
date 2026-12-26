@@ -53,7 +53,7 @@ export function view(g: Game, x: Player, notice = '') {
         g.turn > 1 &&
         g.phase === 'Nuit' &&
         x.alive &&
-        [ROLE.selenite, ROLE.porteClef, ROLE.lecteurDeReflets].includes(x.shown),
+        [ROLE.selenite, ROLE.porteClef, ROLE.lecteur].includes(x.shown),
     phase: nighttime ? 'Nuit' : g.phase,
     turn: g.turn,
     news: g.news,

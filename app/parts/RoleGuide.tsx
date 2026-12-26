@@ -9,25 +9,6 @@ export function Coin({i}: {i: number}) {
   return <Arcane i={i} />
 }
 
-// Le mot qu'on dit à table en grand, la suite en petit dessous : « Archiviste », puis « des songes ».
-export function shortName(name: string) {
-  const m = name.match(/^(.+?) ((?:à la|de la|des|du|de|aux) .+)$/)
-  return m ? [m[1], m[2]] : [name, '']
-}
-export function RoleName({i}: {i: number}) {
-  const [name, rest] = shortName(roles[i])
-  return (
-    <h3 className="roleName">
-      {name}
-      {rest && (
-        <>
-          {' '}
-          <small>{rest}</small>
-        </>
-      )}
-    </h3>
-  )
-}
 const clean = (s: string) =>
   s
     .toLowerCase()

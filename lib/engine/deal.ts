@@ -12,8 +12,8 @@ export function deal(g: Game) {
   const guided = g.mask === 4 && wanted < 0
   const min = (
     guided
-      ? [...shuffle([ROLE.distillateurDeBrume, ROLE.regentDeLaRoue]), ROLE.globeNoir, ROLE.prestidigitateur]
-      : shuffle([ROLE.distillateurDeBrume, ROLE.prestidigitateur, ROLE.globeNoir, ROLE.regentDeLaRoue])
+      ? [...shuffle([ROLE.distillateur, ROLE.heritier]), ROLE.globeNoir, ROLE.prestidigitateur]
+      : shuffle([ROLE.distillateur, ROLE.prestidigitateur, ROLE.globeNoir, ROLE.heritier])
   ).slice(0, m)
   if (category(wanted) === 'Adepte') min[0] = wanted
   if (category(wanted) === 'Profane') min[0] = ROLE.globeNoir
@@ -27,18 +27,18 @@ export function deal(g: Game) {
     o -= 2
   }
   const town = shuffle(available(g.mask).filter(i => category(i) === 'Médium')),
-    outs = shuffle([ROLE.porteClef, ROLE.egare, ROLE.residentDeLaTour, ROLE.maitreDesDeuxClefs])
+    outs = shuffle([ROLE.porteClef, ROLE.egare, ROLE.resident, ROLE.martyr])
   const force = (list: number[], r: number) => {
     const j = list.indexOf(r)
     if (j >= 0) [list[0], list[j]] = [list[j], list[0]]
   }
   if (guided) {
     const priority = [
-      pick([ROLE.porteEtoile, ROLE.jugeDesOmbres, ROLE.relieurDesAmes]),
+      pick([ROLE.porteEtoile, ROLE.juge, ROLE.relieur]),
       pick([ROLE.radiesthesiste, ROLE.selenite]),
-      pick([ROLE.veilleurALaLanterne, ROLE.briseurDeSceaux, ROLE.duellisteDuSeuil]),
+      pick([ROLE.veilleur, ROLE.briseur, ROLE.duelliste]),
       pick([ROLE.masqueMortuaire, ROLE.dernierTemoin]),
-      pick([ROLE.diademeScelle, ROLE.regentDuCercle])
+      pick([ROLE.diademeScelle, ROLE.regent])
     ]
     town.sort((l, r) => {
       const rank = (id: number) => (priority.includes(id) ? priority.indexOf(id) : 5)
@@ -100,28 +100,22 @@ function dealFull(g: Game) {
     minionPool = list('Adepte')
   if (guided && a.length < 7) {
     // Keep three cerclers in the smallest groups and avoid losing the game in one attack.
-    const safe = demons.filter(id => ![ROLE.puitsDesTroisSoifs, ROLE.devoreurDeLiens, ROLE.possesseur].includes(id))
+    const safe = demons.filter(id => ![ROLE.assoiffe, ROLE.devoreur, ROLE.possesseur].includes(id))
     if (safe.length) demons.unshift(safe[0])
     minionPool.sort(
       (l, r) =>
-        Number([ROLE.globeNoir, ROLE.princeDesOublies, ROLE.veninAbsolu].includes(l)) -
-        Number([ROLE.globeNoir, ROLE.princeDesOublies, ROLE.veninAbsolu].includes(r))
+        Number([ROLE.globeNoir, ROLE.vengeur, ROLE.veninAbsolu].includes(l)) -
+        Number([ROLE.globeNoir, ROLE.vengeur, ROLE.veninAbsolu].includes(r))
     )
   }
   const d = demons[0],
     ms = minionPool.slice(0, m)
   const outs = list('Profane'),
     town = list('Médium')
-  if (
-    category(wanted) === 'Profane' &&
-    o === 0 &&
-    !ms.includes(ROLE.globeNoir) &&
-    !ms.includes(ROLE.princeDesOublies) &&
-    d !== ROLE.possesseur
-  )
+  if (category(wanted) === 'Profane' && o === 0 && !ms.includes(ROLE.globeNoir) && !ms.includes(ROLE.vengeur) && d !== ROLE.possesseur)
     ms[0] = ROLE.globeNoir
   const delta = (ms.includes(ROLE.globeNoir) ? 2 : 0) + (d === ROLE.possesseur ? 1 : d === ROLE.medaillonMaudit ? -1 : 0)
-  const change = ms.includes(ROLE.princeDesOublies) ? (o + delta <= 0 || (category(wanted) === 'Profane' && o + delta === 1) ? 1 : -1) : 0
+  const change = ms.includes(ROLE.vengeur) ? (o + delta <= 0 || (category(wanted) === 'Profane' && o + delta === 1) ? 1 : -1) : 0
   o = Math.min(t + o - 1, Math.max(category(wanted) === 'Profane' ? 1 : 0, o + delta + change))
   t = a.length - m - o - 1
   if (guided) {
@@ -130,38 +124,16 @@ function dealFull(g: Game) {
       const candidate = town.find(id => eligible(id) && !priority.includes(id))
       if (candidate !== undefined && priority.length < t) priority.push(candidate)
     }
-    prefer(id =>
-      [
-        ROLE.porteEtoile,
-        ROLE.jugeDesOmbres,
-        ROLE.relieurDesAmes,
-        ROLE.radiesthesiste,
-        ROLE.selenite,
-        ROLE.penduleVivant,
-        ROLE.lecteurDeReflets
-      ].includes(id)
-    )
+    prefer(id => [ROLE.porteEtoile, ROLE.juge, ROLE.relieur, ROLE.radiesthesiste, ROLE.selenite, ROLE.pendule, ROLE.lecteur].includes(id))
     if (level === 1) {
       if (!ms.some(id => intermediate.includes(id)) && !priority.some(id => intermediate.includes(id)))
         prefer(id => intermediate.includes(id))
-      prefer(id =>
-        [ROLE.veilleurALaLanterne, ROLE.briseurDeSceaux, ROLE.duellisteDuSeuil, ROLE.miracule, ROLE.gardienDuCordon].includes(id)
-      )
+      prefer(id => [ROLE.veilleur, ROLE.briseur, ROLE.duelliste, ROLE.miracule, ROLE.gardien].includes(id))
     } else {
       const present = [d, ...ms, ...outs.slice(0, o)]
       const challenge = (id: number) => Math.max(difficulty[id], impact[id]) === level + 1
       if (!present.some(challenge)) prefer(challenge)
-      prefer(id =>
-        [
-          ROLE.veilleurALaLanterne,
-          ROLE.duellisteDuSeuil,
-          ROLE.miracule,
-          ROLE.gardienDuCordon,
-          ROLE.sceauDuSilence,
-          ROLE.traceurDeCercle,
-          ROLE.rappele
-        ].includes(id)
-      )
+      prefer(id => [ROLE.veilleur, ROLE.duelliste, ROLE.miracule, ROLE.gardien, ROLE.geolier, ROLE.traceur, ROLE.rappele].includes(id))
     }
     town.splice(0, town.length, ...priority, ...town.filter(id => !priority.includes(id)))
   }

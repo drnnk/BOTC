@@ -25,7 +25,7 @@ function impaired(g: Game, p: Player) {
     i = a.indexOf(p)
   // Le Créancier ne s'endort pas avec son propre poison : s'il se vise, il en meurt à son choix suivant.
   const base = (q: Player) =>
-    q.extra.permanent || (q.extra.drunk ?? 0) >= g.turn || a[g.poison] === q || (a[e.poison] === q && q.role !== ROLE.creancierDesMorts)
+    q.extra.permanent || (q.extra.drunk ?? 0) >= g.turn || a[g.poison] === q || (a[e.poison] === q && q.role !== ROLE.creancier)
   return !!(
     base(p) ||
     a.some(
@@ -34,7 +34,7 @@ function impaired(g: Game, p: Player) {
         lives(q) &&
         !base(q) &&
         (q.extra.ability === p.role ||
-          (q.role === ROLE.linceulVivant && neighbors(g, q).includes(p)) ||
+          (q.role === ROLE.linceul && neighbors(g, q).includes(p)) ||
           (q.role === ROLE.medaillonMaudit && a.some(z => z.extra.kept && z.extra.source === i)))
     )
   )
@@ -43,18 +43,18 @@ function impaired(g: Game, p: Player) {
 export function survives(g: Game, x: Player, execution = false) {
   if (
     g.ext &&
-    (works(g, x, ROLE.buveurDeBrume) ||
-      (execution && g.ext.law === g.players.indexOf(x) && g.players.some(p => works(g, p, ROLE.notaireDesAmes))) ||
-      (g.phase === 'Nuit' && g.ext.inn.includes(g.players.indexOf(x)) && g.players.some(p => works(g, p, ROLE.traceurDeCercle))))
+    (works(g, x, ROLE.buveur) ||
+      (execution && g.ext.law === g.players.indexOf(x) && g.players.some(p => works(g, p, ROLE.notaire))) ||
+      (g.phase === 'Nuit' && g.ext.inn.includes(g.players.indexOf(x)) && g.players.some(p => works(g, p, ROLE.traceur))))
   )
     return true
   const live = alive(g)
-  const lady = live.findIndex(p => works(g, p, ROLE.gardienDuCordon))
+  const lady = live.findIndex(p => works(g, p, ROLE.gardien))
   if (lady >= 0) {
     const neighbors = [live[(lady + 1) % live.length], live[(lady + live.length - 1) % live.length]]
     if (neighbors.includes(x) && neighbors.every(good)) return true
   }
-  if (execution && good(x) && live.some(p => works(g, p, ROLE.medaillonDeGrace)) && rand(3) === 0) return true
+  if (execution && good(x) && live.some(p => works(g, p, ROLE.talisman)) && rand(3) === 0) return true
   if (works(g, x, ROLE.miracule) && !(g.ext ? x.extra.used : g.foolUsed)) {
     if (g.ext) x.extra.used = true
     else g.foolUsed = true
@@ -79,11 +79,11 @@ export function kill(g: Game, x: Player, self = false) {
   if (!x.alive) return
   const n = alive(g).length
   x.alive = false
-  if (x.role === ROLE.distillateurDeBrume) g.poison = -1
+  if (x.role === ROLE.distillateur) g.poison = -1
   if (x.role === ROLE.masqueCornu) {
-    const heir = (n >= 5 && g.players.find(y => works(g, y, ROLE.regentDeLaRoue))) || (self && pick(alive(g).filter(minion)))
+    const heir = (n >= 5 && g.players.find(y => works(g, y, ROLE.heritier))) || (self && pick(alive(g).filter(minion)))
     if (heir) {
-      if (heir.role === ROLE.distillateurDeBrume) g.poison = -1
+      if (heir.role === ROLE.distillateur) g.poison = -1
       heir.role = heir.shown = ROLE.masqueCornu
       note(g, heir, 'Tu deviens le Masque cornu.')
     }
@@ -115,10 +115,10 @@ export function dieFull(g: Game, p: Player, self = false, force = false) {
     if (outsider(p)) e.outDeath = true
   }
   p.alive = false
-  if (r === ROLE.distillateurDeBrume) g.poison = -1
-  if (r === ROLE.creancierDesMorts) e.poison = -1
+  if (r === ROLE.distillateur) g.poison = -1
+  if (r === ROLE.creancier) e.poison = -1
   if (active) {
-    if (r === ROLE.chagrinSansFin) {
+    if (r === ROLE.chagrin) {
       const q = pick(alive(g))
       if (q) q.extra.permanent = true
     }
@@ -126,10 +126,9 @@ export function dieFull(g: Game, p: Player, self = false, force = false) {
     if (r === ROLE.caliceFunebre || r === ROLE.voeuFatal) p.extra.publicChoice = r
   }
   if (demon(p) && !p.extra.hidden && !a.some(q => q !== p && demon(q) && lives(q))) {
-    const next =
-      (n >= 5 && a.find(q => works(g, q, ROLE.regentDeLaRoue))) || (self && r === ROLE.masqueCornu && pick(alive(g).filter(minion)))
+    const next = (n >= 5 && a.find(q => works(g, q, ROLE.heritier))) || (self && r === ROLE.masqueCornu && pick(alive(g).filter(minion)))
     if (next) {
-      if (next.role === ROLE.distillateurDeBrume) g.poison = -1
+      if (next.role === ROLE.distillateur) g.poison = -1
       transform(g, next, r, false)
     }
   }

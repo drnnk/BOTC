@@ -6,12 +6,7 @@ const {readClue} = require('../app/card/Clue.tsx'),
   P = ['Lou', 'Éloi', 'Max']
 const is = (t, o) => assert.deepEqual(JSON.parse(JSON.stringify(readClue(t, P))), o)
 test('Indices : chaque forme est mise en scène', () => {
-  is('Lou ou Éloi : l’un des deux est Régent de la roue.', {
-    names: ['Lou', 'Éloi'],
-    join: 'ou',
-    under: 'L’un des deux est',
-    roles: ['Régent de la roue']
-  })
+  is('Lou ou Éloi : l’un des deux est Héritier.', {names: ['Lou', 'Éloi'], join: 'ou', under: 'L’un des deux est', roles: ['Héritier']})
   is('Voisins vivants maléfiques : 1', {over: 'Voisins vivants maléfiques', big: '1'})
   is('Lou et Max · Démon ? Oui', {names: ['Lou', 'Max'], join: 'et', under: 'Un Démon parmi eux ?', big: 'Oui'})
   is('Max : Masque cornu', {names: ['Max'], under: 'a pour rôle', roles: ['Masque cornu']})

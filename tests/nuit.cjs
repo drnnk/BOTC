@@ -339,11 +339,18 @@ test('Se tromper : chacun peut refaire son choix tant que la nuit n’est pas jo
         assert.ok(p.players[i].hunches <= 1)
       }
       finir(n - 1, 1)
-      // Un rôle changé en pleine nuit (Voleur de corps) peut encore poser une question : la nuit a quand même commencé.
+      // Un rôle changé en pleine nuit (Usurpateur) peut encore poser une question : la nuit a quand même commencé.
       assert.ok(p.phase !== 'Nuit' || p.ext?.open, 'la nuit se joue dès que le dernier a choisi')
       const etape = p.step
       run(p, 'k0', 'undo', 'Nuit' + p.turn, p.step)
       assert.equal(p.step, etape, 'trop tard pour annuler')
     }
   assert.ok(annules > 200)
+})
+test('Anciens noms : une partie ouverte avant les reconnaît', () => {
+  const {modern, renamed} = require('../lib/names.ts'),
+    {roles} = require('../lib/script.ts')
+  assert.equal(modern('Nuit 1 · Lou ou Éloi : l’un des deux est Régent de la roue.'), 'Nuit 1 · Lou ou Éloi : l’un des deux est Héritier.')
+  for (const [old, name] of Object.entries(renamed)) assert.ok(roles.includes(name) && !roles.includes(old), old)
+  assert.equal(new Set(roles).size, roles.length, 'deux rôles ne portent jamais le même nom')
 })
