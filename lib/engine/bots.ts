@@ -252,8 +252,8 @@ function speak(g: Game, p: Player) {
   const s = doubts(g, p),
     j = top(s, k => a[k].alive)
   m.eye = j >= 0 && s[j] > 0.85 ? j : -1
-  // Le Briseur tire quand il est assez sûr de lui, ou quand il ne reste plus beaucoup de jours.
-  if (p.alive && !p.shot && p.shown === ROLE.briseur && !g.ext?.delayed && j >= 0 && (s[j] > 1.4 || left <= 4)) shoot(g, p, a[j])
+  // Le Tireur tire quand il est assez sûr de lui, ou quand il ne reste plus beaucoup de jours.
+  if (p.alive && !p.shot && p.shown === ROLE.tireur && !g.ext?.delayed && j >= 0 && (s[j] > 1.4 || left <= 4)) shoot(g, p, a[j])
 }
 
 function tell(g: Game, p: Player) {

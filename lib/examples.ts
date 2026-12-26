@@ -18,8 +18,8 @@ export const examples: Record<string, string> = {
     'L’appli te demande chaque nuit de qui tu voudrais voir le rôle. Tu réponds Lou. Si tu meurs cette nuit-là, tu apprends le rôle de Lou, même si ce n’est pas elle qui t’a tué.',
   'Diadème scellé':
     'Iris te nomme, et c’est la première fois qu’on te nomme. Si elle est Médium, elle est exécutée tout de suite. Si rien ne se passe, elle n’est sans doute pas Médium, et ton pouvoir est usé.',
-  Briseur:
-    'Tu annonces « Je tire sur Lou ». Puis tu confirmes dans le menu ☰ → Tir du Briseur. Si Lou est le Démon, elle meurt. Sinon, ton tir est perdu.',
+  Tireur:
+    'Tu annonces « Je tire sur Lou ». Puis tu confirmes dans le menu ☰ → Tirer sur quelqu’un. Si Lou est le Démon, elle meurt. Sinon, ton tir est perdu.',
   Duelliste: 'Le Démon t’attaque pendant la nuit. Tu survis, mais l’appli ne te dit pas qu’il t’a visé.',
   Régent:
     'Vous êtes trois en vie, dont toi. Si personne n’est exécuté ce jour-là, ton camp gagne. Une égalité entre deux joueurs suffit, car alors personne n’est exécuté.',

@@ -47,9 +47,9 @@ export function Rules({mask}: {mask: number}) {
           <h3>La nuit</h3>Restez silencieux. Ouvrez votre carte, faites vos choix, puis lisez les indices au réveil. La nuit attend toutes
           les actions avant le réveil. À partir de sept joueurs, le Mal se reconnaît et le Démon reçoit trois bluffs. Un personnage ivre ou
           empoisonné perd son pouvoir sans le savoir et peut recevoir de fausses informations.
-          <h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre le menu ☰, puis « Tir du
-          {withRoles('Briseur')} ». Tout le monde doit confirmer pour passer aux nominations, y compris les morts. Chaque vivant peut nommer
-          une fois par jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.
+          <h3>Le jour</h3>Parlez librement, mentez ou isolez-vous pour échanger. Pour tirer ou bluffer, ouvre le menu ☰, puis « Tirer sur
+          quelqu’un ». Tout le monde doit confirmer pour passer aux nominations, y compris les morts. Chaque vivant peut nommer une fois par
+          jour. Chacun peut être nommé une fois, même mort ou par lui-même. Écoutez la défense.
           <h3>Le vote</h3>Levez ou baissez votre main à l’écran. Elle est comptée dans le sens horaire, en terminant par l’accusé. Un mort
           devient un fantôme : c’est une séance de spiritisme, alors tout le monde l’entend encore. Il parle, gagne avec son camp et garde
           un seul vote jusqu’à la fin. Il n’a plus de pouvoir et ne nomme plus.

@@ -23,10 +23,10 @@ export function Menu() {
       <Guide state={s} pc={!!panel} />
       {day && p.alive && !p.shot && (
         <details>
-          <summary>Tir du Briseur</summary>
+          <summary>Tirer sur quelqu’un</summary>
           <p>
             Choisis une cible puis confirme. Le tir sera annoncé à tous. Exemple fictif : Iris tire sur Lou. Si Lou survit, Iris a pu
-            bluffer ou simplement manquer le Démon. Seul le vrai {withRoles('Briseur')} peut tuer, les autres peuvent bluffer. Même raté, le
+            bluffer ou simplement manquer le Démon. Seul le vrai {withRoles('Tireur')} peut tuer, les autres peuvent bluffer. Même raté, le
             tir est dépensé.
           </p>
           <Targets op="shot" valid={() => true} />

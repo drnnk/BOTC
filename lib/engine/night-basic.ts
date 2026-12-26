@@ -178,7 +178,7 @@ export function clues(g: Game) {
                       g.guard === j ? 'protégé' : '',
                       g.master === j ? 'maître' : '',
                       y.role === ROLE.egare ? 'croit être ' + roles[y.shown] : '',
-                      y.shot && y.shown === ROLE.briseur ? 'tir utilisé' : '',
+                      y.shot && y.shown === ROLE.tireur ? 'tir utilisé' : '',
                       y.virgin ? 'Diadème scellé activée' : ''
                     ]
                       .filter(Boolean)

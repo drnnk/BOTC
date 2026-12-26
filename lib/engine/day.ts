@@ -207,11 +207,11 @@ export function vote(g: Game) {
   if (mixed(g)) ballots(g)
 }
 
-// Le tir du Briseur, devant tout le monde. Tout le monde peut faire semblant.
+// Le tir du Tireur, devant tout le monde. Tout le monde peut faire semblant.
 export function shoot(g: Game, x: Player, y: Player) {
-  const hit = works(g, x, ROLE.briseur) && y.alive && (demon(y) || (works(g, y, ROLE.resident) && rand(4) === 0))
+  const hit = works(g, x, ROLE.tireur) && y.alive && (demon(y) || (works(g, y, ROLE.resident) && rand(4) === 0))
   x.shot = true
-  g.news.push(x.name + ' annonce un tir de Briseur sur ' + y.name + '. ' + (hit ? y.name + ' meurt.' : 'Aucun effet.'))
+  g.news.push(x.name + ' tire sur ' + y.name + '. ' + (hit ? y.name + ' meurt.' : 'Aucun effet.'))
   if (hit) {
     kill(g, y)
     check(g)

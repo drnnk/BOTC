@@ -71,7 +71,7 @@ export function seat(key: string, name: string, bot = false) {
     ghost: true, // sa dernière voix de mort
     notes: [] as string[],
     targets: [] as number[],
-    shot: false, // tir de Briseur dépensé
+    shot: false, // tir de Tireur dépensé
     virgin: false, // Diadème scellé déjà déclenché
     accused: false, // déjà nommé aujourd’hui
     nominated: false, // a déjà nommé quelqu’un aujourd’hui

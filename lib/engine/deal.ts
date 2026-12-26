@@ -36,7 +36,7 @@ export function deal(g: Game) {
     const priority = [
       pick([ROLE.porteEtoile, ROLE.juge, ROLE.relieur]),
       pick([ROLE.radiesthesiste, ROLE.selenite]),
-      pick([ROLE.veilleur, ROLE.briseur, ROLE.duelliste]),
+      pick([ROLE.veilleur, ROLE.tireur, ROLE.duelliste]),
       pick([ROLE.masqueMortuaire, ROLE.dernierTemoin]),
       pick([ROLE.diademeScelle, ROLE.regent])
     ]
@@ -128,7 +128,7 @@ function dealFull(g: Game) {
     if (level === 1) {
       if (!ms.some(id => intermediate.includes(id)) && !priority.some(id => intermediate.includes(id)))
         prefer(id => intermediate.includes(id))
-      prefer(id => [ROLE.veilleur, ROLE.briseur, ROLE.duelliste, ROLE.miracule, ROLE.gardien].includes(id))
+      prefer(id => [ROLE.veilleur, ROLE.tireur, ROLE.duelliste, ROLE.miracule, ROLE.gardien].includes(id))
     } else {
       const present = [d, ...ms, ...outs.slice(0, o)]
       const challenge = (id: number) => Math.max(difficulty[id], impact[id]) === level + 1

@@ -75,7 +75,7 @@ export function PrivateCard({scene, fresh}: {scene: string; fresh: boolean}) {
           <Gazette pages={p.pages} busy={pending} right={() => send('page', p.scene)} done={p.paged} more={false} />
         )}
         <PrivateGuide state={s} />
-        {p.role === 10 && <p>Le jour, ouvre le menu ☰ → Tir du Briseur et confirme ta cible.</p>}
+        {p.role === 10 && <p>Le jour, ouvre le menu ☰ → Tirer sur quelqu’un et confirme ta cible.</p>}
         {night && p.targets.length > 0 && <p>Choix · {p.targets.join(', ')}</p>}
         <div className="cardLevels">
           <span>Joueur : {levelName(p.role)}</span>
