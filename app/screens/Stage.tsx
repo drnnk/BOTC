@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react'
 import {PrivateCard} from '../card/PrivateCard'
 import {SmileySky} from '../card/Smileys'
 import {useLit} from '../hooks/useLit'
+import {Curtain, useCurtain} from '../parts/Curtain'
 import {useCall} from '../parts/Gather'
 import {Gazette} from '../parts/Gazette'
 import {Guide} from '../parts/Guide'
@@ -52,6 +53,7 @@ export function Stage() {
     open: s.phase === 'Nominations' && !s.votes.some(q => q.day === s.turn),
     sound: !panel || panel.seat === 0
   })
+  const curtain = useCurtain(s)
   // Un vote vient de se terminer : la table s'ouvre avec les flèches, et reste là jusqu'à ce qu'on la touche.
   const ballots = s.votes.length,
     counted = useRef(ballots)
@@ -157,7 +159,8 @@ export function Stage() {
           )}
         </div>
       )}
-      {toast && (
+      <Curtain sign={curtain} />
+      {toast && !curtain && (
         <div className="callToast" role="status">
           {toast}
         </div>

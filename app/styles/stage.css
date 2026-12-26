@@ -1166,3 +1166,92 @@ main.stage.sun:not(.dawn, .lab *)::before {
   font-size: 14px;
   line-height: 20px;
 }
+
+/* Changement de phase : l'écran s'assombrit, un grand bandeau traverse, puis tout disparaît. Il laisse passer les gestes. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b0418b8;
+  animation: voile 2.6s ease both;
+}
+.lab .curtain {
+  position: absolute;
+}
+.curtain > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 24px 16px;
+  text-align: center;
+  color: #ffe2a4;
+  background: linear-gradient(90deg, #2b0f43, #43185c 50%, #2b0f43);
+  border-block: 4px double #e4ba82;
+  box-shadow: 0 0 48px #000c;
+  animation: bandeau 2.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.curtain[data-tone='aube'] > div {
+  background: linear-gradient(90deg, #5e4489, #a8627e 50%, #5e4489);
+}
+.curtain[data-tone='jour'] > div {
+  background: linear-gradient(90deg, #1d4379, #2f69b3 50%, #1d4379);
+}
+.curtain[data-tone='fin'] > div {
+  color: #261335;
+  background: linear-gradient(90deg, #c9945d, #ffe1a0 50%, #c9945d);
+}
+.curtain svg {
+  width: 64px;
+  height: 64px;
+}
+.curtain strong {
+  font: 700 48px/1.1 var(--display);
+  overflow-wrap: anywhere;
+}
+.curtain span {
+  font-size: 20px;
+  line-height: 24px;
+  color: #fff3dc;
+}
+.curtain[data-tone='fin'] span {
+  color: #261335;
+}
+.lab .curtain strong {
+  font-size: 32px;
+}
+.lab .curtain span {
+  font-size: 14px;
+  line-height: 20px;
+}
+@keyframes voile {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes bandeau {
+  0% {
+    transform: translateX(-100%);
+  }
+  16%,
+  84% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain,
+  .curtain > div {
+    animation: none;
+  }
+}
