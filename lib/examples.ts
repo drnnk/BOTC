@@ -22,7 +22,7 @@ export const examples: Record<string, string> = {
     'Tu annonces « Je tire sur Lou ». Puis tu confirmes dans le menu ☰ → Tirer sur quelqu’un. Si Lou est le Démon, elle meurt. Sinon, ton tir est perdu.',
   Duelliste: 'Le Démon t’attaque pendant la nuit. Tu survis, mais l’appli ne te dit pas qu’il t’a visé.',
   Régent:
-    'Vous êtes trois en vie, dont toi. Si personne n’est exécuté ce jour-là, ton camp gagne. Une égalité entre deux joueurs suffit, car alors personne n’est exécuté.',
+    'Vous êtes trois en vie, dont toi. Si personne n’est exécuté ce jour-là, ton camp gagne. Une égalité entre deux joueurs suffit, car alors personne n’est exécuté. Autre exemple : le Démon t’attaque la nuit, mais l’appli tire Lou au sort et c’est elle qui meurt. Au matin, tout le monde apprend sa mort. Seul le Démon sait que la cible, c’était toi.',
   'Porte-Clef':
     'Tu choisis Iris cette nuit. Demain, si Iris ne vote pas, tu ne peux pas voter non plus. Si elle vote, tu fais ce que tu veux.',
   Égaré:

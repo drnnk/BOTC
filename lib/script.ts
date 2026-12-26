@@ -161,7 +161,7 @@ export const powers = [
   'La première fois qu’on te nomme, l’appli regarde le rôle de la personne qui t’a nommé. Si c’est un Médium, cette personne est exécutée sur-le-champ, sans vote. Ça ne marche qu’une fois.',
   'Une seule fois dans la partie, en journée, tire sur un joueur devant tout le monde. Si c’est le Démon, il meurt. Sinon, il ne se passe rien.',
   'Le Démon ne peut pas te tuer. Le vote, si.',
-  'S’il reste trois vivants et que personne n’est exécuté ce jour-là, ton camp gagne. La nuit, si le Démon t’attaque, un autre joueur peut mourir à ta place.',
+  'S’il reste trois vivants et que personne n’est exécuté ce jour-là, ton camp gagne. La nuit, si le Démon t’attaque, l’appli peut faire mourir quelqu’un d’autre à ta place. Elle tire tout au sort en secret, tu n’as rien à faire.',
   'Chaque nuit, choisis un autre joueur : c’est ton maître. Le lendemain, tu ne peux voter que si lui aussi lève la main.',
   'Ta carte affiche un rôle de Médium, mais c’est un faux. En réalité tu es Profane, et ton pouvoir ne marche pas. L’appli ne te prévient pas, et tes indices peuvent être faux.',
   'Tu es du Bien, mais les pouvoirs des autres peuvent te voir comme un joueur du Mal, et même comme le Démon. Ça continue après ta mort.',
