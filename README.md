@@ -42,6 +42,7 @@ Trajet d'un geste : l'écran appelle `send` (`app/hooks/useTable.ts`), le serveu
 
 ## Quelques règles de l'appli
 
+- Prénom : retenu sur chaque téléphone après avoir rejoint une table (`app/screens/Player.tsx`). La démo solo ne le change pas.
 - Bruits de couloir : avant les nominations, chacun désigne son Démon en secret. Une phrase sort seulement si un nom a au moins deux voix d'avance (`rumor`).
 - Discussion : des bougies conseillées (vivants moins deux), un signal à chaque personne prête, une minute pour revenir à partir de la moitié (`GATHER`).
 - Plaidoirie : huit bougies, une par minute, purement indicatives (`PLEA`, `CANDLES`).

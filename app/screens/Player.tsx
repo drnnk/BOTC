@@ -15,11 +15,28 @@ import {Stage} from './Stage'
 import {SessionProvider, resetScroll, type Leave, type Panel} from '../session'
 import {momentOf} from '../../lib/music'
 
+// Le prénom est retenu sur ce téléphone, d'une partie à l'autre, jusqu'à ce qu'on en tape un autre.
+const NAME = 'mystiquePrenom'
+function savedName() {
+  try {
+    return (localStorage.getItem(NAME) || '').slice(0, 12)
+  } catch {
+    return ''
+  }
+}
+function saveName(name: string) {
+  try {
+    localStorage.setItem(NAME, name)
+  } catch {
+    // Navigation privée : tant pis, on le retapera.
+  }
+}
+
 // Un téléphone : l'accueil, puis le salon d'attente, puis la partie.
 export function Player({panel}: {panel?: Panel}) {
   const [form, setForm] = useState<Form>(() => {
     const code = panel ? '' : invitation()
-    return {mode: code ? 'join' : '', code, name: '', mask: 4, places: 7}
+    return {mode: code ? 'join' : '', code, name: panel ? '' : savedName(), mask: 4, places: 7}
   })
   const fill = (part: Partial<Form>) => setForm(f => ({...f, ...part}))
   const [stop, go] = useState<Stop>('reglages')
@@ -29,6 +46,10 @@ export function Player({panel}: {panel?: Panel}) {
     voice = useVoice(!panel)
   const table = useTable(panel, form, {
     arrived: x => {
+      if (!panel && !x.demo) {
+        saveName(x.me.name)
+        fill({name: x.me.name})
+      }
       opened(x.host ? x.room : '')
       go(x.host && !x.roster.find(q => q.name === x.me.name)?.place ? 'invitation' : 'place')
     },
