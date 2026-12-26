@@ -3,12 +3,16 @@ import {useEffect, useRef, useState, type RefObject} from 'react'
 import {createPortal} from 'react-dom'
 import {BURST, smileys} from '../../lib/engine/settings'
 const words = ['Louche', 'Menteur', 'Choqué', 'Mort de rire', 'Bravo', 'Fantôme']
+// Fin de la dernière rafale complète. Une deuxième dans la foulée mérite une autre remarque, même si la carte a été refermée entre les deux.
+let lastBurst = 0
+const AGAIN = 20000
 // Sous la carte, pour que réagir et relire son pouvoir soient le même geste.
 // Le jour, un smiley est déjà choisi au hasard et partira en refermant la carte (parting) : lire sans rien envoyer ne se voit jamais,
 // et le joueur sait quoi répondre à « t'as envoyé quoi ? ».
 export function SmileyBar({send, day, parting}: {send: (list: number[]) => void; day: boolean; parting: RefObject<number | null>}) {
   const [count, tally] = useState(0),
     rest = count >= BURST,
+    [again, repeat] = useState(false),
     queue = useRef<number[]>([]),
     post = useRef(send),
     batch = useRef<ReturnType<typeof setTimeout>>(undefined),
@@ -38,6 +42,10 @@ export function SmileyBar({send, day, parting}: {send: (list: number[]) => void;
     keep(-1)
     if (!count) timer.current = setTimeout(() => tally(0), 6000)
     tally(count + 1)
+    if (count + 1 === BURST) {
+      repeat(Date.now() - lastBurst < AGAIN)
+      lastBurst = Date.now()
+    }
   }
   return (
     <div className="smileyBar" role="group" aria-label="Envoyer un smiley à toute la table, sans ton nom">
@@ -55,7 +63,9 @@ export function SmileyBar({send, day, parting}: {send: (list: number[]) => void;
       ))}
       <small role="status">
         {rest
-          ? 'Belle rafale ! Une petite pause.'
+          ? again
+            ? 'Est-ce que vous avez pensé à vous faire dépister pour un TDAH ?'
+            : 'Belle rafale ! Une petite pause.'
           : count
             ? count + ' / ' + BURST + ' · Ils s’envolent une fois les cartes refermées.'
             : offer >= 0

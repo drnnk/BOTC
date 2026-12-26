@@ -36,4 +36,10 @@ with sync_playwright() as p:
     ferme(A);B.wait_for_timeout(6500);vu=B.evaluate('__vus');ok('Refermée sans rien toucher : ce smiley-là s’envole chez les autres',prevu in vu,(prevu,vu));ok('Et chez lui aussi, pour savoir quoi répondre',prevu in A.evaluate('__vus'),A.evaluate('__vus'))
     B.evaluate('__vus.length=0');ouvre(A);prevu=A.locator('.smileyBar [aria-pressed=true]').inner_text();autre=next(x for x in S if x!=prevu);A.locator('.smileyBar button',has_text=autre).tap();A.wait_for_timeout(300);ok('Un autre touché : plus rien d’annoncé',A.locator('.smileyBar [aria-pressed=true]').count()==0);ferme(A);B.wait_for_timeout(6500);vu=B.evaluate('__vus');ok('Seul le smiley choisi est parti (un fantôme peut s’y ajouter)',autre in vu and len(vu)<=2,(autre,prevu,vu))
     r=V(3);ok('Rien ne dit d’où viennent les smileys',all(set(e)=={'n','i','wait'} for e in r['smileys']) and r['ghosts']==0 and all(not q['smiles'] for q in r['roster']))
+    A.wait_for_timeout(5000)
+    def rafale():
+        for k in range(5):A.locator('.smileyBar button').nth(k).tap();A.wait_for_timeout(120)
+        A.wait_for_timeout(200)
+    ouvre(A);rafale();ok('Cinq d’affilée : une petite pause','Belle rafale' in phrase(A) and A.locator('.smileyBar button').first.is_disabled(),phrase(A));A.wait_for_timeout(6500)
+    rafale();ok('Deuxième rafale dans la foulée : la remarque','TDAH' in phrase(A),phrase(A));ok('Elle tient en deux lignes',A.locator('.smileyBar small').bounding_box()['height']<=41);A.screenshot(path='/tmp/mystique/smiley-tdah.png');ferme(A)
     ok('Aucune erreur',not E,E);print(sum(R),'/',len(R));b.close()
